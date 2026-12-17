@@ -5,6 +5,7 @@ import json
 import os
 import stat
 import subprocess
+import types
 
 import pytest
 
@@ -200,7 +201,7 @@ def _run_watch(mgr, monkeypatch, diffs, **kw):
         slept.append(sec)
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(snap.time, "sleep", fake_sleep)
+    monkeypatch.setattr(snap, "time", types.SimpleNamespace(sleep=fake_sleep))
     _write(mgr, "base", {"bluetooth": True})
     mgr.watch("base", **kw)
     return restores, slept
@@ -293,7 +294,7 @@ def test_watch_removes_only_its_own_pid_and_config_files(mgr, monkeypatch):
         cfg.write_text(json.dumps({"pid": 424242}))
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(snap.time, "sleep", takeover)
+    monkeypatch.setattr(snap, "time", types.SimpleNamespace(sleep=takeover))
     _write(mgr, "base", {"bluetooth": True})
     mgr.watch("base", interval=60)
     assert pid_file.read_text() == "424242" and json.loads(cfg.read_text()) == {"pid": 424242}
@@ -311,7 +312,7 @@ def test_watch_holds_the_lock_for_its_whole_life_and_cleans_up(mgr, monkeypatch)
         seen["cfg"] = json.loads(snapshot_watch_config_file().read_text())
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(snap.time, "sleep", sleeping)
+    monkeypatch.setattr(snap, "time", types.SimpleNamespace(sleep=sleeping))
     _write(mgr, "base", {"bluetooth": True})
     mgr.watch("base", interval=60)
     assert seen["second"] is None and seen["cfg"]["pid"] == os.getpid()
@@ -409,7 +410,8 @@ def _cycles(monkeypatch, mgr, n, between=None):
         if len(count) >= n:
             raise KeyboardInterrupt
 
-    monkeypatch.setattr(snap.time, "sleep", fake_sleep)
+    # patch only snapshot.py's clock: collectors that capture() calls must keep the real time.sleep
+    monkeypatch.setattr(snap, "time", types.SimpleNamespace(sleep=fake_sleep))
     return count
 
 
@@ -443,7 +445,7 @@ def test_watch_auto_restore_that_cannot_act_never_snapshots(mgr, host, monkeypat
         if len(cycles) >= 3:
             raise KeyboardInterrupt
 
-    monkeypatch.setattr(snap.time, "sleep", fake_sleep)
+    monkeypatch.setattr(snap, "time", types.SimpleNamespace(sleep=fake_sleep))
     mgr.watch("base", interval=60, on_drift="restore")
     assert len(cycles) == 3 and _snapshot_names(mgr) == ["base"] and host.mutations() == []
 
