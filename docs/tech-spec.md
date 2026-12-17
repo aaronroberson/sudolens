@@ -268,7 +268,7 @@ Not built: a `restore` subcommand that replays the list; group membership, `chow
     snapshots/                     configuration snapshots
     settings.json                  snapshot settings
     snapshot_watch.pid / snapshot_watch_config.json
-    workflows.json                 saved workflows (legacy chains file read as fallback)
+    workflows.json                 saved workflows
     config.toml                    CLI configuration
     ai_config.json                 AI provider configuration (no keys; keys live in Keychain)
     state/                         approval and privilege ledgers

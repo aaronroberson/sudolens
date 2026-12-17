@@ -116,13 +116,6 @@ class SavedWorkflowTest(unittest.TestCase):
         with self.assertRaises(workflows.WorkflowError):
             workflows.import_workflow(str(bad))
 
-    def test_legacy_chain_file_is_still_readable(self):
-        legacy = workflows.state.legacy_chains_file()
-        legacy.parent.mkdir(parents=True, exist_ok=True)
-        legacy.write_text(json.dumps({"mine": {"description": "old", "steps": [
-            {"module": "network", "command": "list", "args": []}]}}))
-        self.assertEqual(workflows.saved_workflows()["mine"]["steps"], [["network", "list"]])
-
     def test_cli_execute_without_approval_exits_2(self):
         workflows.define_workflow("fixer", [["tools", "fix", "--apply", "--dry-run"]])
         stream = io.StringIO()

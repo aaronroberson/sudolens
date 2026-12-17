@@ -103,11 +103,6 @@ def workflows_file() -> Path:
     return sudolens_home() / "workflows.json"
 
 
-def legacy_chains_file() -> Path:
-    """Chains saved before they merged into workflows; read once as a fallback."""
-    return sudolens_home() / "chains.json"
-
-
 def config_file() -> Path:
     return sudolens_home() / "config.toml"
 

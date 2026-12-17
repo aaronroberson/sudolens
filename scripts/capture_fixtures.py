@@ -95,7 +95,7 @@ CAPTURES: Dict[str, tuple] = {
                           120, ("fix.plan",)),
     "report": (["tools", "show", "report", "--facts", str(WORK / "facts.json"), "--findings", str(WORK / "findings.json"),
                 "--format", "md", "--output", str(WORK / "report.md")], 120, ("audit",)),
-    # workflows / chains / snapshots
+    # workflows / snapshots
     "workflow.list": (["tools", "list", "workflows"], 60, ()),
     "workflow.show": (["tools", "show", "workflow", "daily"], 60, ()),
     "workflow.run_dry": (["tools", "run", "workflow", "daily", "--dry-run", "--no-reason"], 60, ()),

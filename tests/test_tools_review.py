@@ -1,4 +1,4 @@
-"""Regression tests for the Tools review: clobbering, abbreviations, legacy chains, AI context, history repair,
+"""Regression tests for the Tools review: clobbering, abbreviations, AI context, history repair,
 permission parsing and private writes. Every command, privileged call and model is a stub; nothing here
 changes this Mac."""
 import contextlib
@@ -91,35 +91,6 @@ class YesAbbreviationTest(TempHome):
         self.assertEqual(parser.parse_args(["kill", "process", "--pid", "1", "--yes", "tok"]).yes, "tok")
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             parser.parse_args(["kill", "process", "--pid", "1", "--y", "tok"])
-
-
-class LegacyChainsTest(TempHome):
-    def _legacy(self, body):
-        path = workflows.state.legacy_chains_file()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(body))
-
-    def test_malformed_entries_never_crash_a_listing(self):
-        self._legacy({
-            "ok": {"description": "d", "steps": [{"module": "network", "command": "list", "args": "--json"}]},
-            "Bad Name!": {"steps": []},
-            "num": 5,
-            "nosteps": {"steps": "nope"},
-            "weird": {"steps": [7, {"module": None, "command": None}, {"module": "network", "args": 3}]},
-            "quote": {"steps": [{"module": "network", "command": "list", "args": "'unterminated"}]},
-        })
-        rows = {r["id"] for r in workflows.list_workflows()}
-        self.assertIn("ok", rows)
-        self.assertNotIn("Bad Name!", rows)
-        self.assertNotIn("num", rows)
-        self.assertEqual(workflows.saved_workflows()["ok"]["steps"], [["network", "list", "--json"]])
-        self.assertEqual(workflows.saved_workflows()["quote"]["steps"], [["network", "list"]])
-
-    def test_a_retired_module_name_gets_a_migration_hint(self):
-        with self.assertRaises(workflows.WorkflowError) as caught:
-            workflows.validate_steps([["tune", "check"]])
-        self.assertIn("retired", str(caught.exception))
-        self.assertIn("tools fix --scope shell", str(caught.exception))
 
 
 class AskContextTest(TempHome):

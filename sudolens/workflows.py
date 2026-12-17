@@ -2,7 +2,7 @@
 """sudolens tools list|show|run|add|remove workflow: built-in workflow plans and saved (executable) workflows.
 
 Built-in workflows are plans that name the commands to run. Saved workflows
-(the former chains) are lists of sudolens commands that can be previewed and, behind
+are lists of sudolens commands that can be previewed and, behind
 the approval gate when any step is not a plain local read, executed.
 """
 
@@ -260,7 +260,7 @@ BUILTIN_WORKFLOWS: Dict[str, Workflow] = {
 
 
 # ---------------------------------------------------------------------------
-# Saved workflows (the former chains): executable lists of sudolens commands
+# Saved workflows: executable lists of sudolens commands
 # ---------------------------------------------------------------------------
 
 # Shipped executable workflows. Steps are ordinary sudolens argv; each is checked
@@ -302,46 +302,7 @@ def _read_saved_file() -> Dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             return {}
         return data if isinstance(data, dict) else {}
-    legacy = state.legacy_chains_file()
-    if not legacy.exists():
-        return {}
-    # Chains saved before the merge: [module, command, *args] steps become argv; they are
-    # validated again at run time and refused if they no longer resolve.
-    try:
-        old = json.loads(legacy.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return _migrate_legacy(old)
-
-
-def _migrate_legacy(old: Any) -> Dict[str, Any]:
-    """Old chains.json -> workflows. Anything malformed is dropped, never allowed to crash a listing."""
-    converted: Dict[str, Any] = {}
-    if not isinstance(old, dict):
-        return converted
-    for name, body in old.items():
-        if not isinstance(name, str) or not NAME_PATTERN.match(name) or not isinstance(body, dict):
-            continue
-        raw_steps = body.get("steps", [])
-        if not isinstance(raw_steps, list):
-            continue
-        steps: List[List[str]] = []
-        for entry in raw_steps:
-            if not isinstance(entry, dict):
-                continue
-            args = entry.get("args", [])
-            try:
-                if isinstance(args, str):
-                    args = shlex.split(args)
-                elif not isinstance(args, list):
-                    args = []
-            except ValueError:
-                args = []
-            tokens = [str(t) for t in (entry.get("module"), entry.get("command"), *args) if t not in (None, "")]
-            if tokens:
-                steps.append(tokens)
-        converted[name] = {"description": str(body.get("description", "")), "steps": steps}
-    return converted
+    return {}
 
 
 def _write_saved_file(data: Dict[str, Any]) -> None:
@@ -374,22 +335,7 @@ def parse_steps(text: str) -> List[List[str]]:
     return validate_steps(steps)
 
 
-# Commands that were folded into the seven-domain layout; a saved step using one gets a pointer.
-RETIRED_COMMANDS = {
-    "tune": "use 'system check' or 'tools fix --scope shell'",
-    "deps": "use 'tools check environment --deps' (installs: 'tools fix --scope deps')",
-    "chain": "use 'tools workflow'",
-    "reason": "use 'tools ask --evidence'",
-    "remediate": "use 'tools fix'",
-    "ask": "use 'tools ask'",
-    "doctor": "use 'tools check environment'",
-}
 YES_ABBREVIATION = re.compile(r"^(--y(e(s)?)?(=|$)|-y)")
-
-
-def migration_hint(argv: Sequence[str]) -> str:
-    hint = RETIRED_COMMANDS.get(argv[0]) if argv else None
-    return f" ({argv[0]} was retired: {hint})" if hint else ""
 
 
 def validate_steps(steps: Sequence[Sequence[str]]) -> List[List[str]]:
@@ -405,8 +351,7 @@ def validate_steps(steps: Sequence[Sequence[str]]) -> List[List[str]]:
         resolved = resolve(argv)
         if resolved is None:
             raise WorkflowError(
-                f"step {index}: '{' '.join(argv)}' is not an sudolens command (use full paths such as 'network list ports')"
-                + migration_hint(argv))
+                f"step {index}: '{' '.join(argv)}' is not an sudolens command (use full paths such as 'network list ports')")
         if resolved.handler == "workflow":
             raise WorkflowError(f"step {index}: a workflow cannot run another workflow")
         clean.append(argv)
