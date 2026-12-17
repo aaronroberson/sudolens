@@ -461,18 +461,35 @@ class RepairEngineTest(unittest.TestCase):
         self.assertIn("already clean", msg)
         self.assertEqual(p.read_text(), before)
 
-    def test_path_entry_repair_removes_entry(self):
-        """The concrete entry is removed from a PATH assignment."""
+    def test_path_entry_repair_is_manual_guidance_and_never_writes(self):
+        """PATH findings point at the file and line; the startup file is never rewritten."""
         p = self.home / ".zshrc"
-        p.write_text('export PATH="/nonexistent:$PATH"\nexport FOO=1\n')
+        before = 'export PATH="/nonexistent:$PATH"\nexport FOO=1\n'
+        p.write_text(before)
         finding = self._finding()
         hp, bp = self._patch_home_and_backups()
         with hp, bp:
             ok, msg = _repair_path_entry(finding)
-        self.assertTrue(ok, msg)
-        self.assertIn('export PATH="$PATH"', p.read_text())
-        self.assertIn("export FOO=1", p.read_text())
-        self.assertIn("backup:", msg)
+            ok2, msg2 = _apply_repair(finding, dry_run=False, scope="all")
+            ok3, msg3 = _apply_repair(finding, dry_run=True, scope="all")
+        for flag, text in ((ok, msg), (ok2, msg2), (ok3, msg3)):
+            self.assertFalse(flag)
+            self.assertTrue(text.startswith("manual:"), text)
+        self.assertIn(".zshrc line 1", msg)
+        self.assertEqual(p.read_text(), before)
+        self.assertFalse(self.backups.exists())
+
+    def test_path_findings_have_no_automated_repair_and_duplicate_is_guided(self):
+        from sudolens.shell_audit_cli import _has_automated_repair, _PATH_ENTRY_REPAIR_IDS
+        from sudolens.shell_audit import audit_path_integrity
+
+        for fid in _PATH_ENTRY_REPAIR_IDS:
+            self.assertFalse(_has_automated_repair(self._finding(id=fid)))
+        dups = [f for f in audit_path_integrity("/usr/bin:/usr/bin:/bin", self.home)
+                if f.id == "shell.path.duplicate_entry"]
+        self.assertTrue(dups)
+        for f in dups:
+            self.assertEqual(_classify_repairability(f.severity, f.category, f), "guided")
 
     def test_path_entry_repair_honest_when_not_in_files(self):
         """Entries injected by system files are reported, not silently faked."""
@@ -532,7 +549,7 @@ class RepairEngineTest(unittest.TestCase):
         p = self.home / ".zshrc"
         before = "export PATH=/tmp:$PATH\n"
         p.write_text(before)
-        finding = self._finding()
+        finding = self._finding(id="shell.zsh.zshrc_duplicate_compinit")
         hp, bp = self._patch_home_and_backups()
         with hp, bp:
             ok, msg = _apply_repair(finding, dry_run=True)
@@ -660,7 +677,7 @@ class RepairScopeTest(unittest.TestCase):
         self.assertTrue(
             _has_automated_repair(finding(id="shell.symlink.dangling_x"))
         )
-        self.assertTrue(_has_automated_repair(finding(id="shell.path.duplicate_entry")))
+        self.assertFalse(_has_automated_repair(finding(id="shell.path.duplicate_entry")))
         self.assertFalse(_has_automated_repair(finding(id="shell.exec.multiple_git")))
         self.assertFalse(
             _has_automated_repair(finding(id="shell.path.origin.zsh_zshrc"))

@@ -154,7 +154,7 @@ def audit_path_integrity(path_str: str, home: Path) -> List[AuditFinding]:
                     current_state=f"Duplicate entry: '{normalized}'",
                     recommended_state=f"Keep one occurrence of '{normalized}'",
                     risk="medium" if count > 1 else "low",
-                    repairability="AUTO_SAFE" if count <= 3 else "GUIDED",
+                    repairability="GUIDED",
                 ))
 
     # Check for nonexistent directories

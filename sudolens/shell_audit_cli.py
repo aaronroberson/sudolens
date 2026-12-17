@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -326,7 +327,7 @@ _PATH_STARTUP_FILES = (
     ".profile",
 )
 
-# PATH findings whose repair is removing one concrete entry from startup files.
+# PATH findings: guidance only (automated PATH edits are disabled; see _repair_path_entry).
 _PATH_ENTRY_REPAIR_IDS = {
     "shell.path.duplicate_entry",
     "shell.path.empty_entry",
@@ -412,15 +413,24 @@ def _classify_repairability(
     return "advisory_only"
 
 
+def _private_dir(path: Path) -> None:
+    """Create `path` (and missing parents) and make it owner-only (0700)."""
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(path, 0o700)
+
+
 def _backup_file(path: Path) -> Path:
-    """Copy `path` into a timestamped backup dir; return the backup path."""
+    """Copy `path` into a timestamped private backup dir (0700 dirs, 0600 files); return the backup path."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    _private_dir(_BACKUP_ROOT.parent)
+    _private_dir(_BACKUP_ROOT)
     backup_dir = _BACKUP_ROOT / stamp
-    backup_dir.mkdir(parents=True, exist_ok=True)
+    _private_dir(backup_dir)
     dest = backup_dir / path.name
     if dest.exists():
         dest = backup_dir / f"{path.name}.{os.getpid()}"
     shutil.copy2(path, dest)
+    os.chmod(dest, 0o600)
     return dest
 
 
@@ -446,26 +456,55 @@ def _validate_shell_script(path: Path) -> Tuple[bool, str]:
     return False, err.splitlines()[0] if err else "syntax check failed"
 
 
+# Set by main() so every shell-repair write shows a diff and asks y/N first (see _confirm_change).
+# None means "no confirmation" (library use and tests); declined changes are counted for the exit code.
+_WRITE_CONFIRM: Optional[Any] = None
+_DECLINED = 0
+
+
+def _confirm_change(label: str, old: str, new: str) -> bool:
+    """Ask before one repair write, through the shared approval gate. True when it may proceed."""
+    global _DECLINED
+    if _WRITE_CONFIRM is None:
+        return True
+    if _WRITE_CONFIRM(label, old, new):
+        return True
+    _DECLINED += 1
+    return False
+
+
 def _write_validated(path: Path, content: str) -> Tuple[bool, str]:
     """Atomically replace `path` with `content` after `zsh -n` validation.
 
     Returns (True, backup_path) on success or (False, reason) on failure,
-    leaving the original file untouched on failure.
+    leaving the original file untouched on failure. The replacement goes through
+    hostcheck's `_atomic_write` (same-folder private temp file, mode kept, refuses symlinks).
     """
-    tmp = path.with_name(path.name + ".sudolens-new")
+    from sudolens.hostcheck import _atomic_write
+
     try:
-        tmp.write_text(content, encoding="utf-8")
+        old = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
     except OSError as e:
-        return False, f"could not write temp file: {e}"
-    ok, err = _validate_shell_script(tmp)
-    if not ok:
+        return False, f"could not read {path.name}: {e}"
+    fd, tmp_name = tempfile.mkstemp(prefix="sudolens-validate-", suffix=".zsh")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        ok, err = _validate_shell_script(tmp)
+    except OSError as e:
         tmp.unlink(missing_ok=True)
+        return False, f"could not write temp file: {e}"
+    finally:
+        tmp.unlink(missing_ok=True)
+    if not ok:
         return False, f"validation failed ({err}); original kept"
+    if not _confirm_change(str(path), old, content):
+        return False, "declined; original kept"
     try:
         backup = _backup_file(path)
-        os.replace(tmp, path)
+        _atomic_write(path, content.encode("utf-8"))
     except OSError as e:
-        tmp.unlink(missing_ok=True)
         return False, f"could not replace {path.name}: {e}"
     return True, str(backup)
 
@@ -523,10 +562,13 @@ def _remove_entry_from_line(line: str, entry: str) -> Optional[str]:
 
 
 def _repair_path_entry(finding: AuditFinding) -> Tuple[bool, str]:
-    """Remove one concrete entry from PATH assignments in shell startup files."""
+    """PATH findings are manual guidance: startup files are never rewritten automatically.
+
+    Reports where the entry is set so the user can edit the file by hand. Nothing is written.
+    """
     entry = _entry_from_finding(finding)
     if not entry:
-        return False, f"manual: {finding.title} - could not determine the entry to remove"
+        return False, f"manual: {finding.title} - could not determine the entry; edit your shell config by hand"
     if entry.startswith("$"):
         return False, (
             f"manual: {finding.title} - '{entry}' is a runtime value, "
@@ -535,29 +577,16 @@ def _repair_path_entry(finding: AuditFinding) -> Tuple[bool, str]:
     home = _home()
     for name in _PATH_STARTUP_FILES:
         path = home / name
-        if not path.is_file():
-            continue
         try:
-            content = path.read_text(encoding="utf-8", errors="replace")
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines() if path.is_file() else []
         except OSError:
             continue
-        lines = content.splitlines(keepends=True)
-        changed = False
-        for i, line in enumerate(lines):
-            if not re.search(r"(^|[ \t])PATH=", line) and "path=(" not in line:
-                continue
-            new_line = _remove_entry_from_line(line, entry)
-            if new_line is not None and new_line != line:
-                lines[i] = new_line
-                changed = True
-        if changed:
-            ok, msg = _write_validated(path, "".join(lines))
-            if not ok:
-                return False, f"manual: {name}: {msg}"
-            return True, (
-                f"removed PATH entry '{entry}' from {name} (backup: {msg}; "
-                "restart your shell so the audit reflects it)"
-            )
+        for number, line in enumerate(lines, start=1):
+            if (re.search(r"(^|[ \t])PATH=", line) or "path=(" in line) and _remove_entry_from_line(line, entry) is not None:
+                return False, (
+                    f"manual: {finding.title} - remove '{entry}' from {name} line {number} yourself "
+                    "(automatic PATH edits are disabled), then restart your shell"
+                )
     system_source = _where_is_path_entry(entry)
     if system_source:
         return False, (
@@ -604,12 +633,17 @@ def _repair_dangling_symlink(finding: AuditFinding) -> Tuple[bool, str]:
     resolved = Path(target) if os.path.isabs(target) else (path.parent / target)
     if resolved.exists():
         return False, f"already clean: {path} now resolves to {resolved}"
+    if not _confirm_change(str(path), f"{path} -> {target}\n", "(symlink removed)\n"):
+        return False, f"declined: {path} left in place"
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup_dir = _BACKUP_ROOT / stamp
-    backup_dir.mkdir(parents=True, exist_ok=True)
     log = backup_dir / "removed_symlinks.log"
     try:
-        with log.open("a", encoding="utf-8") as fh:
+        _private_dir(_BACKUP_ROOT.parent)
+        _private_dir(_BACKUP_ROOT)
+        _private_dir(backup_dir)
+        fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as fh:
             fh.write(f"{path} -> {target}\n")
         path.unlink()
     except OSError as e:
@@ -628,20 +662,20 @@ def _has_automated_repair(finding: AuditFinding) -> bool:
         return True
     if fid.startswith("shell.symlink.dangling_"):
         return True
-    return fid in _PATH_ENTRY_REPAIR_IDS
+    return False
 
 
 def _repair(finding: AuditFinding, dry_run: bool) -> Tuple[bool, str]:
     """Execute (or preview) the repair for a non-advisory finding."""
+    fid = finding.id or ""
+    if fid in _PATH_ENTRY_REPAIR_IDS:
+        return _repair_path_entry(finding)
     if dry_run:
         return True, f"[dry run] would fix: {finding.title} -> {finding.recommended_state}"
-    fid = finding.id or ""
     if fid in ("shell.zsh.zshrc_duplicate_compinit", "shell.completion.duplicate_compinit"):
         return _repair_duplicate_compinit(finding)
     if fid.startswith("shell.symlink.dangling_"):
         return _repair_dangling_symlink(finding)
-    if fid in _PATH_ENTRY_REPAIR_IDS:
-        return _repair_path_entry(finding)
     return False, f"manual: {finding.title} -> {finding.recommended_state}"
 
 
@@ -1206,6 +1240,43 @@ Examples:
 
     args = parser.parse_args(list(argv) if argv is not None else None)
 
+    global _WRITE_CONFIRM, _DECLINED
+    _DECLINED = 0
+    on_tty = sys.stdin.isatty() and sys.stdout.isatty()
+    if args.ai and not on_tty and not args.no_confirm:
+        print(
+            "error: --ai needs an interactive terminal so you can review each edit; "
+            "pass --no-confirm to proceed without prompts",
+            file=sys.stderr,
+        )
+        return 2
+    _WRITE_CONFIRM = None if args.no_confirm else _gated_confirm
+    try:
+        code = _run_main(args)
+    finally:
+        _WRITE_CONFIRM = None
+    return 2 if _DECLINED else code
+
+
+def _gated_confirm(label: str, old: str, new: str) -> bool:
+    """Show the TTY diff for one write and ask y/N through the shared approval gate."""
+    import hashlib
+    from sudolens.main import approval_gate
+
+    print(f"\n  Proposed change to {label}:")
+    print(_render_diff(Path(label), old, new))
+    digest = hashlib.sha256(new.encode("utf-8")).hexdigest()[:16]
+    return approval_gate(
+        [],
+        control_id="shell.repair",
+        target=f"{label}:{digest}",
+        prompt=f"  Write this change to {label}? [y/N]: ",
+        stream=sys.stderr,
+    )
+
+
+def _run_main(args: argparse.Namespace) -> int:
+    """Run the audit and repair flow for parsed `args`."""
     # Determine home directory and shell
     home = _home()
     shell_name = _detect_shell()
