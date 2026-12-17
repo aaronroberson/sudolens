@@ -58,9 +58,6 @@ except ImportError:
 console = Console() if RICH_AVAILABLE else None
 
 KEYCHAIN_SERVICE_PREFIX = "sudolens-"
-# Service-name prefix used before the tool was renamed. Read once to migrate a saved key; the old item is
-# never modified or deleted.
-LEGACY_KEYCHAIN_SERVICE_PREFIX = "msp-"
 
 # Default provider definitions
 DEFAULT_PROVIDERS: Dict[str, Dict[str, Any]] = {
@@ -179,59 +176,6 @@ def save_ai_config(config: Dict[str, Any]) -> bool:
         return False
 
 
-def _legacy_marker_path() -> Path:
-    return state.state_dir() / "keychain_migration.json"
-
-
-def _legacy_checked(provider_name: str) -> bool:
-    try:
-        return provider_name in json.loads(_legacy_marker_path().read_text(encoding="utf-8")).get("checked", [])
-    except (OSError, ValueError, AttributeError):
-        return False
-
-
-def _mark_legacy_checked(provider_name: str) -> None:
-    path = _legacy_marker_path()
-    try:
-        try:
-            checked = json.loads(path.read_text(encoding="utf-8")).get("checked", [])
-        except (OSError, ValueError, AttributeError):
-            checked = []
-        if provider_name not in checked:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"checked": sorted([*checked, provider_name])}) + "\n", encoding="utf-8")
-    except OSError:
-        pass
-
-
-def migrate_legacy_keychain_key(
-    provider_name: str,
-    *,
-    run: Optional[Callable[..., Any]] = None,
-    save: Optional[Callable[[str, str], bool]] = None,
-) -> Optional[str]:
-    """One-time Keychain service-name migration: read the old ``msp-<provider>`` item, write it under the new
-    ``sudolens-<provider>`` service and leave the old item in place. Returns the key when one was found.
-    Checked once per provider (recorded in the state dir); ``SUDOLENS_NO_MIGRATE=1`` opts out."""
-    if os.environ.get("SUDOLENS_NO_MIGRATE") or _legacy_checked(provider_name):
-        return None
-    key = None
-    try:
-        r = (run or subprocess.run)(
-            ["security", "find-generic-password", "-s", f"{LEGACY_KEYCHAIN_SERVICE_PREFIX}{provider_name}", "-w"],
-            capture_output=True, text=True, timeout=5,
-        )
-        if r.returncode == 0 and r.stdout.strip():
-            key = r.stdout.strip()
-    except Exception:
-        return None  # could not ask (not an answer): try again next time
-    if key and (save or save_keychain_key)(provider_name, key):
-        _mark_legacy_checked(provider_name)
-    elif not key:
-        _mark_legacy_checked(provider_name)
-    return key
-
-
 def get_keychain_key(provider_name: str) -> Optional[str]:
     """Retrieve API key for provider from macOS Keychain."""
     try:
@@ -244,7 +188,7 @@ def get_keychain_key(provider_name: str) -> Optional[str]:
             return r.stdout.strip()
     except Exception:
         pass
-    return migrate_legacy_keychain_key(provider_name)
+    return None
 
 
 def save_keychain_key(provider_name: str, key: str) -> bool:

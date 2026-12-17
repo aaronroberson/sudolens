@@ -25,11 +25,6 @@ MARK_BEGIN = "# BEGIN sudolens managed block (network hosts block); remove with:
 MARK_END = "# END sudolens managed block"
 _MARK_PREFIX_BEGIN = "# BEGIN sudolens managed block"
 _MARK_PREFIX_END = "# END sudolens managed block"
-# Legacy marker written by the tool's earlier name; still recognised so existing blocks stay removable.
-_LEGACY_PREFIX_BEGIN = "# BEGIN msp managed block"
-_LEGACY_PREFIX_END = "# END msp managed block"
-_BEGIN_PREFIXES = (_MARK_PREFIX_BEGIN, _LEGACY_PREFIX_BEGIN)
-_END_PREFIXES = (_MARK_PREFIX_END, _LEGACY_PREFIX_END)
 
 RESERVED = {"localhost", "broadcasthost", "ip6-localhost", "ip6-loopback"}
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -51,8 +46,8 @@ def validate_domain(value: str) -> str:
 
 
 def _block_bounds(lines: List[str]) -> Optional[Tuple[int, int]]:
-    begins = [i for i, line in enumerate(lines) if line.strip().startswith(_BEGIN_PREFIXES)]
-    ends = [i for i, line in enumerate(lines) if line.strip().startswith(_END_PREFIXES)]
+    begins = [i for i, line in enumerate(lines) if line.strip().startswith(_MARK_PREFIX_BEGIN)]
+    ends = [i for i, line in enumerate(lines) if line.strip().startswith(_MARK_PREFIX_END)]
     if not begins and not ends:
         return None
     if len(begins) != 1 or len(ends) != 1 or ends[0] < begins[0]:

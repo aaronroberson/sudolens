@@ -142,12 +142,3 @@ def test_trailing_newline_is_not_part_of_a_valid_domain():
         hostsfile.validate_domain("evil.example\nfoo")
     with pytest.raises(hostsfile.HostsError):
         hostsfile.validate_domain("evil.example\n127.0.0.1 bank.com")
-
-
-def test_legacy_managed_block_marker_is_still_recognised_and_removable():
-    legacy = BASE + "# BEGIN msp managed block (network hosts block); remove with: msp network hosts reset\n0.0.0.0 old.example.com\n# END msp managed block\n"
-    assert hostsfile.managed_domains(legacy) == ["old.example.com"]
-    assert hostsfile.without_block(legacy) == BASE
-    updated = hostsfile.with_blocked(legacy, ["new.example.com"])
-    assert "msp managed block" not in updated
-    assert hostsfile.managed_domains(updated) == ["new.example.com", "old.example.com"]

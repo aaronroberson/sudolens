@@ -3,7 +3,7 @@
 Every path the tool reads or writes under ``~/.sudolens`` is declared here
 exactly once. Modules must resolve state through this module instead of
 constructing literal ``~/.sudolens`` paths, so the layout stays documented,
-versioned, and migratable from one place.
+and versioned in one place.
 
 Layout (version 1):
 
@@ -48,57 +48,6 @@ def sudolens_home() -> Path:
     if override:
         return Path(override).expanduser()
     return Path.home() / ".sudolens"
-
-
-def legacy_home() -> Path:
-    """State root used before the tool was renamed (``~/.msp``). Read-only: it is never modified or deleted."""
-    return Path.home() / ".msp"
-
-
-_MIGRATION_MARKER = ".migrated_from_msp.json"
-_MIGRATION_SKIP_SUFFIXES = (".pid", ".lock")
-
-
-def migrate_legacy_home(*, legacy: "Path | None" = None, target: "Path | None" = None) -> str:
-    """One-time copy of the old state directory into the current one.
-
-    Copy-then-mark: files are copied (never moved), an existing destination file is never overwritten, the
-    old directory is left untouched, and a marker file records that the copy happened so it runs once.
-    Returns ``"skipped"`` (override set, opted out, or nothing to migrate), ``"already"`` or ``"migrated"``.
-    Only the default location is migrated: with ``SUDOLENS_HOME`` set (tests, isolated runs) it does nothing,
-    and ``SUDOLENS_NO_MIGRATE=1`` opts out.
-    """
-    if legacy is None and target is None:
-        if os.environ.get("SUDOLENS_HOME") or os.environ.get("SUDOLENS_NO_MIGRATE"):
-            return "skipped"
-    old = legacy if legacy is not None else legacy_home()
-    new = target if target is not None else sudolens_home()
-    if not old.is_dir() or old.is_symlink() or old.resolve() == new.resolve():
-        return "skipped"
-    marker = new / _MIGRATION_MARKER
-    if marker.exists():
-        return "already"
-    copied = skipped = 0
-    try:
-        new.mkdir(parents=True, exist_ok=True)
-        for src in sorted(old.rglob("*")):
-            rel = src.relative_to(old)
-            dest = new / rel
-            if src.is_symlink():
-                continue  # links could point outside the state tree; never follow or recreate them
-            if src.is_dir():
-                dest.mkdir(parents=True, exist_ok=True)
-                continue
-            if src.suffix in _MIGRATION_SKIP_SUFFIXES or dest.exists():
-                skipped += 1
-                continue
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dest)
-            copied += 1
-        marker.write_text(json.dumps({"from": "~/.msp", "copied": copied, "skipped": skipped}, indent=2) + "\n", encoding="utf-8")
-    except OSError:
-        return "skipped"  # no marker is written, so the next run retries; the old directory is untouched
-    return "migrated"
 
 
 def scans_dir() -> Path:

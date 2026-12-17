@@ -654,9 +654,6 @@ Examples:
 def console_main() -> None:
     """Entry point that turns ^C/^D into a clean exit instead of a traceback."""
     try:
-        from sudolens import state
-
-        state.migrate_legacy_home()
         main()
     except KeyboardInterrupt:
         print()
