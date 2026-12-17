@@ -1,0 +1,85 @@
+{
+  "id": "fix.plan",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "fix",
+    "--plan",
+    "--scope",
+    "shell",
+    "--output",
+    "plan.json"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": null,
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data.",
+  "artifact": {
+    "path": "plan.json",
+    "json": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-01T00:00:00+00:00",
+      "source": "shell",
+      "metadata": {
+        "max_safety": "destructive",
+        "scopes": [
+          "shell",
+          "deps"
+        ]
+      },
+      "skipped_findings": [],
+      "actions": [
+        {
+          "id": "fix.shell",
+          "finding_id": "FIX-SHELL",
+          "title": "Fix zsh startup, history and Homebrew shellenv",
+          "safety": "medium",
+          "description": "1 change(s): nvm_lazy",
+          "command": null,
+          "requires_sudo": false,
+          "guidance": "Applies 1 change(s) in process; see steps.",
+          "rollback_command": null,
+          "rollback_guidance": "Edited files are backed up to the sudolens backups folder first; on failure every backup is restored.",
+          "metadata": {
+            "fixer": "shell",
+            "manual": [],
+            "steps": [
+              {
+                "name": "nvm_lazy",
+                "message": "nvm is loaded eagerly in the zsh startup file"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deps.install.example-tool",
+          "finding_id": "DEP-example-tool",
+          "title": "Install example-tool",
+          "safety": "high",
+          "description": "Example tool used by sudolens",
+          "command": [
+            "brew",
+            "install",
+            "example-tool"
+          ],
+          "requires_sudo": false,
+          "rollback_command": [
+            "brew",
+            "uninstall",
+            "example-tool"
+          ],
+          "rollback_guidance": null,
+          "metadata": {
+            "network": true,
+            "required": false
+          }
+        }
+      ]
+    },
+    "text": null
+  }
+}

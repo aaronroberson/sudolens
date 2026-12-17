@@ -1,0 +1,57 @@
+{
+  "id": "ai.list",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "list",
+    "providers"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "default_provider": null,
+    "providers": [
+      {
+        "id": "openai",
+        "name": "OpenAI",
+        "type": "openai_compatible",
+        "model": "example-model-large",
+        "configured": false,
+        "key_source": "env",
+        "default": false
+      },
+      {
+        "id": "groq",
+        "name": "Groq",
+        "type": "openai_compatible",
+        "model": "example-model-fast",
+        "configured": false,
+        "key_source": null,
+        "default": false
+      },
+      {
+        "id": "ollama",
+        "name": "Ollama (Local)",
+        "type": "ollama",
+        "model": "example-local-model",
+        "configured": false,
+        "key_source": null,
+        "default": false
+      },
+      {
+        "id": "apfel",
+        "name": "Apple Intelligence (apfel)",
+        "type": "apfel",
+        "model": "apple-intelligence",
+        "configured": false,
+        "key_source": null,
+        "default": false
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

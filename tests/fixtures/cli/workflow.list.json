@@ -1,0 +1,37 @@
+{
+  "id": "workflow.list",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "list",
+    "workflows"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "schema_version": "2.0",
+    "workflows": [
+      {
+        "id": "daily",
+        "title": "Daily Privacy Check",
+        "description": "Fast recurring posture review.",
+        "steps": 2,
+        "kind": "builtin",
+        "executable": false
+      },
+      {
+        "id": "overview",
+        "title": "overview",
+        "description": "Daily security overview",
+        "steps": 3,
+        "kind": "default",
+        "executable": true
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

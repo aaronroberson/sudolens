@@ -1,0 +1,100 @@
+{
+  "id": "doctor",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "check",
+    "environment"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "ok": false,
+    "sections": [
+      "dependencies",
+      "health"
+    ],
+    "dependencies": [
+      {
+        "name": "fswatch",
+        "status": "installed",
+        "required": true,
+        "description": "File system watcher for real-time monitoring",
+        "install_cmd": "brew install fswatch"
+      },
+      {
+        "name": "example-tool",
+        "status": "missing",
+        "required": false,
+        "description": "Optional example dependency",
+        "install_cmd": "brew install example-tool"
+      }
+    ],
+    "missing_required": [],
+    "missing_optional": [
+      "example-tool"
+    ],
+    "environment_checks": [
+      {
+        "domain": "environment",
+        "name": "shell_startup",
+        "status": "ok",
+        "title": "Shell startup time",
+        "detail": "0.12s",
+        "fixable": false,
+        "fix_cmd": ""
+      }
+    ],
+    "path_checks": [
+      {
+        "domain": "paths",
+        "name": "path_duplicates",
+        "status": "low",
+        "title": "PATH duplicates",
+        "detail": "2 directories listed more than once",
+        "fixable": false,
+        "fix_cmd": ""
+      },
+      {
+        "domain": "paths",
+        "name": "path_world_writable",
+        "status": "ok",
+        "title": "World-writable PATH directories",
+        "detail": "none",
+        "fixable": false,
+        "fix_cmd": ""
+      }
+    ],
+    "scan": {
+      "timestamp": "2026-01-01T00:00:00",
+      "path": "~/.sudolens/scans/latest.json",
+      "checks": [
+        {
+          "domain": "shell",
+          "name": "shell_startup_time",
+          "status": "high",
+          "title": "Startup: 900ms (target <150ms)",
+          "detail": "Interactive zsh is slow.",
+          "fixable": false,
+          "fix_cmd": "",
+          "control_id": "shell_startup_time"
+        },
+        {
+          "domain": "shell",
+          "name": "nvm_loading",
+          "status": "ok",
+          "title": "NVM loading",
+          "detail": "nvm not sourced eagerly",
+          "fixable": false,
+          "fix_cmd": "",
+          "control_id": "nvm_loading"
+        }
+      ]
+    }
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

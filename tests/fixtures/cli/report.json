@@ -1,0 +1,30 @@
+{
+  "id": "report",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "show",
+    "report",
+    "--facts",
+    "facts.json",
+    "--findings",
+    "findings.json",
+    "--format",
+    "md",
+    "--output",
+    "report.md"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": null,
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data.",
+  "artifact": {
+    "path": "report.md",
+    "json": null,
+    "text": "# macOS Privacy Evidence Report\n\n- Generated at: `2026-01-01T00:00:00+00:00`\n- Bundle schema: `1.0`\n- Host: `example-host`\n- Platform: `Darwin 99.0.0`\n- Total findings: `2`\n\n## Findings By Severity\n\n| Name | Count |\n| --- | ---: |\n| high | 1 |\n| medium | 1 |\n\n## Top Findings\n\n| Severity | Rule | Category | Finding | Remediation |\n| --- | --- | --- | --- | --- |\n| HIGH | SH-002 | sharing | Guest sharing access is enabled | Disable guest access for all share points. |\n| MEDIUM | NW-001 | network | Public listening services are present | Restrict each listener to localhost where possible. |\n"
+  }
+}

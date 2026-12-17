@@ -1,0 +1,21 @@
+{
+  "id": "scan.verify",
+  "argv": [
+    "sudolens",
+    "--json",
+    "security",
+    "verify",
+    "/Applications/Example.app"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "path": "/Applications/Example.app",
+    "verified": true,
+    "assessment": "/Applications/Example.app: accepted\nsource=Notarized Developer ID"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

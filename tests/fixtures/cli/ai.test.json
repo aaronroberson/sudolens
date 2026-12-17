@@ -1,0 +1,29 @@
+{
+  "id": "ai.test",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "test",
+    "provider",
+    "--provider",
+    "ollama"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "id": "ollama",
+    "name": "Ollama (Local)",
+    "type": "ollama",
+    "model": "example-local-model",
+    "configured": false,
+    "key_source": null,
+    "default": false,
+    "available": true,
+    "detail": "Ollama server on this Mac"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

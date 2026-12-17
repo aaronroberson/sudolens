@@ -1,0 +1,76 @@
+{
+  "id": "fix.apply_preview",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "fix",
+    "--apply",
+    "--dry-run",
+    "--plan-file",
+    "plan.json",
+    "--allow-high-risk"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "results": [
+      {
+        "action_id": "fix.shell",
+        "finding_id": "FIX-SHELL",
+        "status": "dry_run",
+        "dry_run": true,
+        "message": "Dry run only. Re-run with --apply (without --dry-run) to make these changes.",
+        "command_result": {
+          "fixer": "shell",
+          "steps": [
+            {
+              "name": "nvm_lazy",
+              "message": "nvm is loaded eagerly in the zsh startup file"
+            }
+          ]
+        },
+        "rollback": {
+          "command": null,
+          "guidance": "Edited files are backed up to the sudolens backups folder first; on failure every backup is restored."
+        }
+      },
+      {
+        "action_id": "deps.install.example-tool",
+        "finding_id": "DEP-example-tool",
+        "status": "dry_run",
+        "dry_run": true,
+        "message": "Dry run only. Re-run apply with --apply to execute.",
+        "command_result": {
+          "command": [
+            "brew",
+            "install",
+            "example-tool"
+          ],
+          "requires_sudo": false
+        },
+        "rollback": {
+          "command": [
+            "brew",
+            "uninstall",
+            "example-tool"
+          ],
+          "guidance": null
+        }
+      }
+    ],
+    "summary": {
+      "applied": 0,
+      "dry_run": 2,
+      "failed": 0,
+      "guidance": 0,
+      "requires_approval": 0,
+      "skipped": 0,
+      "total": 2
+    }
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

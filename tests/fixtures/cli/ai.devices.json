@@ -1,0 +1,19 @@
+{
+  "id": "ai.devices",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "list",
+    "devices"
+  ],
+  "returncode": 0,
+  "duration_s": 0.12,
+  "json": {
+    "openvino_available": false,
+    "devices": []
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

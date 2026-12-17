@@ -1,0 +1,60 @@
+{
+  "id": "workflow.run_dry",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "run",
+    "workflow",
+    "daily",
+    "--dry-run",
+    "--no-reason"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "schema_version": "2.0",
+    "dry_run": true,
+    "destructive_actions_allowed": false,
+    "steps": [
+      {
+        "id": "collect",
+        "order": 1,
+        "title": "Collect current facts",
+        "status": "planned",
+        "concept": "audit --facts",
+        "command_hint": "sudolens security audit --facts --output facts.json",
+        "description": "Gather normalized host facts.",
+        "destructive": false,
+        "inputs": [],
+        "outputs": [
+          "facts.json"
+        ],
+        "will_execute": false,
+        "reason": "built-in workflows are plans and never execute"
+      },
+      {
+        "id": "audit",
+        "order": 2,
+        "title": "Evaluate baseline rules",
+        "status": "planned",
+        "concept": "audit",
+        "command_hint": "sudolens security audit --profile personal < facts.json > findings.json",
+        "description": "Run the personal profile against collected facts.",
+        "destructive": false,
+        "inputs": [
+          "facts.json"
+        ],
+        "outputs": [
+          "findings.json"
+        ],
+        "will_execute": false,
+        "reason": "built-in workflows are plans and never execute"
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scan.signature",
+  "argv": [
+    "sudolens",
+    "--json",
+    "security",
+    "check",
+    "signature",
+    "/Applications/Example.app"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "path": "/Applications/Example.app",
+    "valid": true,
+    "signed": true,
+    "authority": "Example Developer",
+    "details": "Executable=/Applications/Example.app/Contents/MacOS/Example\nIdentifier=com.example.app\nAuthority=Developer ID Application: Example Developer (EXAMPLE123)\nTeamIdentifier=EXAMPLE123\nTotal signatures=1"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}
