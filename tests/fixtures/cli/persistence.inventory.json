@@ -1,0 +1,223 @@
+{
+  "id": "persistence.inventory",
+  "argv": [
+    "sudolens",
+    "--json",
+    "system",
+    "persistence",
+    "inventory"
+  ],
+  "returncode": 0,
+  "duration_s": 7.09,
+  "json": {
+    "launch_plists": [
+      {
+        "name": "com.example.item1",
+        "label": "com.example.item1",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "keep_alive": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist"
+      },
+      {
+        "name": "com.example.item2",
+        "label": "com.example.item2",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "keep_alive": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item2.plist"
+      },
+      {
+        "name": "com.example.item3",
+        "label": "com.example.item3",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item3.plist"
+      },
+      {
+        "name": "com.example.item4",
+        "label": "com.example.item4",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item4.plist"
+      },
+      {
+        "name": "com.example.item5",
+        "label": "com.example.item5",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "keep_alive": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item5.plist"
+      },
+      {
+        "name": "com.example.item6",
+        "label": "com.example.item6",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "keep_alive": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item6.plist"
+      },
+      {
+        "name": "com.example.item7",
+        "label": "com.example.item7",
+        "type": "launch_agent",
+        "run_at_load": null,
+        "keep_alive": null,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item7.plist"
+      },
+      {
+        "name": "com.example.item8",
+        "label": "com.example.item8",
+        "type": "launch_agent",
+        "run_at_load": true,
+        "keep_alive": true,
+        "path": "/Users/user/Library/LaunchAgents/com.example.item8.plist"
+      }
+    ],
+    "login_items": [
+      {
+        "name": "com.example.item1",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist"
+      },
+      {
+        "name": "com.example.item2",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item2.plist"
+      },
+      {
+        "name": "com.example.item3",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item3.plist"
+      },
+      {
+        "name": "com.example.item4",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item4.plist"
+      },
+      {
+        "name": "com.example.item5",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item5.plist"
+      },
+      {
+        "name": "com.example.item6",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item6.plist"
+      },
+      {
+        "name": "com.example.item7",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item7.plist"
+      },
+      {
+        "name": "com.example.item8",
+        "type": "login_item",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item8.plist"
+      }
+    ],
+    "cron": [],
+    "periodic": [],
+    "shell_profiles": [
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item2.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item3.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item4.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item5.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item6.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item7.plist"
+      },
+      {
+        "type": "shell_profile",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item8.plist"
+      }
+    ],
+    "privileged_helpers": [
+      {
+        "name": "com.example.item1",
+        "type": "privileged_helper",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist"
+      },
+      {
+        "name": "com.example.item2",
+        "type": "privileged_helper",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item2.plist"
+      },
+      {
+        "name": "com.example.item3",
+        "type": "privileged_helper",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item3.plist"
+      },
+      {
+        "name": "com.example.item4",
+        "type": "privileged_helper",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item4.plist"
+      },
+      {
+        "name": "com.example.item5",
+        "type": "privileged_helper",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item5.plist"
+      }
+    ],
+    "system_extensions": [
+      {
+        "type": "system_extension"
+      }
+    ],
+    "kernel_extensions": [
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      },
+      {
+        "type": "kernel_extension"
+      }
+    ],
+    "background_items": [],
+    "errors": [
+      {
+        "error": "Source unavailable"
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

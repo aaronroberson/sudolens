@@ -1,0 +1,67 @@
+{
+  "id": "persistence.login_items",
+  "argv": [
+    "sudolens",
+    "--json",
+    "system",
+    "persistence",
+    "login-items"
+  ],
+  "returncode": 0,
+  "duration_s": 0.47,
+  "json": {
+    "items": [
+      {
+        "name": "com.example.item1",
+        "label": "com.example.item1",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item2",
+        "label": "com.example.item2",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item3",
+        "label": "com.example.item3",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item4",
+        "label": "com.example.item4",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item5",
+        "label": "com.example.item5",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item6",
+        "label": "com.example.item6",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item7",
+        "label": "com.example.item7",
+        "type": "login_item",
+        "status": "enabled"
+      },
+      {
+        "name": "com.example.item8",
+        "label": "com.example.item8",
+        "type": "login_item",
+        "status": "enabled"
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

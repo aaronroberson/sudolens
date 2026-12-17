@@ -1,0 +1,97 @@
+{
+  "id": "persistence.comprehensive_audit",
+  "argv": [
+    "sudolens",
+    "--json",
+    "system",
+    "persistence",
+    "comprehensive-audit"
+  ],
+  "returncode": 0,
+  "duration_s": 5.73,
+  "json": {
+    "items": [
+      {
+        "item": "com.example.item1",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist",
+        "reasons": [
+          "[redacted]",
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item2",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item2.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item3",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item3.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item4",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item4.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item5",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item5.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item6",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item6.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item7",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item7.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      },
+      {
+        "item": "com.example.item8",
+        "risk": "REVIEW",
+        "section": "launch_plists",
+        "path": "/Users/user/Library/LaunchAgents/com.example.item8.plist",
+        "reasons": [
+          "[redacted]"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "error": "Source unavailable"
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

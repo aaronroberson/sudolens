@@ -1,0 +1,16 @@
+{
+  "id": "persistence.cron",
+  "argv": [
+    "sudolens",
+    "--json",
+    "system",
+    "persistence",
+    "cron"
+  ],
+  "returncode": 0,
+  "duration_s": 0.18,
+  "json": [],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

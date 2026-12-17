@@ -1,0 +1,24 @@
+{
+  "id": "persistence.disabled",
+  "argv": [
+    "sudolens",
+    "--json",
+    "system",
+    "persistence",
+    "disabled"
+  ],
+  "returncode": 0,
+  "duration_s": 0.23,
+  "json": [
+    {
+      "name": "com.example.item1",
+      "label": "com.example.item1",
+      "type": "agent",
+      "status": "disabled",
+      "path": "/Users/user/Library/LaunchAgents/com.example.item1.plist"
+    }
+  ],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}
