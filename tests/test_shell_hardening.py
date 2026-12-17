@@ -1,6 +1,7 @@
 """Shell repair hardening: confirmation gate, --ai TTY rule, private atomic writes (stubbed, temp dirs)."""
 from __future__ import annotations
 
+import os
 import stat
 from pathlib import Path
 
@@ -236,3 +237,48 @@ def test_symlink_removal_is_confirmed_and_log_private(env, monkeypatch):
     assert ok and not link.is_symlink()
     log = next(cli._BACKUP_ROOT.rglob("removed_symlinks.log"))
     assert _mode(log) == 0o600 and _mode(log.parent) == 0o700
+
+
+def test_symlink_swapped_during_the_prompt_is_not_removed(env, monkeypatch):
+    link = env / "broken"
+    link.symlink_to(env / "missing")
+    f = _finding(id="shell.symlink.dangling_broken", source_file=str(link))
+
+    def swap(*a):
+        link.unlink()
+        link.write_text("precious\n")  # now a regular file
+        return True
+
+    monkeypatch.setattr(cli, "_WRITE_CONFIRM", swap)
+    ok, msg = cli._repair_dangling_symlink(f)
+    assert not ok and "changed while waiting" in msg and link.read_text() == "precious\n"
+
+
+def test_symlink_retargeted_during_the_prompt_is_not_removed(env, monkeypatch):
+    link = env / "broken"
+    link.symlink_to(env / "missing")
+    other = env / "other-missing"
+    f = _finding(id="shell.symlink.dangling_broken", source_file=str(link))
+
+    def retarget(*a):
+        link.unlink()
+        link.symlink_to(other)
+        return True
+
+    monkeypatch.setattr(cli, "_WRITE_CONFIRM", retarget)
+    ok, msg = cli._repair_dangling_symlink(f)
+    assert not ok and link.is_symlink() and os.readlink(link) == str(other)
+
+
+def test_file_changed_during_the_prompt_is_not_overwritten(env, monkeypatch):
+    rc = env / ".zshrc"
+    rc.write_text("export A=1\n")
+
+    def edit_meanwhile(label, old, new):
+        rc.write_text("export A=1\nexport B=9\n")
+        return True
+
+    monkeypatch.setattr(cli, "_WRITE_CONFIRM", edit_meanwhile)
+    ok, msg = cli._write_validated(rc, "export A=2\n")
+    assert not ok and "changed while waiting" in msg
+    assert rc.read_text() == "export A=1\nexport B=9\n" and not cli._BACKUP_ROOT.exists()

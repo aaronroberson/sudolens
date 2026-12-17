@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -507,6 +508,10 @@ def _write_validated(path: Path, content: str) -> Tuple[bool, str]:
     if not _confirm_change(str(path), old, content):
         return False, "declined; original kept"
     try:
+        # The prompt can take a while: refuse to overwrite a file that changed since the diff was shown.
+        current = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+        if current != old:
+            return False, f"{path.name} changed while waiting for approval; original kept"
         backup = _backup_file(path)
         _atomic_write(path, content.encode("utf-8"))
     except OSError as e:
@@ -640,6 +645,14 @@ def _repair_dangling_symlink(finding: AuditFinding) -> Tuple[bool, str]:
         return False, f"already clean: {path} now resolves to {resolved}"
     if not _confirm_change(str(path), f"{path} -> {target}\n", "(symlink removed)\n"):
         return False, f"declined: {path} left in place"
+    # The prompt can take a while: re-check that this is still the same dangling symlink.
+    try:
+        if not stat.S_ISLNK(os.lstat(path).st_mode) or os.readlink(path) != target:
+            return False, f"changed while waiting for approval: {path} left in place"
+    except OSError as e:
+        return False, f"changed while waiting for approval: {path}: {e}"
+    if (path.parent / target if not os.path.isabs(target) else Path(target)).exists():
+        return False, f"already clean: {path} now resolves"
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup_dir = _BACKUP_ROOT / stamp
     log = backup_dir / "removed_symlinks.log"
