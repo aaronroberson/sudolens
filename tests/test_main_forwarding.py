@@ -217,3 +217,41 @@ def test_snapshot_watch_rejects_a_bad_or_conflicting_policy(monkeypatch, tmp_pat
     with pytest.raises(SystemExit) as exc:
         main_module.main()
     assert exc.value.code == 2 and "--on-drift" in capsys.readouterr().err
+
+
+def test_failed_snapshot_restore_exits_2(monkeypatch, tmp_path):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    for result, code in ((False, 2), (True, None)):
+        monkeypatch.setattr(snap.SnapshotManager, "restore", lambda self, name, **k: result)
+        monkeypatch.setattr(sys, "argv", ["sudolens", "snapshot", "restore", "base"])
+        if code:
+            with pytest.raises(SystemExit) as exc:
+                main_module.main()
+            assert exc.value.code == code
+        else:
+            main_module.main()
+
+
+@pytest.mark.parametrize("argv, interval", [
+    (("snapshot", "watch", "base", "--interval=10"), 10),
+    (("snapshot", "watch", "base", "--interval", "45"), 45),
+])
+def test_snapshot_watch_interval_forms_are_honoured(monkeypatch, tmp_path, argv, interval):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    seen = []
+    monkeypatch.setattr(snap.SnapshotManager, "watch", lambda self, name, **k: seen.append(k["interval"]))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    main_module.main()
+    assert seen == [interval]
+
+
+def test_snapshot_watch_rejects_a_non_numeric_interval(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["sudolens", "snapshot", "watch", "base", "--interval=soon"])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2 and "--interval" in capsys.readouterr().err

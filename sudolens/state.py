@@ -17,7 +17,7 @@ Layout (version 1):
         settings.json                  snapshot watch settings (snapshot)
         snapshot_watch.pid             snapshot watcher pid file
         snapshot_watch_config.json     snapshot watcher config
-        workflows.json                 saved workflows (workflows); chains.json is read as a fallback
+        workflows.json                 saved workflows (workflows)
         config.toml                    CLI configuration (errors)
         ai_config.json                 AI provider configuration (ai)
         state/                         run state, ledgers (privilege, approval)

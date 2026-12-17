@@ -688,3 +688,25 @@ def test_drift_policy_validation():
         pol(auto_restore=True, on_drift="ask")
     with pytest.raises(ValueError):
         pol(on_drift="nuke")
+
+
+def test_symlinked_pid_file_is_refused_not_a_crash(mgr, tmp_path, monkeypatch, capsys):
+    from sudolens.state import snapshot_watch_pid_file
+
+    target = tmp_path / "elsewhere"
+    target.write_text("keep")
+    pid = snapshot_watch_pid_file()
+    pid.symlink_to(target)
+    assert mgr._claim_pid_file(str(pid)) is None
+    _write(mgr, "base", {"bluetooth": True})
+    mgr.watch("base", interval=60)  # returns instead of raising
+    assert "pid file is unusable" in capsys.readouterr().out and target.read_text() == "keep"
+
+
+def test_snapshot_chmod_never_follows_a_symlink(mgr, tmp_path):
+    outside = tmp_path / "o.json"
+    outside.write_text("{}")
+    outside.chmod(0o644)
+    os.symlink(outside, os.path.join(mgr.SNAPSHOT_DIR, "l.json"))
+    SnapshotManager()
+    assert _mode(outside) == 0o644

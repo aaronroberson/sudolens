@@ -15,6 +15,8 @@ Status: the approval gate and the single privilege door (`run_privileged`) are i
 
 A snapshot restore is `confirm` until the plan would lower protection; then that one invocation needs a token. The token is bound to the snapshot name and a digest of the planned changes, so it cannot be reused after the host drifted. The `requires_approval` object prints the exact `target`. `watch` never takes a snapshot of its own. On drift, `--on-drift ask` (default) prompts on a terminal and otherwise only alerts; `--on-drift restore` (alias `--auto-restore`) restores unattended and never asks or elevates.
 
+Two TUI limits: a snapshot restore that lowers protection can only be approved from the TUI confirmation (a terminal y/N is refused, and the CLI has no command that mints that token); and `system fix shell` cannot write from the TUI, because the TUI runs commands without a terminal and every shell write needs a y/N there. Run `sudolens system fix shell` in a terminal.
+
 A dry run (`--dry-run`, or the default preview) never needs approval and changes nothing.
 
 ## 2. Approval tokens

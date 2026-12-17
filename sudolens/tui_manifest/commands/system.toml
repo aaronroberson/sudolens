@@ -298,7 +298,7 @@ encoding = "exit"
 risk = "confirm"
 control_id = "snapshot.restore"
 target = "snapshot restore"
-notes = "the approval token is bound to the previewed plan; turning firewall or stealth off (--allow-weaken) needs a token, a y/N is not enough"
+notes = "the approval token is bound to the previewed plan; turning firewall or stealth off (--allow-weaken) needs a token that only the TUI confirmation mints (a terminal y/N is not enough)"
 needs_root = true
 args = [
   { name = "name", kind = "text" },
@@ -433,7 +433,7 @@ argv = ["system", "fix", "shell"]
 emits = "Result"
 encoding = "exit"
 risk = "confirm"
-notes = "re-audits, then applies repairs allowed by --scope (auto-safe by default); every write shows a diff and asks for approval"
+notes = "re-audits, then applies repairs allowed by --scope (auto-safe by default); every write shows a diff and asks for approval, which needs a terminal: from the TUI (no terminal) it cannot write, use the CLI"
 needs_root = false
 args = [
   { name = "dry_run", kind = "flag", option = "--dry-run" },

@@ -260,6 +260,9 @@ def _module_args(command: str) -> list[str]:
 
 
 def _flag_value(raw_args: list[str], flag: str) -> Optional[str]:
+    for token in raw_args:
+        if token.startswith(flag + "="):
+            return token.split("=", 1)[1]
     if flag in raw_args:
         index = raw_args.index(flag)
         if index + 1 < len(raw_args):
@@ -547,14 +550,18 @@ Examples:
             name = filtered_args[0] if filtered_args else None
             dry_run = "--dry-run" in raw_args
             if name:
-                sm.restore(name, dry_run=dry_run, allow_weaken="--allow-weaken" in raw_args, gate_args=raw_args)
+                if not sm.restore(name, dry_run=dry_run, allow_weaken="--allow-weaken" in raw_args, gate_args=raw_args):
+                    sys.exit(2)
             else:
                 print("Usage: sudolens snapshot restore <name> [--dry-run] [--allow-weaken]")
         elif action == "watch":
             name = filtered_args[0] if filtered_args else "default"
             auto_restore = "--auto-restore" in raw_args
             interval_value = _flag_value(raw_args, "--interval")
-            interval = int(interval_value) if interval_value and interval_value.isdigit() else 300
+            if interval_value is not None and not interval_value.isdigit():
+                print(f"Error: --interval needs a whole number of seconds, not {interval_value!r}", file=sys.stderr)
+                sys.exit(2)
+            interval = int(interval_value) if interval_value else 300
             on_drift = _flag_value(raw_args, "--on-drift")
             if on_drift is None:
                 on_drift = next((t.split("=", 1)[1] for t in raw_args if t.startswith("--on-drift=")), None)
@@ -593,11 +600,15 @@ Examples:
             import warnings
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                shell_audit_main(argv=raw_args[1:])
+                code = shell_audit_main(argv=raw_args[1:])
+            if code:
+                sys.exit(code)
         elif action == "repair":
             # Repairs are derived from a fresh audit; --fix-only re-audits then
             # applies the repairs allowed by --scope (auto-safe by default).
-            shell_audit_main(argv=["--fix-only", *raw_args[1:]])
+            code = shell_audit_main(argv=["--fix-only", *raw_args[1:]])
+            if code:
+                sys.exit(code)
         else:
             # No action - show help/usage
             print("Usage: sudolens shell audit [options] | sudolens shell repair | sudolens shell timing [--json]")

@@ -111,8 +111,8 @@ class SnapshotManager:
             try:
                 info = os.lstat(path)
                 if stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) != 0o600:
-                    os.chmod(path, 0o600)
-            except OSError:
+                    os.chmod(path, 0o600, follow_symlinks=False)
+            except (OSError, NotImplementedError):
                 pass
 
     def _snapshot_path(self, name: str) -> str:
@@ -1003,7 +1003,11 @@ class SnapshotManager:
         file from a dead watcher never blocks a new one and a recycled pid is never mistaken for a live one.
         """
         for _ in range(3):
-            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+            try:
+                fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+            except OSError as exc:  # a symlink or unusable path: refuse instead of crashing
+                print(f"Cannot use the watch pid file {path}: {exc.strerror or exc}")
+                return None
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:
@@ -1011,13 +1015,14 @@ class SnapshotManager:
                 return None  # another watcher is alive
             try:
                 # The previous holder may have unlinked the file after we opened it: lock the file that is there now.
-                if os.fstat(fd).st_ino != os.stat(path).st_ino:
+                held, now = os.fstat(fd), os.lstat(path)
+                if (held.st_ino, held.st_dev) != (now.st_ino, now.st_dev):
                     os.close(fd)
                     continue
             except OSError:
                 os.close(fd)
                 continue
-            os.fchmod(fd, 0o600)
+            os.fchmod(fd, 0o600)  # on the open descriptor, never a path that could be swapped for a symlink
             os.ftruncate(fd, 0)
             os.write(fd, str(os.getpid()).encode())
             return fd
@@ -1075,7 +1080,7 @@ class SnapshotManager:
 
         pid_fd = self._claim_pid_file(watch_pid_file)
         if pid_fd is None:
-            print(f"Another snapshot watch is already running (pid file: {watch_pid_file}); not starting a second one")
+            print(f"Another snapshot watch is already running, or its pid file is unusable (pid file: {watch_pid_file}); not starting a second one")
             return
 
         try:
