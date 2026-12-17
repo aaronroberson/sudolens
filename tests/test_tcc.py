@@ -162,6 +162,77 @@ class TCCTest(unittest.TestCase):
             self.assertEqual(written["permissions"][0]["source"], "custom")
             self.assertEqual(written["errors"], [])
 
+    def _scoped(self, user_db: Path, system_db: Path, scope: str = "all") -> TCCManager:
+        from unittest import mock
+        import sudolens.tcc as tcc
+        manager = TCCManager(scope=scope)
+        self._patches = [mock.patch.object(tcc, "USER_DB", user_db), mock.patch.object(tcc, "SYSTEM_DB", system_db)]
+        for patch in self._patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return manager
+
+    def test_missing_user_database_is_a_note_and_system_results_show(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            system_db = Path(temp_dir) / "system.db"
+            create_tcc_db(system_db)
+            manager = self._scoped(Path(temp_dir) / "absent" / "TCC.db", system_db)
+            with redirect_stdout(StringIO()):
+                entries = manager.list_permissions()
+            self.assertEqual(len(entries), 2)
+            self.assertEqual({e.source for e in entries}, {"system"})
+            self.assertEqual([(e["type"], e.get("level")) for e in manager.errors], [("not_present", "info")])
+            self.assertIn("no user-level TCC database on this macOS", manager.errors[0]["message"])
+            self.assertIn("showing the system database", manager.errors[0]["message"])
+
+    def test_missing_system_database_is_still_an_error(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._scoped(Path(temp_dir) / "u.db", Path(temp_dir) / "s.db", scope="system")
+            with redirect_stdout(StringIO()):
+                manager.list_permissions()
+            self.assertEqual([e["type"] for e in manager.errors], ["not_found"])
+            self.assertNotIn("level", manager.errors[0])
+
+    def test_stat_permission_error_is_access_denied_not_missing(self):
+        from unittest import mock
+        import sudolens.tcc as tcc
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manager = self._scoped(Path(temp_dir) / "u.db", Path(temp_dir) / "s.db", scope="user")
+            with mock.patch.object(tcc.os, "stat", side_effect=PermissionError(1, "Operation not permitted")):
+                with redirect_stdout(StringIO()):
+                    manager.list_permissions()
+            self.assertEqual([e["type"] for e in manager.errors], ["permission_denied"])
+            self.assertIn("grant Full Disk Access to your terminal", manager.errors[0]["message"])
+
+    def test_present_but_unopenable_database_is_access_denied(self):
+        from unittest import mock
+        import sudolens.tcc as tcc
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db = Path(temp_dir) / "TCC.db"
+            db.write_bytes(b"")
+            manager = self._scoped(db, Path(temp_dir) / "s.db", scope="user")
+            for exc in (sqlite3.OperationalError("unable to open database file"),
+                        sqlite3.DatabaseError("authorization denied"),
+                        PermissionError(1, "Operation not permitted")):
+                manager.errors = []
+                with mock.patch.object(tcc.sqlite3, "connect", side_effect=exc):
+                    manager._read_database("user", db, None, None)
+                self.assertEqual([e["type"] for e in manager.errors], ["permission_denied"], exc)
+                self.assertIn("grant Full Disk Access to your terminal", manager.errors[0]["message"])
+
+    def test_notes_print_as_note_not_warning(self):
+        import io
+        from contextlib import redirect_stderr
+        with tempfile.TemporaryDirectory() as temp_dir:
+            system_db = Path(temp_dir) / "system.db"
+            create_tcc_db(system_db)
+            manager = self._scoped(Path(temp_dir) / "absent.db", system_db)
+            err = io.StringIO()
+            with redirect_stdout(StringIO()), redirect_stderr(err):
+                manager.list_permissions()
+            self.assertIn("Note: user TCC database", err.getvalue())
+            self.assertNotIn("Warning", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

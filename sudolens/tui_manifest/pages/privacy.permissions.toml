@@ -70,7 +70,7 @@ columns = ["service_name", "client_name", "auth_status", "source", "last_modifie
 labels = { service_name = "Service", client_name = "App", auth_status = "Access", source = "Database", last_modified = "Changed" }
 sort_by = ["service_name", "client_name"]
 count_by = "auth_status"
-empty = "No grants returned. Reading the system TCC database needs Full Disk Access for this terminal."
+empty = "No grants returned. See the notes: a missing user database is normal on recent macOS, and reading the system database needs Full Disk Access for this terminal."
 
 [[slots]]
 region = "workspace.main"

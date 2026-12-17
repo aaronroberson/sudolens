@@ -9,6 +9,7 @@ direct writes to TCC.db.
 import argparse
 import base64
 import json
+import os
 import plistlib
 import re
 import sqlite3
@@ -34,6 +35,9 @@ console = Console() if RICH_AVAILABLE else None
 
 USER_DB = Path("~/Library/Application Support/com.apple.TCC/TCC.db").expanduser()
 SYSTEM_DB = Path("/Library/Application Support/com.apple.TCC/TCC.db")
+
+USER_DB_MISSING_NOTE = "no user-level TCC database on this macOS; showing the system database"
+ACCESS_DENIED_MESSAGE = "access denied: grant Full Disk Access to your terminal"
 
 
 SERVICE_DEFINITIONS: Dict[str, Dict[str, str]] = {
@@ -466,8 +470,20 @@ class TCCManager:
         service: Optional[str],
         client: Optional[str],
     ) -> List[TCCEntry]:
-        if not db_path.exists():
-            self._record_error(source, db_path, "not_found", "TCC database not found")
+        # os.stat, not Path.exists(): exists() can hide a permission error as "missing".
+        try:
+            os.stat(db_path)
+        except (FileNotFoundError, NotADirectoryError):
+            if source == "user":
+                self._record_error(source, db_path, "not_present", USER_DB_MISSING_NOTE, level="info")
+            else:
+                self._record_error(source, db_path, "not_found", "TCC database not found")
+            return []
+        except PermissionError as exc:
+            self._record_error(source, db_path, "permission_denied", ACCESS_DENIED_MESSAGE, detail=str(exc))
+            return []
+        except OSError as exc:
+            self._record_error(source, db_path, "error", f"TCC database could not be inspected: {exc}")
             return []
 
         try:
@@ -492,11 +508,12 @@ class TCCManager:
                 "operation not permitted",
             )
             kind = "permission_denied" if any(marker in message.lower() for marker in denied_markers) else "sqlite"
-            suggestion = "Try running with sudo for the system TCC database." if source == "system" else None
-            self._record_error(source, db_path, kind, message, suggestion=suggestion)
+            if kind == "permission_denied":
+                self._record_error(source, db_path, kind, ACCESS_DENIED_MESSAGE, detail=message)
+            else:
+                self._record_error(source, db_path, kind, message)
         except PermissionError as exc:
-            suggestion = "Try running with sudo for the system TCC database." if source == "system" else None
-            self._record_error(source, db_path, "permission_denied", str(exc), suggestion=suggestion)
+            self._record_error(source, db_path, "permission_denied", ACCESS_DENIED_MESSAGE, detail=str(exc))
         except Exception as exc:
             self._record_error(source, db_path, "error", str(exc))
         return []
@@ -768,6 +785,8 @@ class TCCManager:
         kind: str,
         message: str,
         suggestion: Optional[str] = None,
+        level: str = "error",
+        detail: Optional[str] = None,
     ) -> None:
         error = {
             "source": source,
@@ -777,13 +796,18 @@ class TCCManager:
         }
         if suggestion:
             error["suggestion"] = suggestion
+        if level != "error":
+            error["level"] = level
+        if detail:
+            error["detail"] = detail
         self.errors.append(error)
         if self.verbose:
             print(f"[{source}] {kind}: {message}", file=sys.stderr)
 
     def _print_errors(self) -> None:
         for error in self.errors:
-            message = f"Warning: {error['source']} TCC database: {error['message']}"
+            label = "Note" if error.get("level") == "info" else "Warning"
+            message = f"{label}: {error['source']} TCC database: {error['message']}"
             if error.get("suggestion"):
                 message += f" {error['suggestion']}"
             print(message, file=sys.stderr)
