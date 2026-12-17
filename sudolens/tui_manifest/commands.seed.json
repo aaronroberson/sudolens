@@ -2254,12 +2254,12 @@
           "help": "Preview changes"
         },
         {
-          "name": "force",
+          "name": "allow_weaken",
           "kind": "flag",
           "positional": false,
-          "option": "--force",
+          "option": "--allow-weaken",
           "required": false,
-          "help": "Skip confirmation"
+          "help": "Allow restore to turn protective settings (firewall, stealth mode) off"
         }
       ],
       "actions": [

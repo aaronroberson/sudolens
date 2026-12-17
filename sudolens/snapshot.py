@@ -5,10 +5,14 @@ Captures security settings (firewall, Gatekeeper, FileVault), sharing, TCC and
 firewall details, and optionally network, startup items, DNS and profiles.
 """
 
+import errno
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 import time
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
@@ -39,6 +43,18 @@ except ImportError:
     RICH_AVAILABLE = False
 
 console = Console() if RICH_AVAILABLE else None
+
+# Snapshot names become file names, so they are an allow-list, never a free-form path.
+SNAPSHOT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+MIN_WATCH_INTERVAL = 30
+
+# Restore: what snapshot restore can change, and what turning a setting off means.
+RESTORABLE_SETTINGS = ("firewall", "firewall_stealth", "captive_portal", "bluetooth")
+NOT_RESTORABLE_SETTINGS = {
+    "filevault": "not restorable here: change FileVault in System Settings > Privacy & Security",
+    "gatekeeper": "not restorable here: change Gatekeeper in System Settings > Privacy & Security",
+}
+WEAKENING_SETTINGS = ("firewall", "firewall_stealth")  # on -> off lowers protection
 
 
 @dataclass
@@ -71,7 +87,41 @@ class SnapshotManager:
     def __init__(self, verbose: bool = False):
         self.verbose = verbose
         self.SNAPSHOT_DIR = str(snapshots_dir())
-        os.makedirs(self.SNAPSHOT_DIR, exist_ok=True)
+        os.makedirs(self.SNAPSHOT_DIR, mode=0o700, exist_ok=True)
+        try:
+            os.chmod(self.SNAPSHOT_DIR, 0o700)
+        except OSError:
+            pass
+
+    def _snapshot_path(self, name: str) -> str:
+        """Path of snapshot ``name`` inside the snapshot folder; raises ValueError for anything unsafe."""
+        if not isinstance(name, str) or not SNAPSHOT_NAME_RE.fullmatch(name):
+            raise ValueError(
+                f"invalid snapshot name {name!r}: use letters, digits, '.', '_' or '-' "
+                "(start with a letter or digit, at most 64 characters)"
+            )
+        root = os.path.realpath(self.SNAPSHOT_DIR)
+        path = os.path.realpath(os.path.join(root, f"{name}.json"))
+        if os.path.dirname(path) != root:
+            raise ValueError(f"invalid snapshot name {name!r}: resolves outside the snapshot folder")
+        return os.path.join(self.SNAPSHOT_DIR, f"{name}.json")
+
+    @staticmethod
+    def _write_private(path: str, text: str) -> None:
+        """Write ``text`` to ``path`` atomically with owner-only (0600) permissions."""
+        directory = os.path.dirname(path)
+        fd, tmp = tempfile.mkstemp(prefix=".snap-", dir=directory)
+        try:
+            with os.fdopen(fd, "w") as handle:
+                handle.write(text)
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
 
     def _run_cmd(self, cmd: str) -> tuple[bool, str]:
         try:
@@ -81,6 +131,18 @@ class SnapshotManager:
             return result.returncode == 0, result.stdout + result.stderr
         except Exception as e:
             return False, str(e)
+
+    def _run_argv(self, argv: List[str]) -> tuple[bool, str]:
+        """Run one fixed argv (no shell); returns (ok, stdout). stderr is discarded."""
+        try:
+            result = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+            return result.returncode == 0, result.stdout
+        except Exception as e:
+            return False, str(e)
+
+    def _argv_fact(self, argv: List[str]) -> Dict[str, Any]:
+        success, output = self._run_argv(argv)
+        return {"success": success, "output": output.strip()}
 
     def _get_hostname(self) -> str:
         success, output = self._run_cmd("hostname")
@@ -126,7 +188,7 @@ class SnapshotManager:
         if name is None:
             name = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-        snapshot_path = os.path.join(self.SNAPSHOT_DIR, f"{name}.json")
+        snapshot_path = self._snapshot_path(name)
 
         snapshot = {
             "version": self.SCHEMA_VERSION,
@@ -180,8 +242,7 @@ class SnapshotManager:
         if include_custom:
             snapshot["custom_settings"] = self._load_custom_settings()
 
-        with open(snapshot_path, 'w') as f:
-            json.dump(snapshot, f, indent=2)
+        self._write_private(snapshot_path, json.dumps(snapshot, indent=2))
 
         print(f"Snapshot saved: {snapshot_path}")
         return snapshot_path
@@ -415,7 +476,7 @@ class SnapshotManager:
         return self._command_fact(f"launchctl list 2>/dev/null | grep -i {pattern}")
 
     def _network_services(self) -> List[str]:
-        success, output = self._run_cmd("networksetup -listallnetworkservices 2>/dev/null")
+        success, output = self._run_argv(["networksetup", "-listallnetworkservices"])
         if not success:
             return []
         services = []
@@ -423,23 +484,26 @@ class SnapshotManager:
             line = line.strip()
             if not line or line.startswith("An asterisk"):
                 continue
-            services.append(line.lstrip("*"))
+            service = line.lstrip("*")
+            if service.startswith("-"):  # never let a service name be read as an option
+                continue
+            services.append(service)
         return services
 
     def _capture_network_service_dns(self) -> Dict[str, Any]:
         facts = {}
         for service in self._network_services():
-            facts[service] = self._command_fact(f'networksetup -getdnsservers "{service}" 2>/dev/null')
+            facts[service] = self._argv_fact(["networksetup", "-getdnsservers", service])
         return facts
 
     def _capture_network_service_proxies(self) -> Dict[str, Any]:
         facts = {}
         for service in self._network_services():
             facts[service] = {
-                "web": self._command_fact(f'networksetup -getwebproxy "{service}" 2>/dev/null'),
-                "secure_web": self._command_fact(f'networksetup -getsecurewebproxy "{service}" 2>/dev/null'),
-                "socks": self._command_fact(f'networksetup -getsocksfirewallproxy "{service}" 2>/dev/null'),
-                "auto": self._command_fact(f'networksetup -getautoproxyurl "{service}" 2>/dev/null'),
+                "web": self._argv_fact(["networksetup", "-getwebproxy", service]),
+                "secure_web": self._argv_fact(["networksetup", "-getsecurewebproxy", service]),
+                "socks": self._argv_fact(["networksetup", "-getsocksfirewallproxy", service]),
+                "auto": self._argv_fact(["networksetup", "-getautoproxyurl", service]),
             }
         return facts
 
@@ -518,7 +582,11 @@ class SnapshotManager:
 
     def load(self, name: str) -> Optional[Dict[str, Any]]:
         """Load a snapshot."""
-        path = os.path.join(self.SNAPSHOT_DIR, f"{name}.json")
+        try:
+            path = self._snapshot_path(name)
+        except ValueError as exc:
+            print(f"Error: {exc}")
+            return None
         if not os.path.exists(path):
             print(f"Snapshot not found: {name}")
             return None
@@ -685,19 +753,8 @@ class SnapshotManager:
 
         return added, removed
 
-    def restore(self, name: str, dry_run: bool = False, force: bool = False, allow_elevation: bool = True) -> bool:
-        """Restore settings from a snapshot. Settings that need administrator rights are only applied when
-        ``allow_elevation`` (an interactive restore); unattended ``watch --auto-restore`` leaves them alone."""
-        self._allow_elevation = allow_elevation
-        snapshot = self.load(name)
-        if not snapshot:
-            return False
-
-        settings = snapshot.get("settings", {})
-        restored = []
-        failed = []
-
-        check_methods = {
+    def _check_methods(self) -> Dict[str, Any]:
+        return {
             "firewall": self._check_firewall,
             "firewall_stealth": self._check_stealth,
             "gatekeeper": self._check_gatekeeper,
@@ -706,29 +763,87 @@ class SnapshotManager:
             "bluetooth": self._check_bluetooth,
         }
 
-        print(f"Restoring settings from: {name}")
-        if dry_run:
-            print("(DRY RUN - no changes made)")
+    def restore(self, name: str, dry_run: bool = False, allow_weaken: bool = False,
+                allow_elevation: bool = True, gate_args: Optional[List[str]] = None) -> bool:
+        """Restore settings from a snapshot.
 
+        Prints the plan and asks once (interactive restores only). Turning a protective setting
+        (firewall, stealth mode) from on to off is refused without ``allow_weaken``. A
+        ``pre-restore-<timestamp>`` snapshot is captured before anything changes. FileVault and
+        Gatekeeper are reported as not restorable. Settings that need administrator rights are only
+        applied when ``allow_elevation``; unattended ``watch --auto-restore`` leaves them alone.
+        """
+        self._allow_elevation = allow_elevation
+        snapshot = self.load(name)
+        if not snapshot:
+            return False
+
+        settings = snapshot.get("settings")
+        if not isinstance(settings, dict):
+            print("Error: snapshot has no valid 'settings' section; refusing to restore")
+            return False
+        bad = [key for key, value in settings.items() if not isinstance(value, bool)]
+        if bad:
+            print(f"Error: snapshot has non-boolean values for {', '.join(sorted(bad))}; refusing to restore")
+            return False
+
+        checks = self._check_methods()
+        changes: List[tuple] = []  # (setting, current, desired)
+        print(f"Restore plan from snapshot: {name}")
         for setting, desired in settings.items():
-            check_fn = check_methods.get(setting)
-            if not check_fn:
-                print(f"  {setting}: no check method, skipping")
+            if setting in NOT_RESTORABLE_SETTINGS:
+                current = checks[setting]()
+                if current == desired:
+                    print(f"  {setting}: already correct ({current})")
+                else:
+                    print(f"  {setting}: snapshot {desired}, now {current} - {NOT_RESTORABLE_SETTINGS[setting]}")
                 continue
-
-            current = check_fn()
-
+            if setting not in RESTORABLE_SETTINGS:
+                print(f"  {setting}: unknown setting, skipping")
+                continue
+            current = checks[setting]()
             if current == desired:
                 print(f"  {setting}: already correct ({current})")
-                continue
+            else:
+                print(f"  {setting}: change {current} -> {desired}")
+                changes.append((setting, current, desired))
 
-            if dry_run:
-                print(f"  {setting}: would change {current} -> {desired}")
-                restored.append(setting)
-                continue
+        weakening = [c[0] for c in changes if c[0] in WEAKENING_SETTINGS and c[1] and not c[2]]
+        if weakening and not allow_weaken:
+            print(f"\nRefused: restoring would turn off {', '.join(weakening)} and lower your protection. "
+                  "Re-run with --allow-weaken if you really want that.")
+            return False
 
-            success = self._apply_setting(setting, desired)
-            if success:
+        if not changes:
+            print("\nNothing to restore.")
+            return True
+        if dry_run:
+            print(f"\n(DRY RUN - no changes made) Would restore: {', '.join(c[0] for c in changes)}")
+            return True
+
+        if allow_elevation:
+            from sudolens.main import approval_gate
+
+            digest = hashlib.sha256(repr(changes).encode()).hexdigest()[:12]
+            if not approval_gate(
+                gate_args or [], control_id="snapshot.restore", target=f"{name}:{digest}",
+                prompt=f"Apply these {len(changes)} change(s)? [y/N]: ",
+            ):
+                print("Not confirmed; nothing changed.")
+                return False
+
+        safety = f"pre-restore-{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        try:
+            self.capture(name=safety)
+        except Exception as exc:
+            print(f"Could not save the pre-restore snapshot ({exc}); nothing changed.")
+            return False
+        print(f"Saved the current state as {safety} (restore it to undo).")
+
+        restored: List[str] = []
+        failed: List[str] = []
+        for setting, _current, desired in changes:
+            if self._apply_setting(setting, desired):
                 print(f"  {setting}: restored to {desired}")
                 restored.append(setting)
             else:
@@ -738,11 +853,7 @@ class SnapshotManager:
         if failed:
             print(f"\nFailed to restore: {', '.join(failed)}")
             return False
-
-        if dry_run:
-            print(f"\nWould restore: {', '.join(restored)}")
-        else:
-            print(f"\nRestored: {', '.join(restored)}")
+        print(f"\nRestored: {', '.join(restored)}")
         return True
 
     def _admin(self, argv: List[str]) -> bool:
@@ -775,32 +886,61 @@ class SnapshotManager:
 
         return False
 
+    @staticmethod
+    def _claim_pid_file(path: str) -> bool:
+        """Create the watch pid file exclusively (O_EXCL); a stale file from a dead process is replaced."""
+        for _ in range(2):
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                try:
+                    with open(path) as handle:
+                        pid = int(handle.read().strip())
+                    os.kill(pid, 0)
+                    return False  # that watcher is alive
+                except PermissionError:
+                    return False  # alive, owned by someone else
+                except (ValueError, ProcessLookupError, OSError):
+                    try:
+                        os.unlink(path)
+                    except OSError:
+                        pass
+                    continue
+            with os.fdopen(fd, "w") as handle:
+                handle.write(str(os.getpid()))
+            return True
+        return False
+
     def watch(self, name: str, interval: int = 300, auto_restore: bool = False) -> None:
-        """Watch a snapshot and ensure system matches."""
+        """Watch a snapshot and report drift; with ``auto_restore`` only ``settings`` drift is restored."""
         snapshot = self.load(name)
         if not snapshot:
             return
 
+        if interval < MIN_WATCH_INTERVAL:
+            print(f"Interval raised to the {MIN_WATCH_INTERVAL}s minimum (each check runs many host commands)")
+            interval = MIN_WATCH_INTERVAL
+
         watch_pid_file = str(snapshot_watch_pid_file())
         watch_config_file = str(snapshot_watch_config_file())
 
-        with open(watch_pid_file, 'w') as f:
-            f.write(str(os.getpid()))
+        if not self._claim_pid_file(watch_pid_file):
+            print(f"Another snapshot watch is already running (pid file: {watch_pid_file}); not starting a second one")
+            return
 
-        with open(watch_config_file, 'w') as f:
-            json.dump({
+        try:
+            self._write_private(watch_config_file, json.dumps({
                 "snapshot_name": name,
                 "auto_restore": auto_restore,
                 "interval": interval,
                 "started_at": datetime.now().isoformat()
-            }, f)
+            }))
 
-        print(f"Watching snapshot: {name}")
-        print(f"Checking every {interval} seconds")
-        print(f"Auto-restore: {'enabled' if auto_restore else 'disabled'}")
-        print("Press Ctrl+C to stop\n")
+            print(f"Watching snapshot: {name}")
+            print(f"Checking every {interval} seconds")
+            print(f"Auto-restore: {'enabled' if auto_restore else 'disabled'}")
+            print("Press Ctrl+C to stop\n")
 
-        try:
             while True:
                 print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Checking...")
 
@@ -810,11 +950,13 @@ class SnapshotManager:
                 else:
                     print(f"  Found {len(diffs)} difference(s)")
 
-                    if auto_restore:
-                        print("  Auto-restoring...")
+                    if auto_restore and any(d.get("section") == "settings" for d in diffs):
+                        print("  Settings drifted; auto-restoring...")
                         self.restore(name, allow_elevation=False)
+                    elif auto_restore:
+                        print("  Drift is outside the restorable settings; report only")
                     else:
-                        print("  Run 'sudolens snapshot restore {name}' to fix")
+                        print(f"  Run 'sudolens snapshot restore {name}' to fix")
 
                 time.sleep(interval)
 
@@ -827,7 +969,11 @@ class SnapshotManager:
 
     def delete(self, name: str) -> bool:
         """Delete a snapshot."""
-        path = os.path.join(self.SNAPSHOT_DIR, f"{name}.json")
+        try:
+            path = self._snapshot_path(name)
+        except ValueError as exc:
+            print(f"Error: {exc}")
+            return False
         if not os.path.exists(path):
             print(f"Snapshot not found: {name}")
             return False
@@ -887,7 +1033,10 @@ def interactive_menu(manager: SnapshotManager, json_output: bool = False):
             name = name or datetime.now().strftime("%Y%m%d_%H%M%S")
             include_net = input("Include network state? [y/N]: ").strip().lower() == 'y'
             include_startup = input("Include startup items? [y/N]: ").strip().lower() == 'y'
-            manager.capture(name=name, include_network=include_net, include_startup=include_startup)
+            try:
+                manager.capture(name=name, include_network=include_net, include_startup=include_startup)
+            except ValueError as exc:
+                print(f"Error: {exc}")
         elif action == "list":
             manager.list_snapshots(json_output=json_output, sort_by=current_sort["list"])
         elif action == "diff":
@@ -929,7 +1078,7 @@ def main():
     parser.add_argument("--include-network", action="store_true", help="Include network state")
     parser.add_argument("--include-startup", action="store_true", help="Include startup items")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes")
-    parser.add_argument("--force", action="store_true", help="Skip confirmation")
+    parser.add_argument("--allow-weaken", action="store_true", help="Allow restore to turn protective settings (firewall, stealth mode) off")
     parser.add_argument("--json", action="store_true", help="JSON output")
     parser.add_argument("-v", "--verbose", action="store_true")
     parser.add_argument("--sort", choices=["name", "timestamp", "hostname"], help="Sort by: name, timestamp, hostname")
@@ -944,11 +1093,15 @@ def main():
 
     if args.action == "capture":
         name = args.name or datetime.now().strftime("%Y%m%d_%H%M%S")
-        manager.capture(
-            name=name,
-            include_network=args.include_network,
-            include_startup=args.include_startup
-        )
+        try:
+            manager.capture(
+                name=name,
+                include_network=args.include_network,
+                include_startup=args.include_startup
+            )
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(2)
 
     elif args.action == "list":
         manager.list_snapshots(json_output=args.json, sort_by=args.sort or "timestamp")
@@ -963,7 +1116,7 @@ def main():
         if not args.name:
             print("Error: snapshot name required")
             sys.exit(1)
-        manager.restore(args.name, dry_run=args.dry_run, force=args.force)
+        manager.restore(args.name, dry_run=args.dry_run, allow_weaken=args.allow_weaken)
 
     elif args.action == "watch":
         name = args.name or "default"

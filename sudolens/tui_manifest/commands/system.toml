@@ -300,7 +300,7 @@ needs_root = true
 args = [
   { name = "name", kind = "text" },
   { name = "dry_run", kind = "flag", option = "--dry-run" },
-  { name = "force", kind = "flag", option = "--force" },
+  { name = "allow_weaken", kind = "flag", option = "--allow-weaken" },
 ]
 
 [[command]]

@@ -29,7 +29,7 @@ Run as an administrator in a normal Terminal, never as root. Each step says what
 7. TUI: launch `sudolens tools run tui` and run a `needs_root` command (for example firewall stealth on, with `--dry-run` first). The askpass dialog appears and accepts the password; `sudo -k` semantics hold (a second privileged step prompts again); cancelling gives a clean failure; `ps` shows `python` running as your user, not root.
 8. `sudolens security set firewall enabled on --dry-run` prints the command; then run it for real in the TUI and undo it.
 9. `sudolens forensics list recent-files --trace` (fs_usage): approval prompt then password; the trace ends on its own after the window; events name processes. Confirm no `fs_usage` or `perl` process is left behind (`pgrep -l fs_usage`).
-10. `sudolens system watch snapshots --auto-restore`: on drift of a firewall setting it reports and does not prompt.
+10. `sudolens system watch snapshots --auto-restore --interval 5`: the interval is raised to 30 s (a notice says so). On drift of a firewall setting it reports and does not prompt; drift outside `settings` (for example DNS) is only reported. Start a second watch while one runs: it refuses (the pid file is created exclusively, mode 0600).
 11. Askpass hardening: `ls -l sudolens/tui_askpass.sh` is owner-writable only. Set `SUDO_ASKPASS` to a world-writable copy and run a `needs_root` command: refused with a message. `sudo -n true` right after a TUI elevation still asks (no cached ticket).
 12. Sharing: `sudolens security remove share NAME --dry-run`, then (only if you want to) the real remove from the TUI. `security add share ./relative` from the TUI asks first, then shares the resolved path.
 13. `sudolens security set setting display-sleep 10` from the TUI prompts once.
@@ -79,8 +79,15 @@ Use a test item each time, dry-run first, then verify the rollback.
 5. **Identity fix.** `identity fix keychain` (dry run), then `--apply`; confirm with `security show-keychain-info` that lock-on-sleep and the one-hour timeout are set, that a restore list was written, and that a re-audit no longer reports no auto-lock. `identity fix ssh --apply` on a copy of a key with mode 644 becomes 600; a `0o440` file becomes `0o400`, never wider. This is the human review Decision 2 requires.
 6. **Forensics clean.** `forensics remove artifacts` preview, then `--apply` on a temp folder on an external volume (`.Trashes/<uid>`), then into `~/.Trash` (may need FDA). `--type xattr` and `--type quarantine` on a real downloaded file (`xattr -s -d`). Check the 15 s scan budget on a large home folder. Confirm system folders are refused.
 7. **Network.** `network kill process` on a process you own; then another user's process (expect refusal, or an elevation prompt with `--elevate`). `network block hosts`, `reset hosts`, `restore hosts` on `/etc/hosts` with `--dry-run` first; confirm the backup (0600) and the managed block. Each `--elevate` capture path (`capture traffic`, `show http`).
-8. **Snapshot.** Skip until the snapshot safety rewrite lands.
-9. **Identity mutations beyond `identity fix`** (group membership, chown, key removal): not built; skip.
+8. **Snapshot.** Use a throwaway snapshot name each time.
+   - `sudolens snapshot capture ../x`, `a/b`, `.x` and a 65-character name are refused (exit 2). `ls -ld ~/.sudolens/snapshots` shows `drwx------` and the snapshot file `-rw-------`.
+   - `sudolens system restore snapshot NAME --dry-run` prints the plan, changes nothing and creates no `pre-restore-*` snapshot. A snapshot with firewall on, restored after you turn the firewall off, plans `change False -> True`.
+   - Real restore: the plan prints, one y/N prompt appears (answer `n` first: nothing changes), then a `pre-restore-<timestamp>` snapshot is saved and the change is applied (administrator dialog for firewall, stealth and captive portal). Restoring that `pre-restore-*` snapshot undoes it.
+   - Turning the firewall or stealth mode off by restore is refused with a message naming `--allow-weaken`; with the flag it proceeds after the prompt. `--force` no longer exists (the command rejects it).
+   - FileVault and Gatekeeper differences print `not restorable here` with the System Settings path and are not counted as failures. A hand-edited snapshot with `"firewall": "false"` is refused as non-boolean.
+   - `snapshot capture` and `diff` on a Mac with several network services (including one whose name has spaces or quotes): DNS and proxy facts appear per service.
+9. **Shell audit repair.** On a copy of your zsh startup files (HOME pointed at a scratch folder): `sudolens system audit shell --fix --scope all` prints a diff and a y/N prompt before each write (answer `n`: file unchanged, exit 2) and never edits PATH lines (PATH findings print `manual:` with the file and line). `--ai` without a terminal (for example piped) exits 2 unless `--no-confirm`. Backups under `~/.sudolens/backups/shell_audit/` are `drwx------` and `-rw-------`; a symlinked `.zshrc` is refused.
+10. **Identity mutations beyond `identity fix`** (group membership, chown, key removal): not built; skip.
 
 ## 5. After the session
 

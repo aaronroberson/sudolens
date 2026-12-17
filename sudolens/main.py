@@ -482,7 +482,7 @@ Examples:
         action = raw_args[0] if raw_args else None
 
         # Positional arguments only: drop flags and the values of value-taking flags.
-        value_flags = {"--sort", "--interval"}
+        value_flags = {"--sort", "--interval", "--yes"}
         filtered_args = [
             a for i, a in enumerate(raw_args[1:], start=1)
             if not a.startswith("--") and raw_args[i - 1] not in value_flags
@@ -493,12 +493,16 @@ Examples:
             include_network = "--include-network" in raw_args
             include_startup = "--include-startup" in raw_args
             include_custom = "--no-custom" not in raw_args
-            sm.capture(
-                name=name,
-                include_network=include_network,
-                include_startup=include_startup,
-                include_custom=include_custom,
-            )
+            try:
+                sm.capture(
+                    name=name,
+                    include_network=include_network,
+                    include_startup=include_startup,
+                    include_custom=include_custom,
+                )
+            except ValueError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                sys.exit(2)
         elif action == "list":
             sm.list_snapshots(json_output=args.json, sort_by=args.sort or _flag_value(raw_args, "--sort") or "timestamp")
         elif action == "diff":
@@ -511,9 +515,9 @@ Examples:
             name = filtered_args[0] if filtered_args else None
             dry_run = "--dry-run" in raw_args
             if name:
-                sm.restore(name, dry_run=dry_run)
+                sm.restore(name, dry_run=dry_run, allow_weaken="--allow-weaken" in raw_args, gate_args=raw_args)
             else:
-                print("Usage: sudolens snapshot restore <name> [--dry-run]")
+                print("Usage: sudolens snapshot restore <name> [--dry-run] [--allow-weaken]")
         elif action == "watch":
             name = filtered_args[0] if filtered_args else "default"
             auto_restore = "--auto-restore" in raw_args
