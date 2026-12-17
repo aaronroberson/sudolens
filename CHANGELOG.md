@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Targeting 0.1.0, the first SudoLens release (the heading becomes `[0.1.0] - DATE` at tag time). The code comes from a private predecessor (working name `msp`); this repository starts with a fresh history and version.
+Targeting 0.1.0, the first SudoLens release (the heading becomes `[0.1.0] - DATE` at tag time).
 
 ### Added
 - One command grammar, `sudolens <domain> <verb> <object> [target] [flags]`, across seven domains: `security`, `privacy`, `system`, `network`, `identity`, `forensics` and `tools`. A gate (`scripts/check_domain_contracts.py`) enforces the verb vocabulary for every manifest command. `sudolens` with no arguments opens the Textual UI; `--json` emits a typed envelope for every command.
@@ -19,9 +19,8 @@ Targeting 0.1.0, the first SudoLens release (the heading becomes `[0.1.0] - DATE
 - Fixture hygiene tests (synthetic fixtures only), a gitleaks configuration with a rule for `scheme://user:password@host` URLs, local git hooks (fast gate on commit, full gate on push) and a clean-machine install check.
 
 ### Changed
-- State directory is `~/.sudolens` (override `SUDOLENS_HOME`). On first run an existing `~/.msp` directory is copied once, without overwriting anything and without touching the old folder (`SUDOLENS_NO_MIGRATE=1` opts out). AI provider keys saved under the old Keychain service name (`msp-<provider>`) are copied once to `sudolens-<provider>` on first lookup; the old item is left in place.
+- State directory is `~/.sudolens` (override `SUDOLENS_HOME`).
 - Environment variables use the `SUDOLENS_` prefix (`SUDOLENS_HOME`, `SUDOLENS_LOCAL_ONLY`, `SUDOLENS_LLM_PROVIDER`); approval tokens start with `sudolens_`.
-- The hosts-file managed block is written with a `sudolens` marker. Blocks written under the earlier `msp` marker are still recognised, edited and removable.
 
 ### Known limits
 - Several privileged and state-changing paths have been tested with stubbed runners only and still need a real-machine check; see `docs/runbooks/real-host-verification.md`.

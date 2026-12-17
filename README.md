@@ -84,7 +84,7 @@ Details: [docs/tech-spec.md](docs/tech-spec.md), [docs/runbooks/approvals-and-el
 
 ## Data and configuration
 
-State lives under `~/.sudolens` (override with `SUDOLENS_HOME`) and is written by `sudolens/state.py` only. If a `~/.msp` directory from the tool's earlier name exists, its contents are copied once into `~/.sudolens` on first run (nothing is overwritten and the old folder is left in place; set `SUDOLENS_NO_MIGRATE=1` to opt out). Scan bundles, reports and snapshots describe your machine: treat them as sensitive.
+State lives under `~/.sudolens` (override with `SUDOLENS_HOME`) and is written by `sudolens/state.py` only. Scan bundles, reports and snapshots describe your machine: treat them as sensitive.
 
 ## Development
 

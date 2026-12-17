@@ -34,14 +34,6 @@ Run as an administrator in a normal Terminal, never as root. Each step says what
 12. Sharing: `sudolens security remove share NAME --dry-run`, then (only if you want to) the real remove from the TUI. `security add share ./relative` from the TUI asks first, then shares the resolved path.
 13. `sudolens security set setting display-sleep 10` from the TUI prompts once.
 
-## 1a. Migration from the earlier name (once, on a Mac that used it)
-
-Back up `~/.msp` first. Never run this on a machine whose old data you cannot lose.
-
-1. With an existing `~/.msp`, run `sudolens tools check environment`: `~/.sudolens` now holds copies of the old state and `.migrated_from_msp.json` exists; `~/.msp` is unchanged. A second run changes nothing.
-2. With an AI key saved in the Keychain under `msp-<provider>`: the first `sudolens tools list providers` (or any lookup of that key) finds it, and `security find-generic-password -s sudolens-<provider>` now exists. The old item is still there. The password dialog and Keychain access prompts name `sudolens`.
-3. With an existing `# BEGIN msp managed block` section in `/etc/hosts`: `sudolens network list hosts` shows its entries as managed, and `network reset hosts --dry-run` shows the block would be removed.
-
 ## 2. Read-only commands against real data
 
 1. **System health.** `system check`, `check memory`, `check jobs`, `check disk --path /Applications`, `watch health --duration 5`. Compare with Activity Monitor, `vm_stat`, `sysctl vm.swapusage` and `df -h /`. Confirm a healthy job is not listed as `NOT-RUNNING`; if possible observe a job really in `DEAD-PIDFILE` or `NOT-RUNNING`.

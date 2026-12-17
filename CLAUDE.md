@@ -23,7 +23,7 @@ Bare `sudolens <command>` with no action can open an interactive menu that waits
 - Add aliases for old command names. Renames are clean: update the manifest argv, seed, fixtures, tests, help and docs in the same change.
 - Hand-edit generated files: `sudolens/tui_manifest/commands.seed.json`, `sudolens/tui_manifest/COVERAGE.md`, `docs/command-catalog.md`. Regenerate them with `scripts/seed_manifest.py`, `scripts/coverage_report.py`, `scripts/generate_command_catalog.py`.
 - Build `~/.sudolens` paths anywhere except `sudolens/state.py` (a test enforces it).
-- Let a test touch the real host: tests use stubbed runners and a temporary `SUDOLENS_HOME`; `tests/conftest.py` sets `SUDOLENS_NO_MIGRATE=1` so no test migrates real state or reads the real Keychain.
+- Let a test touch the real host: tests use stubbed runners and a temporary `SUDOLENS_HOME`.
 - Claim "no telemetry" or "every audit has a fix" as fact; both are unverified (see docs/brand.md).
 - Suppress type or test failures to get green.
 
@@ -36,11 +36,10 @@ Bare `sudolens <command>` with no action can open an interactive menu that waits
 | TUI manifest | `sudolens/tui_manifest/commands/<domain>.toml`, `pages/*.toml`; `commands.seed.json` is generated from argparse |
 | Approval gate | `sudolens/gate.py`, `approval_gate` in `sudolens/main.py` |
 | Privilege door | `sudolens/privilege.py`, `sudolens/tui_askpass.sh`, elevated read-only audits in `sudolens/elevated_audit.py` |
-| State paths and migration | `sudolens/state.py` only |
+| State paths | `sudolens/state.py` only |
 | Design and decisions | `docs/hld.md`, `docs/tech-spec.md`; operator procedures in `docs/runbooks/` |
 
 ## Working in this repo
 - The shell is zsh: an unquoted `$var` is not word-split. Use arrays or `eval` when building argv from a string.
 - Check `git status` before staging and stage only your own files.
 - Conventional Commits, one logical change per commit; commit only when asked.
-- Legacy `msp` strings are intentional in exactly three places: the hosts-file marker (`sudolens/hostsfile.py`), the `~/.msp` state migration (`sudolens/state.py`) and the Keychain service migration (`sudolens/ai.py`), plus their tests and one mention in docs/hld.md. Do not add others.

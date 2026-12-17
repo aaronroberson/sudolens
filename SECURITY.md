@@ -60,4 +60,4 @@ Several privileged paths have been tested with stubbed runners only and are list
 
 ## Local data
 
-State lives under `~/.sudolens` (override with `SUDOLENS_HOME`), written by `sudolens/state.py` only. State from the tool's earlier name (`~/.msp`) is copied once on first run and the old folder is left untouched. Scan bundles, reports and snapshots describe your machine; treat them as sensitive and do not post them publicly.
+State lives under `~/.sudolens` (override with `SUDOLENS_HOME`), written by `sudolens/state.py` only. Scan bundles, reports and snapshots describe your machine; treat them as sensitive and do not post them publicly.

@@ -278,9 +278,7 @@ Not built: a `restore` subcommand that replays the list; group membership, `chow
 ```
 
 - `SUDOLENS_HOME` overrides the root for tests and tools; it is resolved at call time, not import time.
-- **Migration from the earlier name (implemented).** `state.migrate_legacy_home()` runs once from `console_main`: it copies the contents of `~/.msp` into `~/.sudolens`, never overwrites an existing destination file, skips symlinks and stale `.pid`/`.lock` files, never deletes or modifies the old directory, and writes a marker (`.migrated_from_msp.json`) only after the copy, so an interrupted copy is retried. It does nothing when `SUDOLENS_HOME` is set or `SUDOLENS_NO_MIGRATE=1`. The test suite sets `SUDOLENS_NO_MIGRATE=1` (`tests/conftest.py`) so no test migrates real state.
-- **Keychain service migration (implemented).** AI provider keys were stored under the service `msp-<provider>`; they now use `sudolens-<provider>`. On the first lookup that finds nothing under the new name, `ai.migrate_legacy_keychain_key` reads the old item (read-only `security find-generic-password`), writes it under the new service and leaves the old item in place. The check is recorded once per provider in `state/keychain_migration.json`; a failed write is retried next time. The same opt-out applies. The administrator password dialog title is now `sudolens`.
-- **Hosts-file marker.** The managed block is written with `# BEGIN sudolens managed block ...`. Blocks written under the earlier `# BEGIN msp managed block` marker are still recognised, shown as managed, edited and removed (`hostsfile._BEGIN_PREFIXES`); a test covers it.
+- The administrator password dialog title is `sudolens`.
 - Retention (Decision D9, planned): reports and snapshots older than 30 days pruned only by an explicit dry-run-default `forensics` purge command; ledgers are never pruned.
 
 ---

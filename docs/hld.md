@@ -1,6 +1,6 @@
 # SudoLens high-level design
 
-Status: target design for the first SudoLens release. SudoLens is the successor to a private project that used the working name `msp`; this repository starts with a clean history and a fresh version (0.1.0). That earlier name survives only in three compatibility spots (the hosts-file block marker, the `~/.msp` state migration and the Keychain service migration). Implementation details and decision records are in [tech-spec.md](tech-spec.md); brand and claims are in [brand.md](brand.md).
+Status: target design for the first SudoLens release. Implementation details and decision records are in [tech-spec.md](tech-spec.md); brand and claims are in [brand.md](brand.md).
 
 ## 1. Purpose and audience
 
