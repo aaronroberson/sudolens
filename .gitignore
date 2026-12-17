@@ -32,3 +32,6 @@ tests/fixtures/cli/live/
 # Local agent worktrees and tool caches
 .claude/
 .codebase-memory/
+
+# Local-only material
+local/
