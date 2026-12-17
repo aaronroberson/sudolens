@@ -74,26 +74,6 @@ class RepairAction:
     idempotent: bool = True
     syntax_validate: bool = True
 
-    def execute(self, apply: bool = False) -> CommandResult:
-        if not apply:
-            return CommandResult(
-                command=[self.id],
-                returncode=0,
-                dry_run=True,
-                output=f"Dry run: would {self.title}",
-            )
-        # Apply the repair
-        if self.backup_path and Path(self.backup_path).exists():
-            pass  # backup already created
-        if self.new_content:
-            path = Path(self.backup_path) if self.backup_path else Path(self.finding_id)
-            path.write_text(self.new_content, encoding="utf-8")
-        return CommandResult(
-            command=[self.id],
-            returncode=0,
-            output=f"Applied: {self.title}",
-        )
-
 
 # ─── PATH Integrity Audit ──────────────────────────────────────────────
 
