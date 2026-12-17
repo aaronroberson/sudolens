@@ -54,3 +54,8 @@ warn_unused_ignores = true
 ignore_missing_imports = true
 follow_imports = "normal"
 disable_error_code = ["import-not-found"]
+
+[project.urls]
+Homepage = "https://github.com/aaronroberson/sudolens"
+Repository = "https://github.com/aaronroberson/sudolens"
+Issues = "https://github.com/aaronroberson/sudolens/issues"

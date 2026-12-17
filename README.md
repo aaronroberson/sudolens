@@ -25,7 +25,7 @@ SudoLens shows you what your Mac is really doing: connections, startup items, pe
 SudoLens is not published to PyPI yet. Install from a checkout:
 
 ```bash
-git clone <repository-url> sudolens && cd sudolens
+git clone https://github.com/aaronroberson/sudolens.git sudolens && cd sudolens
 python3 -m venv .venv
 .venv/bin/pip install -e .
 .venv/bin/sudolens --version
