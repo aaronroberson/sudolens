@@ -1,0 +1,1735 @@
+{
+  "id": "interrogate",
+  "argv": [
+    "sudolens",
+    "--json",
+    "interrogate",
+    "--output",
+    "/var/folders/z3/s3tm6rdx1kzdddzgh_2d6dpm0000gn/T/sudolens-fixture-work/facts.json"
+  ],
+  "returncode": 0,
+  "duration_s": 12.14,
+  "json": {
+    "errors": [
+      {
+        "collector": "TCCManager",
+        "message": "{'source': 'user', 'db_path': '/Users/<redacted>/Library/Application Support/com.apple.TCC/TCC.db', 'type': 'not_found', 'message': 'TCC database not found'}",
+        "section": "tcc"
+      },
+      {
+        "collector": "TCCManager",
+        "message": "{'source': 'system', 'db_path': '/Library/Application Support/com.apple.TCC/TCC.db', 'type': 'permission_denied', 'message': 'unable to open database file', 'suggestion': 'Try running with sudo for the system TCC database.'}",
+        "section": "tcc"
+      }
+    ],
+    "filevault": {
+      "enabled": true,
+      "encrypted": true
+    },
+    "firewall": {
+      "allows_signed": false,
+      "block_all": false,
+      "enabled": true,
+      "exceptions": [
+        {
+          "name": "DeviceHub",
+          "status": "ALLOW"
+        },
+        {
+          "name": "Messages",
+          "status": "BLOCK"
+        },
+        {
+          "name": "Example Studio.app",
+          "status": "BLOCK"
+        },
+        {
+          "name": "AddressBookSourceSync",
+          "status": "BLOCK"
+        },
+        {
+          "name": "ExampleAI",
+          "status": "BLOCK"
+        },
+        {
+          "name": "ExampleVision",
+          "status": "BLOCK"
+        },
+        {
+          "name": "Example Browser.app",
+          "status": "BLOCK"
+        },
+        {
+          "name": "node",
+          "status": "BLOCK"
+        }
+      ],
+      "stealth": true,
+      "stealth_mode": true
+    },
+    "gatekeeper": {
+      "enabled": true
+    },
+    "metadata": {
+      "collected_at": "2026-11-18T23:50:13.815234+00:00",
+      "hostname": "<redacted>",
+      "machine": "arm64",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.12.8",
+      "redacted": true,
+      "release": "27.2.0",
+      "schema": "sudolens.facts.v1",
+      "sections": [
+        "privacy_settings",
+        "network",
+        "startup",
+        "sharing",
+        "security",
+        "tcc",
+        "shell"
+      ],
+      "system": "Darwin",
+      "user": "<redacted>"
+    },
+    "network": {
+      "connections": [
+        {
+          "local": "<ip>:56052",
+          "pid": 6423,
+          "process": "1.0.0",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "<ip>:55741",
+          "pid": 6423,
+          "process": "1.0.0",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "127.0.0.1:49159",
+          "pid": 729,
+          "process": "Example-Ch",
+          "protocol": "TCP",
+          "remote": "127.0.0.1:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "127.0.0.1:49156",
+          "pid": 1037,
+          "process": "example-ch",
+          "protocol": "TCP",
+          "remote": "127.0.0.1:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "<ip>:55509",
+          "pid": 2321,
+          "process": "ExampleAI",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "<ip>:62062",
+          "pid": 2386,
+          "process": "ExampleAI",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "<ip>:55612",
+          "pid": 2386,
+          "process": "ExampleAI",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        },
+        {
+          "local": "<ip>:55539",
+          "pid": 2386,
+          "process": "ExampleAI",
+          "protocol": "TCP",
+          "remote": "<ip>:***",
+          "state": "ESTABLISHED",
+          "user": "<redacted>"
+        }
+      ],
+      "exposed_services": [
+        {
+          "host": "*",
+          "local": "*:5000",
+          "pid": 738,
+          "port": 5000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5000",
+          "pid": 738,
+          "port": 5000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5432",
+          "pid": 2356,
+          "port": 5432,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5432",
+          "pid": 2356,
+          "port": 5432,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:7000",
+          "pid": 738,
+          "port": 7000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:7000",
+          "pid": 738,
+          "port": 7000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:11434",
+          "pid": 2336,
+          "port": 11434,
+          "process": "ollama",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:54321",
+          "pid": 2356,
+          "port": 54321,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        }
+      ],
+      "listeners": [
+        {
+          "host": "127.0.0.1",
+          "local": "127.0.0.1:1337",
+          "pid": 1037,
+          "port": 1337,
+          "process": "example-ch",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "127.0.0.1",
+          "local": "127.0.0.1:3001",
+          "pid": 2356,
+          "port": 3001,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "127.0.0.1",
+          "local": "127.0.0.1:3030",
+          "pid": 2279,
+          "port": 3030,
+          "process": "examplep",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "127.0.0.1",
+          "local": "127.0.0.1:3192",
+          "pid": 1732,
+          "port": 3192,
+          "process": "example-serve",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5000",
+          "pid": 738,
+          "port": 5000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5000",
+          "pid": 738,
+          "port": 5000,
+          "process": "ControlCe",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5432",
+          "pid": 2356,
+          "port": 5432,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        },
+        {
+          "host": "*",
+          "local": "*:5432",
+          "pid": 2356,
+          "port": 5432,
+          "process": "ExampleVM",
+          "protocol": "TCP",
+          "state": "LISTEN",
+          "user": "<redacted>"
+        }
+      ],
+      "services": {
+        "afp": {
+          "enabled": false
+        },
+        "example-ch": {
+          "enabled": true,
+          "pid": 729,
+          "port": "49156",
+          "process": "Example-Ch",
+          "remote": "<ip>",
+          "risk": "LOW",
+          "type": "established"
+        },
+        "examplebase-": {
+          "enabled": true,
+          "pid": 30531,
+          "port": "9749",
+          "process": "examplebase-",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "controlce": {
+          "enabled": true,
+          "pid": 738,
+          "port": "7000",
+          "process": "ControlCe",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "example_age": {
+          "enabled": true,
+          "pid": 2326,
+          "port": "44950",
+          "process": "example_age",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "ftp": {
+          "enabled": false
+        },
+        "google": {
+          "enabled": true,
+          "pid": 718,
+          "port": "9222",
+          "process": "Example",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "https": {
+          "enabled": true,
+          "pid": 6423,
+          "port": "443",
+          "process": "1.0.0",
+          "remote": "<ip>",
+          "risk": "LOW",
+          "type": "established"
+        },
+        "identitys": {
+          "enabled": true,
+          "pid": 696,
+          "port": "1024",
+          "process": "identitys",
+          "remote": "<ip>",
+          "risk": "LOW",
+          "type": "established"
+        },
+        "example-serve": {
+          "enabled": true,
+          "pid": 1732,
+          "port": "3192",
+          "process": "example-serve",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "ollama": {
+          "enabled": true,
+          "pid": 2336,
+          "port": "11434",
+          "process": "ollama",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "examplevm": {
+          "enabled": true,
+          "pid": 2356,
+          "port": "32222",
+          "process": "ExampleVM",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "postgres": {
+          "enabled": true,
+          "pid": 2334,
+          "port": "5436",
+          "process": "postgres",
+          "risk": "HIGH",
+          "type": "listening"
+        },
+        "rapportd": {
+          "enabled": true,
+          "pid": 664,
+          "port": "55516",
+          "process": "rapportd",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "examplep": {
+          "enabled": true,
+          "pid": 2279,
+          "port": "3030",
+          "process": "examplep",
+          "risk": "REVIEW",
+          "type": "listening"
+        },
+        "smb": {
+          "enabled": false
+        }
+      }
+    },
+    "security_settings": {
+      "password_after_sleep": true,
+      "password_delay": 5,
+      "screen_lock_minutes": 5
+    },
+    "sharing": {
+      "enabled": false,
+      "guest_enabled_services": [
+        "Example User\u2019s Public Folder"
+      ],
+      "services": {
+        "afpd": false,
+        "ftpd": false,
+        "smbd": false
+      },
+      "share_points": [
+        {
+          "guest_access": "1",
+          "name": "Example User\u2019s Public Folder",
+          "path": "/Users/<redacted>/Public",
+          "protocols": {
+            "smb": {
+              "guest access": "1",
+              "name": "Example User\u2019s Public Folder",
+              "read-only": "0",
+              "sealed": "0",
+              "shared": "1"
+            }
+          },
+          "read-only": "0",
+          "shared": "1"
+        }
+      ]
+    },
+    "shell": {
+      "history_healthy": null,
+      "history_lines": null,
+      "startup_ms": 1624.0
+    },
+    "startup": {
+      "items": [
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": true,
+          "label": "com.example.agent1",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1786282574,
+          "name": "com.example.agent1",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent1.plist",
+          "program": null,
+          "program_arguments": [
+            "/Users/<redacted>/.example-agent/example-agent/venv/bin/python",
+            "-m",
+            "example_cli.main",
+            "gateway",
+            "run",
+            "--replace"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 2993,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.example-agent/logs/gateway.error.log",
+          "standard_out_path": "/Users/<redacted>/.example-agent/logs/gateway.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": "/Users/<redacted>/.example-agent"
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": true,
+          "label": "com.example.agent2",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1785560131,
+          "name": "com.example.agent2",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent2.plist",
+          "program": null,
+          "program_arguments": [
+            "/bin/zsh",
+            "-c",
+            "/Users/<redacted>/.example/daemon/example-daemon.sh run"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 1027,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.example/daemon/logs/launchd.err.log",
+          "standard_out_path": "/Users/<redacted>/.example/daemon/logs/launchd.out.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": "/Users/<redacted>"
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": {
+            "Crashed": true,
+            "SuccessfulExit": false
+          },
+          "label": "com.example.agent3",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [
+            "com.example.agent3"
+          ],
+          "mode": "0o644",
+          "modified": 1775355275,
+          "name": "com.example.agent3",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent3.plist",
+          "program": "/Users/<redacted>/Library/Application Support/Example/ExampleXPC.xpc/Contents/MacOS/ExampleXPC",
+          "program_arguments": [],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 760,
+          "sockets": [],
+          "standard_error_path": null,
+          "standard_out_path": null,
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": {
+            "SuccessfulExit": false
+          },
+          "label": "com.example.agent4",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1794534182,
+          "name": "com.example.agent4",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent4.plist",
+          "program": null,
+          "program_arguments": [
+            "/Users/<redacted>/.local/share/example/gateway/1.0.0/example-gateway",
+            "--config",
+            "/Users/<redacted>/.config/example/gateway.json",
+            "--db-path",
+            "/Users/<redacted>/.local/share/example/example.sqlite",
+            "--log",
+            "--debug-log-dir",
+            "/Users/<redacted>/.local/state/example/debug-logs"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 2187,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.local/state/example/debug-logs/server/gateway.err.log",
+          "standard_out_path": "/Users/<redacted>/.local/state/example/debug-logs/server/gateway.out.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": true,
+          "label": "com.example.agent5",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1791995855,
+          "name": "com.example.agent5",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent5.plist",
+          "program": null,
+          "program_arguments": [
+            "/opt/homebrew/opt/example-switch/bin/example-switch",
+            "door"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 2148,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.config/example-switch/logs/door.log",
+          "standard_out_path": "/Users/<redacted>/.config/example-switch/logs/door.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": true,
+          "label": "com.example.agent6",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1791995855,
+          "name": "com.example.agent6",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent6.plist",
+          "program": null,
+          "program_arguments": [
+            "/opt/homebrew/opt/example-switch/bin/example-switch",
+            "gateway",
+            "start",
+            "--foreground"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 2214,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.config/example-switch/logs/router.log",
+          "standard_out_path": "/Users/<redacted>/.config/example-switch/logs/router.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": null,
+          "label": "com.example.agent8",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1793151365,
+          "name": "com.example.agent8",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent8.plist",
+          "program": null,
+          "program_arguments": [
+            "/Applications/Utilities/Example Suite/ExampleHelper/ExampleHelper.app/Contents/MacOS/ExampleHelper",
+            "--openAtBoot"
+          ],
+          "queue_directories": [],
+          "run_at_load": null,
+          "section": "launch_plists",
+          "size": 639,
+          "sockets": [],
+          "standard_error_path": null,
+          "standard_out_path": null,
+          "start_calendar_interval": {
+            "Hour": 17,
+            "Minute": 6
+          },
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        },
+        {
+          "disabled": null,
+          "executable": false,
+          "exists": true,
+          "gid": 20,
+          "keep_alive": true,
+          "label": "com.example.agent7",
+          "location": "/Users/<redacted>/Library/LaunchAgents",
+          "mach_services": [],
+          "mode": "0o644",
+          "modified": 1781834886,
+          "name": "com.example.agent7",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent7.plist",
+          "program": null,
+          "program_arguments": [
+            "/Users/<redacted>/.example-daemon/bin/example-daemon",
+            "daemon",
+            "run"
+          ],
+          "queue_directories": [],
+          "run_at_load": true,
+          "section": "launch_plists",
+          "size": 735,
+          "sockets": [],
+          "standard_error_path": "/Users/<redacted>/.local/share/example-daemon/daemon/daemon.log",
+          "standard_out_path": "/Users/<redacted>/.local/share/example-daemon/daemon/daemon.log",
+          "start_calendar_interval": null,
+          "start_interval": null,
+          "type": "launch_agent",
+          "uid": 501,
+          "watch_paths": [],
+          "working_directory": null
+        }
+      ],
+      "suspicious_items": [
+        {
+          "item": "application.com.apple.configurator.ui.340713986.340713992",
+          "path": "",
+          "pid": 5343,
+          "reasons": [
+            "Contains 'rat'"
+          ],
+          "risk": "HIGH",
+          "status": "0"
+        },
+        {
+          "item": "com.example.agent1",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent1.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive",
+            "Launch plist command includes network/script execution tooling"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent2",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent2.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent3",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent3.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent4",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent4.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent5",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent5.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent6",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent6.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        },
+        {
+          "item": "com.example.agent7",
+          "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent7.plist",
+          "reasons": [
+            "Runs at load and is configured to stay alive"
+          ],
+          "risk": "REVIEW",
+          "section": "launch_plists"
+        }
+      ],
+      "unsigned_items": []
+    },
+    "tcc": {
+      "allowed": {},
+      "denied": {},
+      "errors": [
+        {
+          "db_path": "/Users/<redacted>/Library/Application Support/com.apple.TCC/TCC.db",
+          "message": "TCC database not found",
+          "source": "user",
+          "type": "not_found"
+        },
+        {
+          "db_path": "/Library/Application Support/com.apple.TCC/TCC.db",
+          "message": "unable to open database file",
+          "source": "system",
+          "suggestion": "Try running with sudo for the system TCC database.",
+          "type": "permission_denied"
+        }
+      ],
+      "high_risk_grants": []
+    }
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "artifact": {
+    "path": "facts.json",
+    "json": {
+      "errors": [
+        {
+          "collector": "TCCManager",
+          "message": "{'source': 'user', 'db_path': '/Users/<redacted>/Library/Application Support/com.apple.TCC/TCC.db', 'type': 'not_found', 'message': 'TCC database not found'}",
+          "section": "tcc"
+        },
+        {
+          "collector": "TCCManager",
+          "message": "{'source': 'system', 'db_path': '/Library/Application Support/com.apple.TCC/TCC.db', 'type': 'permission_denied', 'message': 'unable to open database file', 'suggestion': 'Try running with sudo for the system TCC database.'}",
+          "section": "tcc"
+        }
+      ],
+      "filevault": {
+        "enabled": true,
+        "encrypted": true
+      },
+      "firewall": {
+        "allows_signed": false,
+        "block_all": false,
+        "enabled": true,
+        "exceptions": [
+          {
+            "name": "DeviceHub",
+            "status": "ALLOW"
+          },
+          {
+            "name": "Messages",
+            "status": "BLOCK"
+          },
+          {
+            "name": "Example Studio.app",
+            "status": "BLOCK"
+          },
+          {
+            "name": "AddressBookSourceSync",
+            "status": "BLOCK"
+          },
+          {
+            "name": "ExampleAI",
+            "status": "BLOCK"
+          },
+          {
+            "name": "ExampleVision",
+            "status": "BLOCK"
+          },
+          {
+            "name": "Example Browser.app",
+            "status": "BLOCK"
+          },
+          {
+            "name": "node",
+            "status": "BLOCK"
+          }
+        ],
+        "stealth": true,
+        "stealth_mode": true
+      },
+      "gatekeeper": {
+        "enabled": true
+      },
+      "metadata": {
+        "collected_at": "2026-11-18T23:50:13.815234+00:00",
+        "hostname": "<redacted>",
+        "machine": "arm64",
+        "platform": "macOS-27.2.1-arm64-arm-64bit",
+        "python": "3.12.8",
+        "redacted": true,
+        "release": "27.2.0",
+        "schema": "sudolens.facts.v1",
+        "sections": [
+          "privacy_settings",
+          "network",
+          "startup",
+          "sharing",
+          "security",
+          "tcc",
+          "shell"
+        ],
+        "system": "Darwin",
+        "user": "<redacted>"
+      },
+      "network": {
+        "connections": [
+          {
+            "local": "<ip>:56052",
+            "pid": 6423,
+            "process": "1.0.0",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "<ip>:55741",
+            "pid": 6423,
+            "process": "1.0.0",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "127.0.0.1:49159",
+            "pid": 729,
+            "process": "Example-Ch",
+            "protocol": "TCP",
+            "remote": "127.0.0.1:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "127.0.0.1:49156",
+            "pid": 1037,
+            "process": "example-ch",
+            "protocol": "TCP",
+            "remote": "127.0.0.1:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "<ip>:55509",
+            "pid": 2321,
+            "process": "ExampleAI",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "<ip>:62062",
+            "pid": 2386,
+            "process": "ExampleAI",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "<ip>:55612",
+            "pid": 2386,
+            "process": "ExampleAI",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          },
+          {
+            "local": "<ip>:55539",
+            "pid": 2386,
+            "process": "ExampleAI",
+            "protocol": "TCP",
+            "remote": "<ip>:***",
+            "state": "ESTABLISHED",
+            "user": "<redacted>"
+          }
+        ],
+        "exposed_services": [
+          {
+            "host": "*",
+            "local": "*:5000",
+            "pid": 738,
+            "port": 5000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5000",
+            "pid": 738,
+            "port": 5000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5432",
+            "pid": 2356,
+            "port": 5432,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5432",
+            "pid": 2356,
+            "port": 5432,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:7000",
+            "pid": 738,
+            "port": 7000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:7000",
+            "pid": 738,
+            "port": 7000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:11434",
+            "pid": 2336,
+            "port": 11434,
+            "process": "ollama",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:54321",
+            "pid": 2356,
+            "port": 54321,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          }
+        ],
+        "listeners": [
+          {
+            "host": "127.0.0.1",
+            "local": "127.0.0.1:1337",
+            "pid": 1037,
+            "port": 1337,
+            "process": "example-ch",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "127.0.0.1",
+            "local": "127.0.0.1:3001",
+            "pid": 2356,
+            "port": 3001,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "127.0.0.1",
+            "local": "127.0.0.1:3030",
+            "pid": 2279,
+            "port": 3030,
+            "process": "examplep",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "127.0.0.1",
+            "local": "127.0.0.1:3192",
+            "pid": 1732,
+            "port": 3192,
+            "process": "example-serve",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5000",
+            "pid": 738,
+            "port": 5000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5000",
+            "pid": 738,
+            "port": 5000,
+            "process": "ControlCe",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5432",
+            "pid": 2356,
+            "port": 5432,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          },
+          {
+            "host": "*",
+            "local": "*:5432",
+            "pid": 2356,
+            "port": 5432,
+            "process": "ExampleVM",
+            "protocol": "TCP",
+            "state": "LISTEN",
+            "user": "<redacted>"
+          }
+        ],
+        "services": {
+          "afp": {
+            "enabled": false
+          },
+          "example-ch": {
+            "enabled": true,
+            "pid": 729,
+            "port": "49156",
+            "process": "Example-Ch",
+            "remote": "<ip>",
+            "risk": "LOW",
+            "type": "established"
+          },
+          "examplebase-": {
+            "enabled": true,
+            "pid": 30531,
+            "port": "9749",
+            "process": "examplebase-",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "controlce": {
+            "enabled": true,
+            "pid": 738,
+            "port": "7000",
+            "process": "ControlCe",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "example_age": {
+            "enabled": true,
+            "pid": 2326,
+            "port": "44950",
+            "process": "example_age",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "ftp": {
+            "enabled": false
+          },
+          "google": {
+            "enabled": true,
+            "pid": 718,
+            "port": "9222",
+            "process": "Example",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "https": {
+            "enabled": true,
+            "pid": 6423,
+            "port": "443",
+            "process": "1.0.0",
+            "remote": "<ip>",
+            "risk": "LOW",
+            "type": "established"
+          },
+          "identitys": {
+            "enabled": true,
+            "pid": 696,
+            "port": "1024",
+            "process": "identitys",
+            "remote": "<ip>",
+            "risk": "LOW",
+            "type": "established"
+          },
+          "example-serve": {
+            "enabled": true,
+            "pid": 1732,
+            "port": "3192",
+            "process": "example-serve",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "ollama": {
+            "enabled": true,
+            "pid": 2336,
+            "port": "11434",
+            "process": "ollama",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "examplevm": {
+            "enabled": true,
+            "pid": 2356,
+            "port": "32222",
+            "process": "ExampleVM",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "postgres": {
+            "enabled": true,
+            "pid": 2334,
+            "port": "5436",
+            "process": "postgres",
+            "risk": "HIGH",
+            "type": "listening"
+          },
+          "rapportd": {
+            "enabled": true,
+            "pid": 664,
+            "port": "55516",
+            "process": "rapportd",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "examplep": {
+            "enabled": true,
+            "pid": 2279,
+            "port": "3030",
+            "process": "examplep",
+            "risk": "REVIEW",
+            "type": "listening"
+          },
+          "smb": {
+            "enabled": false
+          }
+        }
+      },
+      "security_settings": {
+        "password_after_sleep": true,
+        "password_delay": 5,
+        "screen_lock_minutes": 5
+      },
+      "sharing": {
+        "enabled": false,
+        "guest_enabled_services": [
+          "Example User\u2019s Public Folder"
+        ],
+        "services": {
+          "afpd": false,
+          "ftpd": false,
+          "smbd": false
+        },
+        "share_points": [
+          {
+            "guest_access": "1",
+            "name": "Example User\u2019s Public Folder",
+            "path": "/Users/<redacted>/Public",
+            "protocols": {
+              "smb": {
+                "guest access": "1",
+                "name": "Example User\u2019s Public Folder",
+                "read-only": "0",
+                "sealed": "0",
+                "shared": "1"
+              }
+            },
+            "read-only": "0",
+            "shared": "1"
+          }
+        ]
+      },
+      "shell": {
+        "history_healthy": null,
+        "history_lines": null,
+        "startup_ms": 1624.0
+      },
+      "startup": {
+        "items": [
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": true,
+            "label": "com.example.agent1",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1786282574,
+            "name": "com.example.agent1",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent1.plist",
+            "program": null,
+            "program_arguments": [
+              "/Users/<redacted>/.example-agent/example-agent/venv/bin/python",
+              "-m",
+              "example_cli.main",
+              "gateway",
+              "run",
+              "--replace"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 2993,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.example-agent/logs/gateway.error.log",
+            "standard_out_path": "/Users/<redacted>/.example-agent/logs/gateway.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": "/Users/<redacted>/.example-agent"
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": true,
+            "label": "com.example.agent2",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1785560131,
+            "name": "com.example.agent2",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent2.plist",
+            "program": null,
+            "program_arguments": [
+              "/bin/zsh",
+              "-c",
+              "/Users/<redacted>/.example/daemon/example-daemon.sh run"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 1027,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.example/daemon/logs/launchd.err.log",
+            "standard_out_path": "/Users/<redacted>/.example/daemon/logs/launchd.out.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": "/Users/<redacted>"
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": {
+              "Crashed": true,
+              "SuccessfulExit": false
+            },
+            "label": "com.example.agent3",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [
+              "com.example.agent3"
+            ],
+            "mode": "0o644",
+            "modified": 1775355275,
+            "name": "com.example.agent3",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent3.plist",
+            "program": "/Users/<redacted>/Library/Application Support/Example/ExampleXPC.xpc/Contents/MacOS/ExampleXPC",
+            "program_arguments": [],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 760,
+            "sockets": [],
+            "standard_error_path": null,
+            "standard_out_path": null,
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": {
+              "SuccessfulExit": false
+            },
+            "label": "com.example.agent4",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1794534182,
+            "name": "com.example.agent4",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent4.plist",
+            "program": null,
+            "program_arguments": [
+              "/Users/<redacted>/.local/share/example/gateway/1.0.0/example-gateway",
+              "--config",
+              "/Users/<redacted>/.config/example/gateway.json",
+              "--db-path",
+              "/Users/<redacted>/.local/share/example/example.sqlite",
+              "--log",
+              "--debug-log-dir",
+              "/Users/<redacted>/.local/state/example/debug-logs"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 2187,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.local/state/example/debug-logs/server/gateway.err.log",
+            "standard_out_path": "/Users/<redacted>/.local/state/example/debug-logs/server/gateway.out.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": true,
+            "label": "com.example.agent5",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1791995855,
+            "name": "com.example.agent5",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent5.plist",
+            "program": null,
+            "program_arguments": [
+              "/opt/homebrew/opt/example-switch/bin/example-switch",
+              "door"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 2148,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.config/example-switch/logs/door.log",
+            "standard_out_path": "/Users/<redacted>/.config/example-switch/logs/door.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": true,
+            "label": "com.example.agent6",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1791995855,
+            "name": "com.example.agent6",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent6.plist",
+            "program": null,
+            "program_arguments": [
+              "/opt/homebrew/opt/example-switch/bin/example-switch",
+              "gateway",
+              "start",
+              "--foreground"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 2214,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.config/example-switch/logs/router.log",
+            "standard_out_path": "/Users/<redacted>/.config/example-switch/logs/router.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": null,
+            "label": "com.example.agent8",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1793151365,
+            "name": "com.example.agent8",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent8.plist",
+            "program": null,
+            "program_arguments": [
+              "/Applications/Utilities/Example Suite/ExampleHelper/ExampleHelper.app/Contents/MacOS/ExampleHelper",
+              "--openAtBoot"
+            ],
+            "queue_directories": [],
+            "run_at_load": null,
+            "section": "launch_plists",
+            "size": 639,
+            "sockets": [],
+            "standard_error_path": null,
+            "standard_out_path": null,
+            "start_calendar_interval": {
+              "Hour": 17,
+              "Minute": 6
+            },
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          },
+          {
+            "disabled": null,
+            "executable": false,
+            "exists": true,
+            "gid": 20,
+            "keep_alive": true,
+            "label": "com.example.agent7",
+            "location": "/Users/<redacted>/Library/LaunchAgents",
+            "mach_services": [],
+            "mode": "0o644",
+            "modified": 1781834886,
+            "name": "com.example.agent7",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent7.plist",
+            "program": null,
+            "program_arguments": [
+              "/Users/<redacted>/.example-daemon/bin/example-daemon",
+              "daemon",
+              "run"
+            ],
+            "queue_directories": [],
+            "run_at_load": true,
+            "section": "launch_plists",
+            "size": 735,
+            "sockets": [],
+            "standard_error_path": "/Users/<redacted>/.local/share/example-daemon/daemon/daemon.log",
+            "standard_out_path": "/Users/<redacted>/.local/share/example-daemon/daemon/daemon.log",
+            "start_calendar_interval": null,
+            "start_interval": null,
+            "type": "launch_agent",
+            "uid": 501,
+            "watch_paths": [],
+            "working_directory": null
+          }
+        ],
+        "suspicious_items": [
+          {
+            "item": "application.com.apple.configurator.ui.340713986.340713992",
+            "path": "",
+            "pid": 5343,
+            "reasons": [
+              "Contains 'rat'"
+            ],
+            "risk": "HIGH",
+            "status": "0"
+          },
+          {
+            "item": "com.example.agent1",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent1.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive",
+              "Launch plist command includes network/script execution tooling"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent2",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent2.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent3",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent3.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent4",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent4.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent5",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent5.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent6",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent6.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          },
+          {
+            "item": "com.example.agent7",
+            "path": "/Users/<redacted>/Library/LaunchAgents/com.example.agent7.plist",
+            "reasons": [
+              "Runs at load and is configured to stay alive"
+            ],
+            "risk": "REVIEW",
+            "section": "launch_plists"
+          }
+        ],
+        "unsigned_items": []
+      },
+      "tcc": {
+        "allowed": {},
+        "denied": {},
+        "errors": [
+          {
+            "db_path": "/Users/<redacted>/Library/Application Support/com.apple.TCC/TCC.db",
+            "message": "TCC database not found",
+            "source": "user",
+            "type": "not_found"
+          },
+          {
+            "db_path": "/Library/Application Support/com.apple.TCC/TCC.db",
+            "message": "unable to open database file",
+            "source": "system",
+            "suggestion": "Try running with sudo for the system TCC database.",
+            "type": "permission_denied"
+          }
+        ],
+        "high_risk_grants": []
+      }
+    },
+    "text": null
+  }
+}
