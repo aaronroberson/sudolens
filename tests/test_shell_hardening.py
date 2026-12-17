@@ -92,6 +92,26 @@ def test_gated_confirm_without_tty_refuses(env, monkeypatch, capsys):
     assert "requires_approval" in capsys.readouterr().err
 
 
+def test_oversized_diff_is_refused_before_the_gate(env, monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sudolens.main.approval_gate", lambda *a, **k: pytest.fail("asked to approve a diff the user cannot see")
+    )
+    old = "".join(f"export V{i}=1\n" for i in range(cli._MAX_DIFF_LINES + 10))
+    new = old.replace("=1", "=2")
+    assert cli._gated_confirm("/h/.zshrc", old, new) is False
+    assert "cannot be reviewed in full" in capsys.readouterr().err
+    rc = env / ".zshrc"
+    rc.write_text(old)
+    monkeypatch.setattr(cli, "_WRITE_CONFIRM", cli._gated_confirm)
+    ok, msg = cli._write_validated(rc, new)
+    assert not ok and rc.read_text() == old and cli._DECLINED == 1
+
+
+def test_small_diff_is_still_offered_to_the_gate(env, monkeypatch):
+    monkeypatch.setattr("sudolens.main.approval_gate", lambda *a, **k: True)
+    assert cli._gated_confirm("/h/.zshrc", "a\n", "b\n") is True
+
+
 def test_ai_refused_without_tty_even_with_no_confirm(env, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
     ran = []

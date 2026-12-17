@@ -900,12 +900,13 @@ def _prepare_ai_proposal(
     new_content, why = apply_line_edit(original, edit)
     if new_content is None:
         return None, None, why
+    if _diff_is_truncated(original, new_content):
+        return None, None, "proposal is too large to review in full"
     return edit, (original, new_content), ""
 
 
-def _render_diff(path: Path, old: str, new: str) -> str:
-    """Render a unified diff, truncated to keep prompts readable."""
-    diff = list(
+def _diff_lines(path: Path, old: str, new: str) -> List[str]:
+    return list(
         difflib.unified_diff(
             old.splitlines(),
             new.splitlines(),
@@ -914,6 +915,16 @@ def _render_diff(path: Path, old: str, new: str) -> str:
             lineterm="",
         )
     )
+
+
+def _diff_is_truncated(old: str, new: str) -> bool:
+    """True when the preview would hide part of the diff (so it cannot be approved)."""
+    return len(_diff_lines(Path("x"), old, new)) > _MAX_DIFF_LINES
+
+
+def _render_diff(path: Path, old: str, new: str) -> str:
+    """Render a unified diff, truncated to keep prompts readable."""
+    diff = _diff_lines(path, old, new)
     if not diff:
         return "      (no textual diff)"
     body = "\n".join(f"      {line}" for line in diff[:_MAX_DIFF_LINES])
@@ -1276,6 +1287,13 @@ def _gated_confirm(label: str, old: str, new: str) -> bool:
 
     print(f"\n  Proposed change to {label}:")
     print(_render_diff(Path(label), old, new))
+    if _diff_is_truncated(old, new):
+        print(
+            f"  Refusing: the diff is longer than {_MAX_DIFF_LINES} lines, so it cannot be "
+            "reviewed in full. Nothing was written.",
+            file=sys.stderr,
+        )
+        return False
     digest = hashlib.sha256(new.encode("utf-8")).hexdigest()[:16]
     return approval_gate(
         [],
