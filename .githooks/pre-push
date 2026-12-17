@@ -1,0 +1,4 @@
+#!/bin/sh
+# Full gates: everything above plus the test suite and wheel contents.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec .venv/bin/python scripts/check_all.py

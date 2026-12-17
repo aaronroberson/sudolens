@@ -1,0 +1,34 @@
+# Build artifacts
+*.egg-info/
+*.egg-link
+build/
+dist/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches and environment
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+ENV/
+env/
+.env
+.env.*
+
+# macOS metadata
+.DS_Store
+._*
+
+# Logs and local state
+*.log
+
+# Raw CLI captures contain host-identifying data; only sanitized fixtures are committed
+tests/fixtures/cli/live/
+
+# Local agent worktrees and tool caches
+.claude/
+.codebase-memory/

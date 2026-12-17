@@ -1,0 +1,18 @@
+# gitleaks configuration: the default rules plus one custom rule.
+title = "SudoLens gitleaks config"
+
+[extend]
+useDefault = true
+
+# Default rules miss URLs that embed credentials, such as rtsp://user:password@host/stream.
+[[rules]]
+id = "url-embedded-credentials"
+description = "scheme://user:password@host URL with an inline credential"
+regex = '''(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s/:@'"<>]{1,64}:[^\s/:@'"<>]{3,128}@[a-z0-9._\[\]-]+'''
+keywords = ["://"]
+
+  [[rules.allowlists]]
+  description = "documentation placeholders"
+  regexes = [
+    '''://(user|username|USER|USERNAME|admin|name):(pass|password|PASSWORD|PASS|secret|<[a-z-]+>|\*+|x+)@''',
+  ]

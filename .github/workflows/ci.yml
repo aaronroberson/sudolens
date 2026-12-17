@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # sudolens drives macOS tools (launchctl, security, dscl, ...), so run on macOS.
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[test]"
+      - name: Tests
+        run: python -m pytest -p no:cacheprovider tests -q -W ignore
+      - name: Manifest seed is current
+        run: python scripts/seed_manifest.py --check
+      - name: Coverage report is current
+        run: python scripts/coverage_report.py --check
+      - name: Domain routes are consistent
+        run: python scripts/check_domain_routes.py
+      - name: Command catalog is current
+        run: python scripts/generate_command_catalog.py --check
+      - name: Manifest contracts and bindings
+        run: python scripts/check_domain_contracts.py >/dev/null
+
+  artifact:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Wheel contains every runtime file
+        run: python scripts/check_release_artifact.py

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Fast gates (drift, catalog, routes, manifest contracts) plus a secret scan of staged changes when gitleaks
+# is installed. Do not bypass with --no-verify.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks git --staged --config .gitleaks.toml --redact --no-banner || exit 1
+else
+    echo "pre-commit: gitleaks not installed, skipping the secret scan (brew install gitleaks)" >&2
+fi
+exec .venv/bin/python scripts/check_all.py --fast

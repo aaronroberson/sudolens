@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sudolens"
+dynamic = ["version"]
+description = "Local-first macOS security and privacy auditing, monitoring, forensics, and remediation."
+keywords = ["macos", "security", "privacy", "audit", "forensics", "tui", "cli"]
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "argcomplete>=3.0.0",
+  "rich>=13.0.0",
+  "textual>=0.80.0",
+  "pydantic>=2.7",
+  "jmespath>=1.0",
+  "textual-fspicker>=0.6",
+  "jc>=1.25",
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+llm = [
+  "openai>=1.0.0",
+]
+test = [
+  "pytest>=7.0",
+  "mypy>=1.8",
+]
+
+[project.scripts]
+sudolens = "sudolens.main:console_main"
+
+[tool.setuptools.dynamic]
+version = {attr = "sudolens.main.__version__"}
+
+[tool.setuptools]
+packages = ["sudolens", "sudolens.routing", "sudolens.schemas", "sudolens.tui_manifest", "sudolens.tui_pages"]
+
+[tool.setuptools.package-data]
+"sudolens" = ["tui_askpass.sh"]
+"sudolens.tui_manifest" = ["*.toml", "*.json", "*.md", "pages/*.toml", "commands/*.toml", "commands/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+follow_imports = "normal"
+disable_error_code = ["import-not-found"]
