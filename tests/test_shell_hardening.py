@@ -308,12 +308,12 @@ def test_ai_replacement_with_terminal_escapes_is_rejected(env):
         start_line=2, end_line=2, replacement="echo\tok\n", explanation="x", **base))[0] == "autoload -Uz compinit\necho\tok\n"
 
 
-def test_diff_and_explanation_render_escapes_safely(env, capsys):
+def test_diff_and_explanation_render_escapes_safely(env, capsys, monkeypatch):
     out = cli._render_diff(Path("f"), "a\n", EVIL)
     assert "\x1b" not in out and "\r" not in out and "\\x1b[2K" in out  # a bare CR just splits the line, nothing is hidden
     edit = type("E", (), dict(path=env / ".zshrc", provider="p", range_label="1", confidence=0.5,
                               explanation="done\x1b[2K‮", replacement="x"))()
-    cli._prompt_guided.__globals__["_ask"] = lambda p, default="n": "n"
+    monkeypatch.setattr(cli, "_ask", lambda p, default="n": "n")
     cli._prompt_guided(1, 1, _finding(), edit, ("a\n", EVIL))
     shown = capsys.readouterr().out
     assert "\x1b" not in shown and "‮" not in shown and "\r" not in shown

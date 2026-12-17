@@ -40,11 +40,11 @@ def test_parse_proposal_escapes_bad_path_and_caps_explanation(tmp_path):
     assert edit is not None and len(edit.explanation) <= sai.MAX_EXPLANATION_CHARS
 
 
-def test_manual_results_and_ai_reason_are_escaped(capsys):
+def test_manual_results_and_ai_reason_are_escaped(capsys, monkeypatch):
     out = io.StringIO()
     cli._report_results([(False, f"manual: t - AI said{ESC}‮")], stream=out)
     assert "\x1b" not in out.getvalue() and "‮" not in out.getvalue()
-    cli._prompt_guided.__globals__["_ask"] = lambda p, default="n": "n"
+    monkeypatch.setattr(cli, "_ask", lambda p, default="n": "n")
     finding = type("F", (), dict(title="t", id="i", severity="s", category="c", summary="s", recommended_state="r"))()
     cli._prompt_guided(1, 1, finding, None, None, f"bad{ESC}")
     assert "\x1b" not in capsys.readouterr().out
