@@ -1,0 +1,3 @@
+# ops drop-in
+Defaults !tty_tickets
+%ops ALL=(ALL) SETENV: /usr/bin/id

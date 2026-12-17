@@ -1,0 +1,66 @@
+{
+  "id": "identity.list.authorized-keys",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "authorized-keys"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "keys": [
+      {
+        "path": "~/.ssh/authorized_keys",
+        "kind": "authorized",
+        "mode": "0600",
+        "line": 2,
+        "options": [
+          "command",
+          "from",
+          "no-pty"
+        ],
+        "restricted": true,
+        "key_type": "ed25519",
+        "bits": 256,
+        "fingerprint": "SHA256:WPGkVugGP2MfvMnG1GYWMrGSM9mV58ACL9IVKY7xxLw",
+        "comment": "[redacted]"
+      },
+      {
+        "path": "~/.ssh/authorized_keys",
+        "kind": "authorized",
+        "mode": "0600",
+        "line": 3,
+        "options": [],
+        "restricted": false,
+        "key_type": "rsa",
+        "bits": 4096,
+        "fingerprint": "SHA256:Yo+LPFG1unqIFYa0hj3uTCIATIB9kY1o9jyJx1dXd5A",
+        "comment": "[redacted]"
+      },
+      {
+        "path": "~/.ssh/authorized_keys",
+        "kind": "authorized",
+        "mode": "0600",
+        "line": 4,
+        "options": [],
+        "restricted": false,
+        "key_type": "dsa",
+        "bits": 1024,
+        "fingerprint": "SHA256:DwDVt5u3zB8SIlyC5PHi04U70c9ti8LnbFPX7Ch8xSU",
+        "comment": ""
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "ssh": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

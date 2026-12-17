@@ -1,0 +1,88 @@
+{
+  "id": "identity.list.sessions",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "sessions"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "sessions": [
+      {
+        "user": "alice",
+        "kind": "console",
+        "tty": "console",
+        "host": "",
+        "started": "Sep 20 08:00",
+        "ended": "",
+        "active": true,
+        "remote": false
+      },
+      {
+        "user": "alice",
+        "kind": "terminal",
+        "tty": "ttys000",
+        "host": "",
+        "started": "Sep 20 09:02",
+        "ended": "",
+        "active": true,
+        "remote": false
+      },
+      {
+        "user": "bob",
+        "kind": "ssh",
+        "tty": "ttys002",
+        "host": "203.0.113.9",
+        "started": "Sep 20 09:30",
+        "ended": "",
+        "active": true,
+        "remote": true
+      },
+      {
+        "user": "alice",
+        "kind": "ssh",
+        "tty": "ttys001",
+        "host": "203.0.113.7",
+        "started": "Sep 19 22:10",
+        "ended": "22:40",
+        "active": false,
+        "remote": true
+      },
+      {
+        "user": "bob",
+        "kind": "console",
+        "tty": "console",
+        "host": "",
+        "started": "Sep 18 08:00",
+        "ended": "17:00",
+        "active": false,
+        "remote": false
+      },
+      {
+        "user": "",
+        "kind": "screen-sharing",
+        "tty": "",
+        "host": "198.51.100.4",
+        "started": "",
+        "ended": "",
+        "active": true,
+        "remote": true
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "who": "available",
+      "last": "available",
+      "remote": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

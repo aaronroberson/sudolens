@@ -1,0 +1,47 @@
+{
+  "id": "identity.show.user",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "show",
+    "user",
+    "alice"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "name": "alice",
+    "uid": 501,
+    "gid": 20,
+    "real_name": "Alice Example",
+    "home": "/Users/alice",
+    "shell": "/bin/zsh",
+    "admin": true,
+    "hidden": false,
+    "system": false,
+    "current": true,
+    "interactive_shell": true,
+    "secure_token": true,
+    "groups": [
+      "admin",
+      "alice",
+      "com.apple.access_ssh",
+      "everyone",
+      "localaccounts",
+      "staff"
+    ],
+    "filevault": "on",
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "users": "available",
+      "groups": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

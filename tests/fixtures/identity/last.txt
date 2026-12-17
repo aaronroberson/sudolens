@@ -1,0 +1,5 @@
+alice  ttys000                         Sun Sep 20 09:02   still logged in
+alice  ttys001  203.0.113.7            Sat Sep 19 22:10 - 22:40  (00:30)
+bob    console                         Fri Sep 18 08:00 - 17:00  (09:00)
+reboot ~                               Fri Sep 18 07:59
+wtmp begins Fri Sep 18 07:59

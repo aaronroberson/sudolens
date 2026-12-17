@@ -1,0 +1,64 @@
+{
+  "id": "identity.list.members",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "members",
+    "admin"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "members": [
+      {
+        "group": "admin",
+        "member": "root",
+        "kind": "user",
+        "via": "direct"
+      },
+      {
+        "group": "admin",
+        "member": "alice",
+        "kind": "user",
+        "via": "direct"
+      },
+      {
+        "group": "admin",
+        "member": "ghost",
+        "kind": "user",
+        "via": "direct"
+      },
+      {
+        "group": "admin",
+        "member": "ops",
+        "kind": "group",
+        "via": "direct"
+      },
+      {
+        "group": "admin",
+        "member": "carol",
+        "kind": "user",
+        "via": "nested"
+      },
+      {
+        "group": "admin",
+        "member": "bob",
+        "kind": "user",
+        "via": "nested"
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "groups": "available",
+      "users": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

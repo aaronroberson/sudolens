@@ -1,0 +1,1 @@
+alice staff admin everyone localaccounts com.apple.access_ssh

@@ -1,0 +1,157 @@
+{
+  "id": "identity.audit.groups",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "groups"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "Groups dup-a and dup-b share ID 700",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.groups.duplicate-gid",
+        "check_id": "identity.groups.duplicate-gid:dup-b",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.groups",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "bob is in the wheel group",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "",
+        "recommendation": "Only root belongs in wheel by default.",
+        "control_id": "identity.groups.wheel-extra",
+        "check_id": "identity.groups.wheel-extra:bob",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.groups",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "admin lists ghost, which is not a local account",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.groups.dangling-member",
+        "check_id": "identity.groups.dangling-member:admin:ghost",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.groups",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "admin group members: root, alice, ghost",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.groups.admin-members",
+        "check_id": "identity.groups.admin-members",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "members": [
+            "root",
+            "alice",
+            "ghost"
+          ]
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.groups",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "com.apple.access_ssh restricts that service to: alice",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.groups.remote-access",
+        "check_id": "identity.groups.remote-access:com.apple.access_ssh",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "members": [
+            "alice"
+          ]
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.groups",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "groups": "available",
+      "users": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

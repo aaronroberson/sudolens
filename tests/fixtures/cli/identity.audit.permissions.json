@@ -1,0 +1,142 @@
+{
+  "id": "identity.audit.permissions",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "permissions"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "Home folder /Users/bob: world-writable (mode 0777)",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "/Users/bob (Home folder) is 0777 owned by bob:staff.",
+        "recommendation": "Tighten it with: chmod 755 /Users/bob",
+        "control_id": "identity.permissions.world-writable",
+        "check_id": "identity.permissions.world-writable:/Users/bob",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "path": "/Users/bob",
+          "mode": "0777",
+          "owner": "bob"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.permissions",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Network credentials ~/.netrc: readable by group/others (mode 0644, expected 0600)",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "~/.netrc (Network credentials) is 0644 owned by alice:staff.",
+        "recommendation": "Tighten it with: chmod 600 ~/.netrc",
+        "control_id": "identity.permissions.over-permissive",
+        "check_id": "identity.permissions.over-permissive:~/.netrc",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "path": "~/.netrc",
+          "mode": "0644",
+          "owner": "alice"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.permissions",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "SSH config directory ~/.ssh: readable by group/others (mode 0755, expected 0700); an ACL entry grants write access",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "~/.ssh (SSH config directory) is 0755 owned by alice:staff.",
+        "recommendation": "Tighten it with: chmod 700 ~/.ssh",
+        "control_id": "identity.permissions.over-permissive",
+        "check_id": "identity.permissions.over-permissive:~/.ssh",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "path": "~/.ssh",
+          "mode": "0755",
+          "owner": "alice",
+          "acl": [
+            "user:bob allow list,add_file,search,delete_child"
+          ]
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.permissions",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "SSH private key ~/.ssh/id_rsa: readable by group/others (mode 0644, expected 0600)",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "~/.ssh/id_rsa (SSH private key) is 0644 owned by alice:staff.",
+        "recommendation": "Tighten it with: chmod 600 ~/.ssh/id_rsa",
+        "control_id": "identity.permissions.over-permissive",
+        "check_id": "identity.permissions.over-permissive:~/.ssh/id_rsa",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "path": "~/.ssh/id_rsa",
+          "mode": "0644",
+          "owner": "alice"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.permissions",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "checked": 25,
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "permissions": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

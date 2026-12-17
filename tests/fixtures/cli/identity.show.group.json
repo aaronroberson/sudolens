@@ -1,0 +1,40 @@
+{
+  "id": "identity.show.group",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "show",
+    "group",
+    "admin"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "name": "admin",
+    "gid": 80,
+    "real_name": "Administrators",
+    "members": [
+      "root",
+      "alice",
+      "ghost"
+    ],
+    "member_count": 3,
+    "admin_equivalent": true,
+    "system": true,
+    "nested_groups": [
+      "ops"
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "groups": "available",
+      "users": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

@@ -1,0 +1,3 @@
+    "{home}/Library/Keychains/login.keychain-db"
+    "{home}/Library/Keychains/work.keychain-db"
+    "/Library/Keychains/System.keychain"

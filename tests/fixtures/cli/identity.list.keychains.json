@@ -1,0 +1,94 @@
+{
+  "id": "identity.list.keychains",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "keychains",
+    "--credentials"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "items": [
+      {
+        "path": "~/Library/Keychains/login.keychain-db",
+        "kind": "keychain",
+        "name": "login.keychain-db",
+        "domain": "user",
+        "default": true,
+        "in_search_list": true,
+        "exists": true,
+        "size": 19,
+        "modified": "2026-09-21T14:13:20+00:00",
+        "mode": "0644",
+        "lock_on_sleep": false,
+        "lock_timeout_seconds": null,
+        "info_available": true
+      },
+      {
+        "path": "~/Library/Keychains/work.keychain-db",
+        "kind": "keychain",
+        "name": "work.keychain-db",
+        "domain": "user",
+        "default": false,
+        "in_search_list": true,
+        "exists": true,
+        "size": 19,
+        "modified": "2026-09-21T14:13:20+00:00",
+        "mode": "0664",
+        "lock_on_sleep": true,
+        "lock_timeout_seconds": 7200,
+        "info_available": true
+      },
+      {
+        "path": "/Library/Keychains/System.keychain",
+        "kind": "keychain",
+        "name": "System.keychain",
+        "domain": "system",
+        "default": false,
+        "in_search_list": true,
+        "exists": true,
+        "size": 19,
+        "modified": "2026-09-21T14:13:20+00:00",
+        "mode": "0644",
+        "lock_on_sleep": true,
+        "lock_timeout_seconds": 300,
+        "info_available": true
+      },
+      {
+        "path": "~/.netrc",
+        "kind": "credential-file",
+        "name": ".netrc",
+        "domain": "user",
+        "exists": true,
+        "size": 65,
+        "modified": "2026-09-21T14:13:20+00:00",
+        "mode": "0644",
+        "holds_token": true
+      },
+      {
+        "path": "~/.docker/config.json",
+        "kind": "credential-file",
+        "name": "config.json",
+        "domain": "user",
+        "exists": true,
+        "size": 3,
+        "modified": "2026-09-21T14:13:20+00:00",
+        "mode": "0600",
+        "holds_token": false
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "keychains": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

@@ -1,0 +1,239 @@
+{
+  "id": "identity.audit.ssh",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "ssh"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "Private key ~/.ssh/id_rsa is accessible to others (mode 0644)",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "",
+        "recommendation": "chmod 600 ~/.ssh/id_rsa",
+        "control_id": "identity.ssh.private-key-permissions",
+        "check_id": "identity.ssh.private-key-permissions:~/.ssh/id_rsa",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Weak SSH key (dsa 1024): ~/.ssh/authorized_keys:4",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "",
+        "recommendation": "Replace it with an ed25519 key and remove the old one.",
+        "control_id": "identity.ssh.weak-key",
+        "check_id": "identity.ssh.weak-key:~/.ssh/authorized_keys:4",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprint": "SHA256:DwDVt5u3zB8SIlyC5PHi04U70c9ti8LnbFPX7Ch8xSU"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Weak SSH key (rsa 1024): ~/.ssh/id_rsa",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "",
+        "recommendation": "Replace it with an ed25519 key and remove the old one.",
+        "control_id": "identity.ssh.weak-key",
+        "check_id": "identity.ssh.weak-key:~/.ssh/id_rsa",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprint": "SHA256:Zt+MNjZI+QJDUQqGt/9xUL9k7qMsuKf7327wvpL9KzA"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "SSH config directory ~/.ssh: readable by group/others (mode 0755, expected 0700)",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "~/.ssh (SSH config directory) is 0755 owned by alice:staff.",
+        "recommendation": "Tighten it with: chmod 700 ~/.ssh",
+        "control_id": "identity.permissions.over-permissive",
+        "check_id": "identity.permissions.over-permissive:~/.ssh",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "path": "~/.ssh",
+          "mode": "0755",
+          "owner": "alice"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Private key ~/.ssh/id_ed25519 has no passphrase",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "",
+        "recommendation": "Add one with `ssh-keygen -p -f` or keep it in the macOS keychain agent.",
+        "control_id": "identity.ssh.unencrypted-private-key",
+        "check_id": "identity.ssh.unencrypted-private-key:~/.ssh/id_ed25519",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprint": "SHA256:xpAwDie/LhSIR+t90uxPPvxQDuYhVA+oov/xRfXY9GY"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Authorized key without from/command restrictions: ~/.ssh/authorized_keys:3",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "Anyone holding the matching private key can log in as you, from anywhere.",
+        "recommendation": "",
+        "control_id": "identity.ssh.unrestricted-authorized-key",
+        "check_id": "identity.ssh.unrestricted-authorized-key:~/.ssh/authorized_keys:3",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprint": "SHA256:Yo+LPFG1unqIFYa0hj3uTCIATIB9kY1o9jyJx1dXd5A"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Authorized key without from/command restrictions: ~/.ssh/authorized_keys:4",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "Anyone holding the matching private key can log in as you, from anywhere.",
+        "recommendation": "",
+        "control_id": "identity.ssh.unrestricted-authorized-key",
+        "check_id": "identity.ssh.unrestricted-authorized-key:~/.ssh/authorized_keys:4",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprint": "SHA256:DwDVt5u3zB8SIlyC5PHi04U70c9ti8LnbFPX7Ch8xSU"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "3 key(s) can log in to this account over SSH",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.ssh.authorized-keys",
+        "check_id": "identity.ssh.authorized-keys",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "fingerprints": [
+            "SHA256:WPGkVugGP2MfvMnG1GYWMrGSM9mV58ACL9IVKY7xxLw",
+            "SHA256:Yo+LPFG1unqIFYa0hj3uTCIATIB9kY1o9jyJx1dXd5A",
+            "SHA256:DwDVt5u3zB8SIlyC5PHi04U70c9ti8LnbFPX7Ch8xSU"
+          ]
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.ssh",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "keys": 7,
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "ssh": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

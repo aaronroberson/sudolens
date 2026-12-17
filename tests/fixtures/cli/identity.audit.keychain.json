@@ -1,0 +1,176 @@
+{
+  "id": "identity.audit.keychain",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "keychain"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "~/Library/Keychains/work.keychain-db is writable by group or others",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.keychain.writable",
+        "check_id": "identity.keychain.writable:~/Library/Keychains/work.keychain-db",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "mode": "0664"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "work.keychain-db stays unlocked for 120 minutes",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.keychain.long-timeout",
+        "check_id": "identity.keychain.long-timeout:~/Library/Keychains/work.keychain-db",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "login.keychain-db never locks itself",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "No idle timeout and no lock on sleep: it stays unlocked while you are logged in.",
+        "recommendation": "Keychain Access > Change Settings for Keychain: lock after idle and on sleep.",
+        "control_id": "identity.keychain.no-autolock",
+        "check_id": "identity.keychain.no-autolock:~/Library/Keychains/login.keychain-db",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Plaintext credentials stored in ~/.netrc",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "Tokens and passwords in plain files are readable by any process running as you.",
+        "recommendation": "Prefer the keychain or a credential helper.",
+        "control_id": "identity.keychain.plaintext-credentials",
+        "check_id": "identity.keychain.plaintext-credentials:~/.netrc",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "mode": "0644"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Credential file present, no stored token found: ~/.docker/config.json",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.keychain.credential-file",
+        "check_id": "identity.keychain.credential-file:~/.docker/config.json",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "mode": "0600"
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "1 extra keychain(s) in the search list: work.keychain-db",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.keychain.extra",
+        "check_id": "identity.keychain.extra",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.keychain",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "keychains": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

@@ -1,0 +1,81 @@
+{
+  "id": "identity.list.groups",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "groups"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "groups": [
+      {
+        "name": "ops",
+        "gid": 600,
+        "real_name": "Operators",
+        "members": [
+          "carol"
+        ],
+        "member_count": 1,
+        "admin_equivalent": false,
+        "system": false
+      },
+      {
+        "name": "dup-a",
+        "gid": 700,
+        "real_name": "",
+        "members": [],
+        "member_count": 0,
+        "admin_equivalent": false,
+        "system": false
+      },
+      {
+        "name": "dup-b",
+        "gid": 700,
+        "real_name": "",
+        "members": [],
+        "member_count": 0,
+        "admin_equivalent": false,
+        "system": false
+      },
+      {
+        "name": "wheel",
+        "gid": 0,
+        "real_name": "System Group",
+        "members": [
+          "root",
+          "bob"
+        ],
+        "member_count": 2,
+        "admin_equivalent": true,
+        "system": true
+      },
+      {
+        "name": "admin",
+        "gid": 80,
+        "real_name": "Administrators",
+        "members": [
+          "root",
+          "alice",
+          "ghost"
+        ],
+        "member_count": 3,
+        "admin_equivalent": true,
+        "system": true
+      }
+    ],
+    "total": 9,
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "groups": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

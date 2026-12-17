@@ -1,0 +1,105 @@
+{
+  "id": "identity.audit.users",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "users"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "Hidden login account: carol",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "A normal account that is hidden from the login window.",
+        "recommendation": "Confirm you created it; remove it if unknown.",
+        "control_id": "identity.users.hidden",
+        "check_id": "identity.users.hidden:carol",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "uid": 503
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.users",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "Service account _example has a login shell (/bin/bash)",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "",
+        "recommendation": "Service accounts normally use /usr/bin/false.",
+        "control_id": "identity.users.service-shell",
+        "check_id": "identity.users.service-shell:_example",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.users",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "1 administrator account(s): alice",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "Administrators can use sudo and change system settings.",
+        "recommendation": "",
+        "control_id": "identity.users.admins",
+        "check_id": "identity.users.admins",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {
+          "admins": [
+            "alice"
+          ]
+        },
+        "references": [],
+        "provenance": {
+          "collector": "identity.users",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "users": "available",
+      "groups": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

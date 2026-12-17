@@ -1,0 +1,12 @@
+# synthetic sudoers
+Defaults env_reset
+Defaults timestamp_timeout=-1
+Defaults:alice !authenticate
+Defaults env_keep += "DYLD_LIBRARY_PATH"
+root ALL=(ALL) ALL
+%admin ALL=(ALL) ALL
+bob ALL=(ALL) NOPASSWD: ALL
+carol ALL=(root) NOPASSWD: /usr/bin/vim, /usr/bin/uptime
+dave ALL=(ALL) NOPASSWD: /usr/local/bin/backup *
+erin ALL=(ALL) ALL
+#includedir /etc/sudoers.d

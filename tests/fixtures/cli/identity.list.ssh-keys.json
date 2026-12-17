@@ -1,0 +1,62 @@
+{
+  "id": "identity.list.ssh-keys",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "list",
+    "ssh-keys"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "keys": [
+      {
+        "path": "~/.ssh/id_ed25519",
+        "kind": "private",
+        "mode": "0600",
+        "key_type": "ed25519",
+        "bits": 256,
+        "fingerprint": "SHA256:xpAwDie/LhSIR+t90uxPPvxQDuYhVA+oov/xRfXY9GY",
+        "encrypted": false
+      },
+      {
+        "path": "~/.ssh/id_ed25519.pub",
+        "kind": "public",
+        "mode": "0644",
+        "key_type": "ed25519",
+        "bits": 256,
+        "fingerprint": "SHA256:xpAwDie/LhSIR+t90uxPPvxQDuYhVA+oov/xRfXY9GY",
+        "comment": "[redacted]"
+      },
+      {
+        "path": "~/.ssh/id_rsa",
+        "kind": "private",
+        "mode": "0644",
+        "key_type": "rsa",
+        "bits": 1024,
+        "fingerprint": "SHA256:Zt+MNjZI+QJDUQqGt/9xUL9k7qMsuKf7327wvpL9KzA",
+        "encrypted": true
+      },
+      {
+        "path": "~/.ssh/id_rsa.pub",
+        "kind": "public",
+        "mode": "0644",
+        "key_type": "rsa",
+        "bits": 1024,
+        "fingerprint": "SHA256:Zt+MNjZI+QJDUQqGt/9xUL9k7qMsuKf7327wvpL9KzA",
+        "comment": "[redacted]"
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "ssh": "available"
+    },
+    "errors": [],
+    "status": "ok"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}

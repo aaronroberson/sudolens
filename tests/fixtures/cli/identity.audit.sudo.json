@@ -1,0 +1,417 @@
+{
+  "id": "identity.audit.sudo",
+  "argv": [
+    "sudolens",
+    "--json",
+    "identity",
+    "audit",
+    "sudo"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "findings": [
+      {
+        "title": "sudo keeps loader or PATH variables",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "env_keep DYLD_LIBRARY_PATH",
+        "recommendation": "",
+        "control_id": "identity.sudo.env-keep-loader",
+        "check_id": "identity.sudo.env-keep-loader:/etc/sudoers:5",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "sudo stays unlocked until logout",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "Defaults timestamp_timeout=-1.",
+        "recommendation": "",
+        "control_id": "identity.sudo.long-timeout",
+        "check_id": "identity.sudo.long-timeout:/etc/sudoers:3",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "sudo does not ask for a password at all",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "Defaults !authenticate.",
+        "recommendation": "",
+        "control_id": "identity.sudo.no-authenticate",
+        "check_id": "identity.sudo.no-authenticate:/etc/sudoers:4",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "bob can run any command as root without a password",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "Granted at /etc/sudoers:8.",
+        "recommendation": "Require a password, or limit the commands.",
+        "control_id": "identity.sudo.nopasswd-all",
+        "check_id": "identity.sudo.nopasswd-all:bob@/etc/sudoers:8",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "carol can run /usr/bin/vim without a password (can start a root shell)",
+        "category": "identity",
+        "severity": "high",
+        "status": null,
+        "description": "Granted at /etc/sudoers:9.",
+        "recommendation": "",
+        "control_id": "identity.sudo.nopasswd-shell",
+        "check_id": "identity.sudo.nopasswd-shell:carol@/etc/sudoers:9",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "%ops may set environment variables for sudo commands",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "SETENV at /etc/sudoers.d/ops:3 lets the caller inject variables such as DYLD_*.",
+        "recommendation": "",
+        "control_id": "identity.sudo.setenv",
+        "check_id": "identity.sudo.setenv:%ops@/etc/sudoers.d/ops:3",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "One sudo password prompt covers every terminal",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "Defaults !tty_tickets.",
+        "recommendation": "",
+        "control_id": "identity.sudo.shared-tickets",
+        "check_id": "identity.sudo.shared-tickets:/etc/sudoers.d/ops:2",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "dave has a wildcard in an allowed command",
+        "category": "identity",
+        "severity": "medium",
+        "status": null,
+        "description": "Wildcards can be abused to run other commands (/etc/sudoers:10).",
+        "recommendation": "",
+        "control_id": "identity.sudo.wildcard",
+        "check_id": "identity.sudo.wildcard:dave@/etc/sudoers:10",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "erin has full sudo access",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "Granted at /etc/sudoers:11.",
+        "recommendation": "",
+        "control_id": "identity.sudo.full-access",
+        "check_id": "identity.sudo.full-access:erin@/etc/sudoers:11",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "dave can run /usr/local/bin/backup * without a password",
+        "category": "identity",
+        "severity": "low",
+        "status": null,
+        "description": "Granted at /etc/sudoers:10.",
+        "recommendation": "",
+        "control_id": "identity.sudo.nopasswd",
+        "check_id": "identity.sudo.nopasswd:dave@/etc/sudoers:10",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      },
+      {
+        "title": "7 sudoers rule(s) in 2 file(s)",
+        "category": "identity",
+        "severity": "info",
+        "status": null,
+        "description": "",
+        "recommendation": "",
+        "control_id": "identity.sudo.rules",
+        "check_id": "identity.sudo.rules",
+        "fixable": false,
+        "fix_cmd": "",
+        "incomplete": false,
+        "incomplete_reason": "",
+        "verified": null,
+        "evidence_refs": [],
+        "evidence": {},
+        "references": [],
+        "provenance": {
+          "collector": "identity.sudo",
+          "timestamp": "2026-09-21T13:33:20+00:00"
+        },
+        "data": {},
+        "schema_version": "2.0"
+      }
+    ],
+    "rules": [
+      {
+        "source": "/etc/sudoers",
+        "line": 6,
+        "subject": "root",
+        "subject_kind": "user",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": false,
+        "setenv": false,
+        "all_commands": true,
+        "commands": [
+          "ALL"
+        ]
+      },
+      {
+        "source": "/etc/sudoers",
+        "line": 7,
+        "subject": "%admin",
+        "subject_kind": "group",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": false,
+        "setenv": false,
+        "all_commands": true,
+        "commands": [
+          "ALL"
+        ]
+      },
+      {
+        "source": "/etc/sudoers",
+        "line": 8,
+        "subject": "bob",
+        "subject_kind": "user",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": true,
+        "setenv": false,
+        "all_commands": true,
+        "commands": [
+          "ALL"
+        ]
+      },
+      {
+        "source": "/etc/sudoers",
+        "line": 9,
+        "subject": "carol",
+        "subject_kind": "user",
+        "hosts": "ALL",
+        "runas": "(root)",
+        "nopasswd": true,
+        "setenv": false,
+        "all_commands": false,
+        "commands": [
+          "/usr/bin/vim",
+          "/usr/bin/uptime"
+        ]
+      },
+      {
+        "source": "/etc/sudoers",
+        "line": 10,
+        "subject": "dave",
+        "subject_kind": "user",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": true,
+        "setenv": false,
+        "all_commands": false,
+        "commands": [
+          "/usr/local/bin/backup *"
+        ]
+      },
+      {
+        "source": "/etc/sudoers",
+        "line": 11,
+        "subject": "erin",
+        "subject_kind": "user",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": false,
+        "setenv": false,
+        "all_commands": true,
+        "commands": [
+          "ALL"
+        ]
+      },
+      {
+        "source": "/etc/sudoers.d/ops",
+        "line": 3,
+        "subject": "%ops",
+        "subject_kind": "group",
+        "hosts": "ALL",
+        "runas": "(ALL)",
+        "nopasswd": false,
+        "setenv": true,
+        "all_commands": false,
+        "commands": [
+          "/usr/bin/id"
+        ]
+      }
+    ],
+    "files": [
+      {
+        "path": "/etc/sudoers",
+        "readable": true,
+        "mode": "0440",
+        "owner": "root",
+        "root_owned": true,
+        "group_writable": false,
+        "world_writable": false
+      },
+      {
+        "path": "/etc/sudoers.d/old.bak",
+        "readable": false,
+        "ignored": true
+      },
+      {
+        "path": "/etc/sudoers.d/ops",
+        "readable": true,
+        "mode": "0440",
+        "owner": "root",
+        "root_owned": true,
+        "group_writable": false,
+        "world_writable": false
+      }
+    ],
+    "timestamp": "2026-09-21T13:33:20+00:00",
+    "sources": {
+      "sudoers /etc/sudoers": "available",
+      "sudoers /etc/sudoers.d/ops": "available"
+    },
+    "errors": [],
+    "status": "findings"
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway tree and recorded text by scripts/build_identity_fixtures.py; no host data."
+}
