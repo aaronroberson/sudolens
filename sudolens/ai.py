@@ -372,6 +372,13 @@ def mask_sensitive(data: str) -> str:
     return data
 
 
+def _safe_model_text(text: str) -> str:
+    """Show model output with terminal control, bidi and private-use characters escaped."""
+    from sudolens.shell_audit_ai import printable
+
+    return printable(str(text))
+
+
 def _extract_commands(text: str) -> List[str]:
     """Extract terminal commands suggested in AI response."""
     commands: List[str] = []
@@ -433,7 +440,7 @@ def sudolens_argv(command: str) -> Optional[List[str]]:
 
 def provider_is_local(name: str, base_url: str = "") -> bool:
     """Whether a provider runs on this Mac (nothing leaves it)."""
-    if name in {"apfel", "openvino", "local"}:
+    if name in {"apfel", "openvino", "local", "local_heuristic", "heuristic"}:
         return True  # in process or a local command: no network address involved
     if not base_url:
         return name == "ollama"  # the default Ollama address is loopback
@@ -812,12 +819,11 @@ Example format:
             if not target_name:
                 target_name = "apfel" if _apfel_available() else "openai"
 
-        require_allowed(target_name, cfg, self.local_only)
-
         defn = DEFAULT_PROVIDERS.get(target_name, DEFAULT_PROVIDERS["openai"])
         p_cfg = cfg.get("providers", {}).get(target_name, {})
 
         base_url = self.cli_base_url or p_cfg.get("base_url") or defn.get("base_url", "")
+        require_allowed(target_name, cfg, self.local_only, base_url)
         model = self.cli_model or p_cfg.get("model") or defn.get("default_model", "")
         api_key = get_resolved_api_key(target_name) or ""
 
@@ -916,6 +922,8 @@ Example format:
             print(f"\nError: {e}", file=sys.stderr)
             return None
 
+        if output:
+            output = _safe_model_text(output)  # model output is untrusted: no escape sequence reaches the terminal
         if output and output.strip():
             if json_output:
                 print(json.dumps({"response": output.strip()}, indent=2))
@@ -1013,7 +1021,8 @@ Example format:
             elif json_output:
                 print(json.dumps(event, sort_keys=True), flush=True)
             else:
-                print(f"[{event['event']}] {event.get('module', '')} {event.get('text', '')}".rstrip(), flush=True)
+                line = f"[{event['event']}] {event.get('module', '')} {event.get('text', '')}".rstrip()
+                print(_safe_model_text(line), flush=True)
 
         out({"event": "started", "interval": interval, "modules": modules, "iteration": 0})
         iteration = 0
@@ -1349,7 +1358,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
                 write_private_file(args.output, rendered + "\n")
             if args.json or not args.output:
-                print(rendered if args.json else result["response"])
+                print(rendered if args.json else _safe_model_text(result["response"]))
             return 0
         prompt = " ".join(args.prompt) or args.text or ""
         if not prompt and sys.stdin.isatty():

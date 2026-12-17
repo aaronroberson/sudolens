@@ -783,13 +783,15 @@ def _report_results(
         parts.append(f"{len(other)} unchanged")
     print(f"\n\U0001f527 Repairs: {', '.join(parts)}", file=stream)
 
+    from sudolens.shell_audit_ai import printable
+
     for msg in applied[:6]:
-        print(f"  \u2713 {msg}", file=stream)
+        print(f"  \u2713 {printable(msg)}", file=stream)
     if len(applied) > 6:
         print(f"  \u2026 and {len(applied) - 6} more applied", file=stream)
 
     for msg in manual[:6]:
-        print(f"  \u23ed {msg}", file=stream)
+        print(f"  \u23ed {printable(msg)}", file=stream)
     if len(manual) > 6:
         print(f"  \u2026 and {len(manual) - 6} more need manual attention", file=stream)
 
@@ -800,7 +802,7 @@ def _report_results(
             file=stream,
         )
     for msg in other[:6]:
-        print(f"  \u23ed {msg}", file=stream)
+        print(f"  \u23ed {printable(msg)}", file=stream)
     if len(other) > 6:
         print(f"  \u2026 and {len(other) - 6} more unchanged", file=stream)
 
@@ -942,7 +944,8 @@ def _render_diff(path: Path, old: str, new: str) -> str:
         return "      (no textual diff)"
     from sudolens.shell_audit_ai import printable
 
-    body = "\n".join(f"      {printable(line)}" for line in diff[:_MAX_DIFF_LINES])
+    # non-ASCII is escaped so look-alike letters in a proposal cannot pass as the ASCII they imitate
+    body = "\n".join(f"      {printable(line, ascii_only=True)}" for line in diff[:_MAX_DIFF_LINES])
     if len(diff) > _MAX_DIFF_LINES:
         body += f"\n      \u2026 and {len(diff) - _MAX_DIFF_LINES} more diff lines"
     return body
@@ -967,16 +970,20 @@ def _prompt_guided(
     print(f"      {finding.severity} / {finding.category} - {finding.summary}")
     print(f"      fix: {finding.recommended_state}")
     if edit is not None and preview is not None:
-        from sudolens.shell_audit_ai import printable
+        from sudolens.shell_audit_ai import has_non_ascii, printable
 
         print(_render_diff(edit.path, preview[0], preview[1]))
+        if has_non_ascii(edit.replacement):
+            print("      WARNING: the replacement contains non-ASCII characters (shown escaped above)")
         print(
             f"      AI {edit.provider} ({edit.path.name} {edit.range_label}, "
             f"confidence {edit.confidence:.2f}): {printable(edit.explanation)}"
         )
         return _ask("      Apply this edit? [y]es/[n]o/[a]ll remaining/[q]uit: ")
     if ai_reason:
-        print(f"      (AI: {ai_reason}; offering the built-in repair instead)")
+        from sudolens.shell_audit_ai import printable
+
+        print(f"      (AI: {printable(ai_reason)}; offering the built-in repair instead)")
     return _ask("      Apply repair? [y]es/[n]o/[a]ll remaining/[q]uit: ")
 
 
@@ -1005,6 +1012,8 @@ def _guided_repair(
     Findings with no implemented repair are reported as manual without
     offering an "apply?" prompt that could never succeed.
     """
+    from sudolens.shell_audit_ai import printable
+
     results: List[Tuple[bool, str]] = []
     apply_all = False
     ai_blocked = ""
@@ -1024,7 +1033,7 @@ def _guided_repair(
                     ai_blocked = reason
         if edit is None and not _has_automated_repair(finding):
             results.append(
-                (False, f"manual: {finding.title} - {reason or finding.recommended_state}")
+                (False, f"manual: {finding.title} - {printable(reason) or finding.recommended_state}")
             )
             continue
         if interactive and not apply_all:

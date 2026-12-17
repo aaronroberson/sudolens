@@ -312,7 +312,7 @@ def test_diff_and_explanation_render_escapes_safely(env, capsys):
     out = cli._render_diff(Path("f"), "a\n", EVIL)
     assert "\x1b" not in out and "\r" not in out and "\\x1b[2K" in out  # a bare CR just splits the line, nothing is hidden
     edit = type("E", (), dict(path=env / ".zshrc", provider="p", range_label="1", confidence=0.5,
-                              explanation="done\x1b[2K‮"))()
+                              explanation="done\x1b[2K‮", replacement="x"))()
     cli._prompt_guided.__globals__["_ask"] = lambda p, default="n": "n"
     cli._prompt_guided(1, 1, _finding(), edit, ("a\n", EVIL))
     shown = capsys.readouterr().out

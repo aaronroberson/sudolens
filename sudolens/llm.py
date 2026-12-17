@@ -225,7 +225,13 @@ class OllamaProvider:
 
     @classmethod
     def available(cls) -> bool:
+        from sudolens.ai_policy import require_allowed
+
         base_url = os.environ.get("OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL).rstrip("/")
+        try:
+            require_allowed("ollama", base_url=base_url)  # do not even probe a remote host under local_only
+        except RuntimeError:
+            return False
         req = Request(f"{base_url}/api/tags", method="GET")
         req.add_header("Accept", "application/json")
         try:
@@ -256,6 +262,11 @@ class OllamaProvider:
             )
 
     def complete_json(self, prompt: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        from sudolens.ai import mask_sensitive
+        from sudolens.ai_policy import require_allowed
+
+        # by address: an Ollama server on another host is not local
+        require_allowed("ollama", base_url=self.base_url or "")
         self._confirm_model_loaded()
 
         url = f"{self.base_url}/api/chat"
@@ -270,7 +281,7 @@ class OllamaProvider:
             },
             {
                 "role": "user",
-                "content": prompt + "\n\nEvidence JSON:\n" + json.dumps(payload, sort_keys=True),
+                "content": mask_sensitive(prompt + "\n\nEvidence JSON:\n" + json.dumps(payload, sort_keys=True)),
             },
         ]
         body = json.dumps({
