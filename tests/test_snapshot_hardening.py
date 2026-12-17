@@ -213,10 +213,12 @@ def test_watch_clamps_interval_to_30s(mgr, monkeypatch):
 
 def test_watch_restores_only_on_settings_drift(mgr, monkeypatch):
     other = [{"setting": "dns.x", "section": "dns"}]
-    restores, _ = _run_watch(mgr, monkeypatch, other, interval=60, auto_restore=True)
+    restores, _ = _run_watch(mgr, monkeypatch, other, interval=60, on_drift="restore")
     assert restores == []
     drift = [{"setting": "settings.bluetooth", "section": "settings"}]
-    restores, _ = _run_watch(mgr, monkeypatch, drift, interval=60, auto_restore=True)
+    restores, _ = _run_watch(mgr, monkeypatch, drift, interval=60, on_drift="restore")
+    assert restores == [{"allow_elevation": False, "safety_state": {}}]
+    restores, _ = _run_watch(mgr, monkeypatch, drift, interval=60, auto_restore=True)  # the alias
     assert restores == [{"allow_elevation": False, "safety_state": {}}]
 
 
@@ -396,22 +398,38 @@ def test_unattended_restore_never_turns_bluetooth_on(mgr, host, capsys):
     assert _snapshot_names(mgr) == ["base"]
 
 
-def test_watch_auto_restore_takes_one_pre_restore_snapshot_per_session(mgr, host, monkeypatch):
-    _write(mgr, "base", {"bluetooth": False, "firewall": True})
-    host.state.update(bluetooth=True, firewall=False)
-    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.bluetooth", "section": "settings"}])
-    cycles = []
+def _cycles(monkeypatch, mgr, n, between=None):
+    """Run watch for ``n`` sleeps; ``between(i)`` can change the host after each check."""
+    count = []
 
     def fake_sleep(sec):
-        cycles.append(sec)
-        host.state["bluetooth"] = True  # something turns it back on between checks
-        if len(cycles) >= 4:
+        count.append(sec)
+        if between:
+            between(len(count))
+        if len(count) >= n:
             raise KeyboardInterrupt
 
     monkeypatch.setattr(snap.time, "sleep", fake_sleep)
-    mgr.watch("base", interval=60, auto_restore=True)
-    assert len(host.mutations()) == 4  # restored every cycle
-    assert len([n for n in _snapshot_names(mgr) if n.startswith("pre-restore-")]) == 1
+    return count
+
+
+def _pre_restore(mgr):
+    return [n for n in _snapshot_names(mgr) if n.startswith("pre-restore-")]
+
+
+def test_watch_restore_takes_one_pre_restore_snapshot_per_drift_episode(mgr, host, monkeypatch):
+    _write(mgr, "base", {"bluetooth": False})
+    host.state.update(bluetooth=True)
+    drifting = iter([True, True, True, False, True])  # episode one: cycles 1-3; match; episode two: cycle 5
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.bluetooth", "section": "settings"}]
+                        if next(drifting) else [])
+    captured = []
+    real_capture = mgr.capture
+    monkeypatch.setattr(mgr, "capture", lambda name=None, **k: (captured.append(name), real_capture(name=name, **k))[1])
+    _cycles(monkeypatch, mgr, 5, lambda i: host.state.update(bluetooth=True))
+    mgr.watch("base", interval=60, on_drift="restore")
+    assert len(host.mutations()) == 4  # restored in every drifting cycle
+    assert len(captured) == 2 and all(n.startswith("pre-restore-") for n in captured)
 
 
 def test_watch_auto_restore_that_cannot_act_never_snapshots(mgr, host, monkeypatch):
@@ -426,7 +444,7 @@ def test_watch_auto_restore_that_cannot_act_never_snapshots(mgr, host, monkeypat
             raise KeyboardInterrupt
 
     monkeypatch.setattr(snap.time, "sleep", fake_sleep)
-    mgr.watch("base", interval=60, auto_restore=True)
+    mgr.watch("base", interval=60, on_drift="restore")
     assert len(cycles) == 3 and _snapshot_names(mgr) == ["base"] and host.mutations() == []
 
 
@@ -592,3 +610,79 @@ def test_non_object_snapshot_json_is_rejected_everywhere(mgr, monkeypatch, conte
 def test_restore_validation_rejects_a_non_object_even_if_loaded_directly(mgr):
     settings, problem = mgr._validated_settings(["firewall"])
     assert settings is None and "not a JSON object" in problem
+
+
+# ---- watch --on-drift ask (default): alert, or prompt on a terminal ---------------------------------
+
+def _drift_setup(mgr, host, monkeypatch):
+    _write(mgr, "base", {"bluetooth": False})
+    host.state.update(bluetooth=True)
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.bluetooth", "section": "settings"}])
+
+
+def test_default_watch_only_alerts_without_a_terminal(mgr, host, monkeypatch, capsys):
+    _drift_setup(mgr, host, monkeypatch)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    monkeypatch.setattr("builtins.input", lambda *a: pytest.fail("no prompt without a terminal"))
+    _cycles(monkeypatch, mgr, 3)
+    mgr.watch("base", interval=60)
+    out = capsys.readouterr().out
+    assert "On drift: ask" in out and "Drift alert: 1 setting(s) differ" in out
+    assert out.count("Drift alert") == 1 and "Still drifting" in out  # alerted once per episode
+    assert host.mutations() == [] and _snapshot_names(mgr) == ["base"]
+
+
+def test_ask_on_a_terminal_restores_only_after_the_user_agrees(mgr, host, monkeypatch, capsys):
+    _drift_setup(mgr, host, monkeypatch)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    answers = iter(["n"])
+    monkeypatch.setattr("builtins.input", lambda *a: next(answers))
+    _cycles(monkeypatch, mgr, 2)
+    mgr.watch("base", interval=60, on_drift="ask")
+    assert "Not restoring; still watching" in capsys.readouterr().out
+    assert host.mutations() == [] and _snapshot_names(mgr) == ["base"]
+
+
+def test_ask_yes_goes_through_the_approval_gate_with_one_pre_restore_snapshot(mgr, host, monkeypatch):
+    _drift_setup(mgr, host, monkeypatch)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    gated = []
+    monkeypatch.setattr("sudolens.main.approval_gate", lambda raw, **kw: (gated.append(kw), True)[1])
+    monkeypatch.setattr("builtins.input", lambda *a: "y")
+    _cycles(monkeypatch, mgr, 3)
+    mgr.watch("base", interval=60, on_drift="ask")
+    assert len(gated) == 1 and gated[0]["control_id"] == "snapshot.restore" and gated[0]["risk_class"] == "confirm"
+    assert host.state["bluetooth"] is False and len(_pre_restore(mgr)) == 1
+
+
+def test_ask_with_nothing_restorable_only_alerts(mgr, host, monkeypatch, capsys):
+    _write(mgr, "base", {"filevault": True})
+    host.state.update(filevault=False)
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.filevault", "section": "settings"}])
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", lambda *a: pytest.fail("nothing to offer"))
+    _cycles(monkeypatch, mgr, 1)
+    mgr.watch("base", interval=60)
+    assert "nothing here can be restored" in capsys.readouterr().out
+    assert _snapshot_names(mgr) == ["base"]
+
+
+def test_watch_never_snapshots_when_nothing_drifts(mgr, host, monkeypatch):
+    _write(mgr, "base", {"bluetooth": False})
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [])
+    _cycles(monkeypatch, mgr, 4)
+    mgr.watch("base", interval=60, on_drift="restore")
+    assert _snapshot_names(mgr) == ["base"]
+
+
+def test_drift_policy_validation():
+    pol = SnapshotManager.drift_policy
+    assert pol() == "ask" and pol(on_drift="restore") == "restore" and pol(auto_restore=True) == "restore"
+    assert pol(auto_restore=True, on_drift="restore") == "restore"
+    with pytest.raises(ValueError):
+        pol(auto_restore=True, on_drift="ask")
+    with pytest.raises(ValueError):
+        pol(on_drift="nuke")

@@ -314,9 +314,12 @@ emits = "Stream[Line]"
 encoding = "lines"
 risk = "read"
 long_running = true
+confirm_read = "Watching only reports drift and never takes a snapshot. With --on-drift restore (or --auto-restore) it also restores, unattended, the settings that need no administrator rights (a pre-restore snapshot is taken first, once per drift)."
+notes = "on drift: ask (default; prompts on a terminal, otherwise alerts) or restore (--auto-restore is an alias)"
 args = [
   { name = "name", kind = "text" },
   { name = "interval", kind = "int", option = "--interval" },
+  { name = "on_drift", kind = "choice", option = "--on-drift", choices = ["ask", "restore"] },
   { name = "auto_restore", kind = "flag", option = "--auto-restore" },
 ]
 

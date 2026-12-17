@@ -57,6 +57,7 @@ NOT_RESTORABLE_SETTINGS = {
     "gatekeeper": "not restorable here: change Gatekeeper in System Settings > Privacy & Security",
 }
 WEAKENING_SETTINGS = ("firewall", "firewall_stealth")  # on -> off lowers protection
+ON_DRIFT_CHOICES = ("ask", "restore")
 ADMIN_SETTINGS = ("firewall", "firewall_stealth", "captive_portal")  # changing these needs administrator rights
 
 
@@ -878,7 +879,7 @@ class SnapshotManager:
         ``pre-restore-<timestamp>`` snapshot is captured before anything changes. FileVault and
         Gatekeeper are reported as not restorable.
 
-        Unattended runs (``allow_elevation=False``, used by ``watch --auto-restore``) only apply
+        Unattended runs (``allow_elevation=False``, used by ``watch --on-drift restore``) only apply
         what needs no administrator rights and weakens nothing: settings that need administrator
         rights (firewall, stealth mode, captive portal) and any weakening change (firewall off,
         Bluetooth on) are dropped from the plan and reported, before anything is captured. The
@@ -1033,8 +1034,34 @@ class SnapshotManager:
         except (OSError, ValueError, AttributeError):
             return False
 
-    def watch(self, name: str, interval: int = 300, auto_restore: bool = False) -> None:
-        """Watch a snapshot and report drift; with ``auto_restore`` only ``settings`` drift is restored."""
+    @staticmethod
+    def drift_policy(auto_restore: bool = False, on_drift: Optional[str] = None) -> str:
+        """The watch drift policy: ``ask`` (default) or ``restore``. ``--auto-restore`` is an alias for ``--on-drift restore``."""
+        if on_drift is not None and on_drift not in ON_DRIFT_CHOICES:
+            raise ValueError(f"--on-drift must be one of {', '.join(ON_DRIFT_CHOICES)}")
+        if auto_restore and on_drift == "ask":
+            raise ValueError("--auto-restore means --on-drift restore; it cannot be combined with --on-drift ask")
+        return "restore" if auto_restore else (on_drift or "ask")
+
+    @staticmethod
+    def _interactive_terminal() -> bool:
+        try:
+            return sys.stdin.isatty() and sys.stdout.isatty()
+        except (AttributeError, ValueError):
+            return False
+
+    def watch(self, name: str, interval: int = 300, auto_restore: bool = False,
+              on_drift: Optional[str] = None) -> None:
+        """Watch a snapshot and react when the host drifts from it.
+
+        Watching never takes a snapshot and never changes anything by itself. On drift the policy
+        decides: ``ask`` (default) offers to restore on a terminal and otherwise only alerts;
+        ``restore`` (also ``--auto-restore``) restores unattended, applying only what needs no
+        administrator rights and weakens nothing (see :meth:`restore`). Drift outside the restorable
+        settings is only reported. A restore keeps its own single ``pre-restore-*`` safety snapshot,
+        taken before the first real change of a drift episode (until a check matches again).
+        """
+        policy = self.drift_policy(auto_restore, on_drift)
         snapshot = self.load(name)
         if not snapshot:
             return
@@ -1054,7 +1081,8 @@ class SnapshotManager:
         try:
             self._write_private(watch_config_file, json.dumps({
                 "snapshot_name": name,
-                "auto_restore": auto_restore,
+                "auto_restore": policy == "restore",
+                "on_drift": policy,
                 "interval": interval,
                 "pid": os.getpid(),
                 "started_at": datetime.now().isoformat()
@@ -1062,9 +1090,11 @@ class SnapshotManager:
 
             print(f"Watching snapshot: {name}")
             print(f"Checking every {interval} seconds")
-            print(f"Auto-restore: {'enabled' if auto_restore else 'disabled'}")
+            print(f"On drift: {policy}" + (" (unattended; no administrator rights, nothing weakened)"
+                                          if policy == "restore" else " (prompt on a terminal, otherwise alert)"))
             print("Press Ctrl+C to stop\n")
-            safety_state: Dict[str, str] = {}  # at most one pre-restore snapshot per watch session
+            safety_state: Dict[str, str] = {}  # one pre-restore snapshot per drift episode
+            asked = False  # ask once per drift episode
 
             while True:
                 print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Checking...")
@@ -1072,16 +1102,19 @@ class SnapshotManager:
                 diffs = self.diff(name)
                 if not diffs:
                     print("  ✓ System matches snapshot")
+                    safety_state, asked = {}, False  # the episode is over
                 else:
                     print(f"  Found {len(diffs)} difference(s)")
-
-                    if auto_restore and any(d.get("section") == "settings" for d in diffs):
-                        print("  Settings drifted; auto-restoring...")
+                    if not any(d.get("section") == "settings" for d in diffs):
+                        print("  Drift is outside the restorable settings; alert only")
+                    elif policy == "restore":
+                        print("  Settings drifted; restoring what can be restored unattended...")
                         self.restore(name, allow_elevation=False, safety_state=safety_state)
-                    elif auto_restore:
-                        print("  Drift is outside the restorable settings; report only")
+                    elif not asked:
+                        asked = True
+                        self._on_drift_ask(name, safety_state)
                     else:
-                        print(f"  Run 'sudolens snapshot restore {name}' to fix")
+                        print("  Still drifting (already alerted for this drift)")
 
                 time.sleep(interval)
 
@@ -1096,6 +1129,27 @@ class SnapshotManager:
                     except OSError:
                         pass
             os.close(pid_fd)
+
+    def _on_drift_ask(self, name: str, safety_state: Dict[str, str]) -> None:
+        """Policy ``ask``: offer a restore on a terminal; otherwise (or if nothing is restorable) just alert."""
+        plan = self.plan_restore(name)
+        if plan.get("error") or not plan.get("count"):
+            print("  Drift alert: nothing here can be restored by sudolens (see the differences above)")
+            return
+        if not self._interactive_terminal():
+            print(f"  Drift alert: {plan['count']} setting(s) differ. Run "
+                  f"'sudolens system restore snapshot {name}' to review and restore")
+            return
+        for line in plan["lines"]:
+            print(line)
+        try:
+            answer = input("  Restore now (you will be asked to approve the plan)? [y/N]: ").strip().lower()
+        except EOFError:
+            answer = ""
+        if answer == "y":
+            self.restore(name, safety_state=safety_state, gate_args=[])
+        else:
+            print("  Not restoring; still watching")
 
     def delete(self, name: str) -> bool:
         """Delete a snapshot."""
@@ -1186,8 +1240,8 @@ def interactive_menu(manager: SnapshotManager, json_output: bool = False):
             name = input("Snapshot name [default]: ").strip() or "default"
             interval = input("Interval seconds [300]: ").strip()
             interval = int(interval) if interval.isdigit() else 300
-            auto_restore = input("Auto-restore on drift? [y/N]: ").strip().lower() == 'y'
-            manager.watch(name, interval=interval, auto_restore=auto_restore)
+            policy = input("On drift: [a]sk or [r]estore unattended? [a]: ").strip().lower()
+            manager.watch(name, interval=interval, on_drift="restore" if policy.startswith("r") else "ask")
         elif action == "delete":
             name = input("Snapshot name: ").strip()
             if name:
@@ -1204,7 +1258,9 @@ def main():
     parser.add_argument("action", nargs="?", choices=["capture", "list", "diff", "restore", "watch", "delete"], help="Action to perform (omit for interactive mode)")
     parser.add_argument("name", nargs="?", help="Snapshot name")
     parser.add_argument("--interval", type=int, default=300, help="Watch interval in seconds")
-    parser.add_argument("--auto-restore", action="store_true", help="Auto-restore on drift")
+    parser.add_argument("--auto-restore", action="store_true", help="Alias for --on-drift restore")
+    parser.add_argument("--on-drift", choices=list(ON_DRIFT_CHOICES), default=None,
+                        help="Watch policy on drift: ask (default: prompt on a terminal, otherwise alert) or restore (unattended)")
     parser.add_argument("--include-network", action="store_true", help="Include network state")
     parser.add_argument("--include-startup", action="store_true", help="Include startup items")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes")
@@ -1250,7 +1306,11 @@ def main():
 
     elif args.action == "watch":
         name = args.name or "default"
-        manager.watch(name, interval=args.interval, auto_restore=args.auto_restore)
+        try:
+            manager.watch(name, interval=args.interval, auto_restore=args.auto_restore, on_drift=args.on_drift)
+        except ValueError as exc:
+            print(f"Error: {exc}")
+            sys.exit(2)
 
     elif args.action == "delete":
         if not args.name:

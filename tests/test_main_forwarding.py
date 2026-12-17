@@ -188,4 +188,32 @@ def test_snapshot_commands_still_accept_their_own_and_global_flags(monkeypatch, 
         main_module.main()
     assert [name for name, _ in seen] == ["base", "base", "base"]
     assert seen[0][1]["dry_run"] is True and seen[0][1]["allow_weaken"] is True
-    assert seen[2][1] == {"interval": 60, "auto_restore": True}
+    assert seen[2][1] == {"interval": 60, "auto_restore": True, "on_drift": None}
+
+
+@pytest.mark.parametrize("argv, expected", [
+    (("snapshot", "watch", "base", "--on-drift", "restore"), {"interval": 300, "auto_restore": False, "on_drift": "restore"}),
+    (("snapshot", "watch", "base", "--on-drift=ask"), {"interval": 300, "auto_restore": False, "on_drift": "ask"}),
+    (("snapshot", "watch", "base"), {"interval": 300, "auto_restore": False, "on_drift": None}),
+])
+def test_snapshot_watch_policy_reaches_the_manager(monkeypatch, tmp_path, argv, expected):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    seen = []
+    monkeypatch.setattr(snap.SnapshotManager, "watch", lambda self, name, **k: seen.append(k))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    main_module.main()
+    assert seen == [expected]
+
+
+@pytest.mark.parametrize("argv", [
+    ("snapshot", "watch", "base", "--on-drift", "nuke"),
+    ("snapshot", "watch", "base", "--auto-restore", "--on-drift", "ask"),
+])
+def test_snapshot_watch_rejects_a_bad_or_conflicting_policy(monkeypatch, tmp_path, capsys, argv):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2 and "--on-drift" in capsys.readouterr().err

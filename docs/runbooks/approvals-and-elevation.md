@@ -13,7 +13,7 @@ Status: the approval gate and the single privilege door (`run_privileged`) are i
 | `confirm` | `system restore snapshot` (without a weakening change), `tools fix --apply`, `identity fix --apply`, `network kill process`, hosts edits, agent enable/disable | answer `y` at a terminal, or pass `--yes TOKEN` |
 | `dangerous` | `forensics remove artifacts`; a snapshot restore that turns firewall or stealth mode off (`--allow-weaken`) | pass a token; a y/N alone is not enough (`forensics remove artifacts` at a terminal asks you to retype the target path) |
 
-A snapshot restore is `confirm` until the plan would lower protection; then that one invocation needs a token. The token is bound to the snapshot name and a digest of the planned changes, so it cannot be reused after the host drifted. The `requires_approval` object prints the exact `target`. Unattended `watch --auto-restore` never asks and never elevates.
+A snapshot restore is `confirm` until the plan would lower protection; then that one invocation needs a token. The token is bound to the snapshot name and a digest of the planned changes, so it cannot be reused after the host drifted. The `requires_approval` object prints the exact `target`. `watch` never takes a snapshot of its own. On drift, `--on-drift ask` (default) prompts on a terminal and otherwise only alerts; `--on-drift restore` (alias `--auto-restore`) restores unattended and never asks or elevates.
 
 A dry run (`--dry-run`, or the default preview) never needs approval and changes nothing.
 

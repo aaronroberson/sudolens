@@ -213,7 +213,7 @@ _SNAPSHOT_FLAGS = {
     "list": {"--sort"},
     "diff": set(),
     "restore": {"--dry-run", "--allow-weaken", "--yes"},
-    "watch": {"--interval", "--auto-restore"},
+    "watch": {"--interval", "--auto-restore", "--on-drift"},
     "delete": set(),
 }
 _SNAPSHOT_GLOBAL_FLAGS = {"--json", "-v", "--verbose", "--redact-ips"}
@@ -514,7 +514,7 @@ Examples:
             sys.exit(2)
 
         # Positional arguments only: drop flags and the values of value-taking flags.
-        value_flags = {"--sort", "--interval", "--yes"}
+        value_flags = {"--sort", "--interval", "--yes", "--on-drift"}
         filtered_args = [
             a for i, a in enumerate(raw_args[1:], start=1)
             if not a.startswith("--") and raw_args[i - 1] not in value_flags
@@ -555,7 +555,14 @@ Examples:
             auto_restore = "--auto-restore" in raw_args
             interval_value = _flag_value(raw_args, "--interval")
             interval = int(interval_value) if interval_value and interval_value.isdigit() else 300
-            sm.watch(name, interval=interval, auto_restore=auto_restore)
+            on_drift = _flag_value(raw_args, "--on-drift")
+            if on_drift is None:
+                on_drift = next((t.split("=", 1)[1] for t in raw_args if t.startswith("--on-drift=")), None)
+            try:
+                sm.watch(name, interval=interval, auto_restore=auto_restore, on_drift=on_drift)
+            except ValueError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                sys.exit(2)
         elif action == "delete":
             name = filtered_args[0] if filtered_args else None
             if name:

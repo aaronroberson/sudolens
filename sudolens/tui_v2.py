@@ -101,7 +101,9 @@ def _requires_confirmation(tokens: list[str]) -> bool:
     if command == "config":
         return bool(args and args[0] == "set")
     if command == "snapshot":
-        return bool(args and args[0] in {"restore", "delete", "capture"}) or "--auto-restore" in args
+        watch_restores = ("--auto-restore" in args or "--on-drift=restore" in args
+                          or ("--on-drift" in args and "restore" in args[args.index("--on-drift") + 1:]))
+        return bool(args and args[0] in {"restore", "delete", "capture"}) or watch_restores
     if command == "security":
         return bool(args and args[0] in {"lock", "sleep", "computer-sleep", "set"})
     if command == "shell":

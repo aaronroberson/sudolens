@@ -2227,7 +2227,19 @@
           "positional": false,
           "option": "--auto-restore",
           "required": false,
-          "help": "Auto-restore on drift"
+          "help": "Alias for --on-drift restore"
+        },
+        {
+          "name": "on_drift",
+          "kind": "choice",
+          "positional": false,
+          "option": "--on-drift",
+          "required": false,
+          "help": "Watch policy on drift: ask (default: prompt on a terminal, otherwise alert) or restore (unattended)",
+          "choices": [
+            "ask",
+            "restore"
+          ]
         },
         {
           "name": "include_network",
