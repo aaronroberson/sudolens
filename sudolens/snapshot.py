@@ -6,6 +6,7 @@ firewall details, and optionally network, startup items, DNS and profiles.
 """
 
 import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -956,29 +957,44 @@ class SnapshotManager:
         return False
 
     @staticmethod
-    def _claim_pid_file(path: str) -> bool:
-        """Create the watch pid file exclusively (O_EXCL); a stale file from a dead process is replaced."""
-        for _ in range(2):
+    def _claim_pid_file(path: str) -> Optional[int]:
+        """Take the watch pid file for this process: an exclusive ``flock`` held for as long as the fd stays open.
+
+        Returns the open fd (keep it open for the watcher's whole life) or None when another watcher
+        holds the lock. The kernel drops the lock when the holder exits or is killed, so a leftover
+        file from a dead watcher never blocks a new one and a recycled pid is never mistaken for a live one.
+        """
+        for _ in range(3):
+            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
             try:
-                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            except FileExistsError:
-                try:
-                    with open(path) as handle:
-                        pid = int(handle.read().strip())
-                    os.kill(pid, 0)
-                    return False  # that watcher is alive
-                except PermissionError:
-                    return False  # alive, owned by someone else
-                except (ValueError, ProcessLookupError, OSError):
-                    try:
-                        os.unlink(path)
-                    except OSError:
-                        pass
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                os.close(fd)
+                return None  # another watcher is alive
+            try:
+                # The previous holder may have unlinked the file after we opened it: lock the file that is there now.
+                if os.fstat(fd).st_ino != os.stat(path).st_ino:
+                    os.close(fd)
                     continue
-            with os.fdopen(fd, "w") as handle:
-                handle.write(str(os.getpid()))
-            return True
-        return False
+            except OSError:
+                os.close(fd)
+                continue
+            os.fchmod(fd, 0o600)
+            os.ftruncate(fd, 0)
+            os.write(fd, str(os.getpid()).encode())
+            return fd
+        return None
+
+    @staticmethod
+    def _owned_by_this_process(path: str, key: Optional[str] = None) -> bool:
+        """True when ``path`` still holds this process's pid (the bare pid, or ``key`` inside a JSON object)."""
+        try:
+            with open(path) as handle:
+                text = handle.read()
+            value = json.loads(text).get(key) if key else int(text.strip())
+            return value == os.getpid()
+        except (OSError, ValueError, AttributeError):
+            return False
 
     def watch(self, name: str, interval: int = 300, auto_restore: bool = False) -> None:
         """Watch a snapshot and report drift; with ``auto_restore`` only ``settings`` drift is restored."""
@@ -993,7 +1009,8 @@ class SnapshotManager:
         watch_pid_file = str(snapshot_watch_pid_file())
         watch_config_file = str(snapshot_watch_config_file())
 
-        if not self._claim_pid_file(watch_pid_file):
+        pid_fd = self._claim_pid_file(watch_pid_file)
+        if pid_fd is None:
             print(f"Another snapshot watch is already running (pid file: {watch_pid_file}); not starting a second one")
             return
 
@@ -1002,6 +1019,7 @@ class SnapshotManager:
                 "snapshot_name": name,
                 "auto_restore": auto_restore,
                 "interval": interval,
+                "pid": os.getpid(),
                 "started_at": datetime.now().isoformat()
             }))
 
@@ -1033,9 +1051,14 @@ class SnapshotManager:
         except KeyboardInterrupt:
             print("\n\nStopped watching.")
         finally:
-            for f in [watch_pid_file, watch_config_file]:
-                if os.path.exists(f):
-                    os.remove(f)
+            # Remove only files that are still ours, and unlink the pid file while its lock is still held.
+            for f, key in ((watch_config_file, "pid"), (watch_pid_file, None)):
+                if self._owned_by_this_process(f, key):
+                    try:
+                        os.remove(f)
+                    except OSError:
+                        pass
+            os.close(pid_fd)
 
     def delete(self, name: str) -> bool:
         """Delete a snapshot."""

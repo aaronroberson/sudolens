@@ -224,19 +224,96 @@ def test_watch_pid_file_is_exclusive_and_cleaned(mgr, monkeypatch, tmp_path):
     from sudolens.state import snapshot_watch_pid_file
 
     pid = snapshot_watch_pid_file()
-    pid.write_text(str(os.getpid()))  # a live watcher
+    held = mgr._claim_pid_file(str(pid))  # a live watcher
     restores, slept = _run_watch(mgr, monkeypatch, [], interval=60)
     assert slept == [] and pid.read_text() == str(os.getpid())  # refused, file untouched
+    os.close(held)
     pid.write_text("999999999")  # stale
     _run_watch(mgr, monkeypatch, [], interval=60)
     assert not pid.exists()
 
 
-def test_claim_pid_file_is_private_and_o_excl(mgr, tmp_path):
+def test_claim_pid_file_is_private_and_locked_while_held(mgr, tmp_path):
     path = str(tmp_path / "w.pid")
-    assert mgr._claim_pid_file(path) is True
-    assert _mode(path) == 0o600
-    assert mgr._claim_pid_file(path) is False  # we are alive and hold it
+    fd = mgr._claim_pid_file(path)
+    assert fd is not None and _mode(path) == 0o600 and open(path).read() == str(os.getpid())
+    assert mgr._claim_pid_file(path) is None  # held: a second claim (another open file) is refused
+    os.close(fd)
+    again = mgr._claim_pid_file(path)  # released: the leftover file does not block
+    assert again is not None
+    os.close(again)
+
+
+def test_pid_file_lock_is_held_by_a_live_process_and_released_when_it_dies(mgr, tmp_path):
+    """A real second process holds the lock; a pid that merely looks alive or recycled does not matter."""
+    import sys as _sys
+    import time as _time
+
+    path = str(tmp_path / "w.pid")
+    code = ("import fcntl, os, sys, time\n"
+            "fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT, 0o600)\n"
+            "fcntl.flock(fd, fcntl.LOCK_EX)\n"
+            "os.write(fd, b'1')\nprint('locked', flush=True)\ntime.sleep(60)\n")
+    proc = subprocess.Popen([_sys.executable, "-c", code, path], stdout=subprocess.PIPE, text=True)
+    try:
+        assert proc.stdout.readline().strip() == "locked"
+        # the file contains pid 1 (alive, owned by root): the old kill-0 probe and the lock agree it is taken
+        assert mgr._claim_pid_file(path) is None
+        # our own live pid in the file would have fooled the old probe; the lock decides
+    finally:
+        proc.kill()
+        proc.wait()
+    deadline = _time.time() + 5
+    fd = None
+    while fd is None and _time.time() < deadline:
+        fd = mgr._claim_pid_file(path)
+    assert fd is not None  # SIGKILL released the lock; the stale file was taken over
+    os.close(fd)
+
+
+def test_stale_pid_file_with_our_own_live_pid_does_not_block(mgr, tmp_path):
+    path = tmp_path / "w.pid"
+    path.write_text(str(os.getpid()))  # nobody holds the lock: a recycled pid must not block a new watcher
+    fd = mgr._claim_pid_file(str(path))
+    assert fd is not None
+    os.close(fd)
+
+
+def test_watch_removes_only_its_own_pid_and_config_files(mgr, monkeypatch):
+    from sudolens.state import snapshot_watch_config_file, snapshot_watch_pid_file
+
+    pid_file, cfg = snapshot_watch_pid_file(), snapshot_watch_config_file()
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [])
+
+    def takeover(sec):
+        # another watcher took over the files (they were removed and rewritten behind our back)
+        pid_file.write_text("424242")
+        cfg.write_text(json.dumps({"pid": 424242}))
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(snap.time, "sleep", takeover)
+    _write(mgr, "base", {"bluetooth": True})
+    mgr.watch("base", interval=60)
+    assert pid_file.read_text() == "424242" and json.loads(cfg.read_text()) == {"pid": 424242}
+
+
+def test_watch_holds_the_lock_for_its_whole_life_and_cleans_up(mgr, monkeypatch):
+    from sudolens.state import snapshot_watch_config_file, snapshot_watch_pid_file
+
+    pid_file = snapshot_watch_pid_file()
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [])
+    seen = {}
+
+    def sleeping(sec):
+        seen["second"] = mgr._claim_pid_file(str(pid_file))  # a second watcher mid-run
+        seen["cfg"] = json.loads(snapshot_watch_config_file().read_text())
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(snap.time, "sleep", sleeping)
+    _write(mgr, "base", {"bluetooth": True})
+    mgr.watch("base", interval=60)
+    assert seen["second"] is None and seen["cfg"]["pid"] == os.getpid()
+    assert not pid_file.exists() and not snapshot_watch_config_file().exists()
 
 
 # ---- unattended restore through the real restore path (only the host runner is stubbed) ---------
