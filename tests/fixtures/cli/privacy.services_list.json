@@ -1,0 +1,57 @@
+{
+  "id": "privacy.services_list",
+  "argv": [
+    "sudolens",
+    "--json",
+    "privacy",
+    "list",
+    "services"
+  ],
+  "returncode": 0,
+  "duration_s": 0.09,
+  "json": [
+    {
+      "pid": "976",
+      "status": "0",
+      "name": "ABCDE12345.com.example.helper1"
+    },
+    {
+      "pid": "2319",
+      "status": "0",
+      "name": "application.com.example.app1.100000001.100000002"
+    },
+    {
+      "pid": "729",
+      "status": "0",
+      "name": "application.com.example.app2.100000001.100000002"
+    },
+    {
+      "pid": "721",
+      "status": "0",
+      "name": "application.com.example.app3.100000001.100000002"
+    },
+    {
+      "pid": "2321",
+      "status": "0",
+      "name": "application.com.example.app4.100000001.100000002"
+    },
+    {
+      "pid": "2326",
+      "status": "0",
+      "name": "application.com.example.app5.100000001.100000002"
+    },
+    {
+      "pid": "2315",
+      "status": "0",
+      "name": "application.com.example.app6.100000001.100000002"
+    },
+    {
+      "pid": "2330",
+      "status": "0",
+      "name": "application.com.example.app7.100000001.100000002"
+    }
+  ],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}
