@@ -1,0 +1,242 @@
+# Forensics ▸ Volumes (template: explorer). Inspect an external drive or folder:
+# AppleDouble sidecars, the Spotlight store, host correlation and one file in
+# depth. Cleanup previews first; applying is a separate, confirmed action.
+
+[page]
+id = "forensics.volumes"
+concern = "forensics"
+title = "Volumes"
+order = 2
+template = "explorer"
+
+[[tabs]]
+id = "scan"
+title = "Sidecars"
+
+[[tabs]]
+id = "spotlight"
+title = "Spotlight"
+
+[[tabs]]
+id = "correlate"
+title = "Host match"
+
+[[tabs]]
+id = "inspect"
+title = "Inspect file"
+
+[[tabs]]
+id = "clean"
+title = "Clean up"
+
+[[runs]]
+id = "scan"
+command = "forensics.scan"
+trigger = "on_action"
+
+[[runs]]
+id = "spotlight"
+command = "forensics.spotlight"
+trigger = "on_action"
+
+[[runs]]
+id = "correlate"
+command = "forensics.correlate"
+trigger = "on_action"
+
+[[runs]]
+id = "inspect"
+command = "forensics.inspect"
+trigger = "on_action"
+
+[[runs]]
+id = "artifacts"
+command = "forensics.artifacts"
+trigger = "on_action"
+
+[[runs]]
+id = "clean"
+command = "forensics.clean"
+trigger = "on_action"
+refreshes = ["artifacts"]
+
+[[slots]]
+region = "notice"
+order = 1
+run = "scan"
+tab = "scan"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 2
+run = "spotlight"
+tab = "spotlight"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 3
+run = "correlate"
+tab = "correlate"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 4
+run = "inspect"
+tab = "inspect"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 5
+run = "artifacts"
+tab = "clean"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "scan"
+tab = "scan"
+component = "RecordTable"
+[slots.props]
+title = "AppleDouble sidecars"
+columns = ["path", "valid", "size", "data_file_exists"]
+labels = { valid = "Valid", size = "Bytes", data_file_exists = "Has data file" }
+empty = "Choose a volume or folder to scan."
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "spotlight"
+tab = "spotlight"
+component = "RecordInspector"
+[slots.props]
+title = "Spotlight store"
+fields = ["volume_path", "spotlight_configured", "creation_version", "creation_date", "modification_version", "modification_date", "volume_uuid", "fsevents_uuid"]
+labels = { volume_path = "Volume", spotlight_configured = "Configured", creation_version = "Created by", creation_date = "Created", modification_version = "Modified by", modification_date = "Modified", volume_uuid = "Volume ID", fsevents_uuid = "FSEvents ID" }
+empty = "Choose a volume to read its Spotlight configuration."
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "correlate"
+tab = "correlate"
+component = "RecordInspector"
+[slots.props]
+title = "Match against this Mac"
+fields = ["volume", "score"]
+labels = { volume = "Volume", score = "Score" }
+empty = "Choose a volume to compare with this Mac's history."
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "correlate"
+tab = "correlate"
+select = "matches[].{match: @}"
+component = "RecordTable"
+props = { title = "Matched evidence", columns = ["match"], labels = { match = "Evidence" }, empty = "No matches." }
+
+[[slots]]
+region = "workspace.main"
+order = 5
+run = "inspect"
+tab = "inspect"
+component = "RecordInspector"
+[slots.props]
+title = "File"
+fields = ["path", "kind", "size", "valid", "xattr_names", "native_xattrs", "paired_data_file"]
+labels = { path = "Path", kind = "Kind", size = "Bytes", valid = "Valid sidecar", xattr_names = "Sidecar attributes", native_xattrs = "File attributes", paired_data_file = "Data file" }
+empty = "Choose a file or its ._ sidecar to inspect."
+
+[[slots]]
+region = "workspace.main"
+order = 6
+run = "artifacts"
+tab = "clean"
+component = "RecordTable"
+[slots.props]
+title = "Artifacts found"
+columns = ["kind", "path", "size_bytes", "age_days", "action"]
+labels = { size_bytes = "Bytes", age_days = "Age (days)", action = "Action" }
+empty = "Find artifacts on a volume to list what could be cleaned. Nothing changes until you apply."
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+component = "ActionForm"
+actions = ["scan"]
+tab = "scan"
+[slots.props]
+title = "Scan"
+submit = "Scan"
+placeholders = { path = "Volume or folder (for example /Volumes/NO NAME)" }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["spotlight"]
+tab = "spotlight"
+[slots.props]
+title = "Spotlight"
+submit = "Inspect"
+placeholders = { volume = "Volume (for example /Volumes/NO NAME)" }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+component = "ActionForm"
+actions = ["correlate"]
+tab = "correlate"
+[slots.props]
+title = "Host match"
+submit = "Correlate"
+placeholders = { volume = "Volume (for example /Volumes/NO NAME)" }
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+component = "ActionForm"
+actions = ["inspect"]
+tab = "inspect"
+[slots.props]
+title = "Inspect"
+submit = "Inspect"
+placeholders = { file = "File or ._ sidecar" }
+
+[[slots]]
+region = "workspace.aside"
+order = 5
+component = "ActionForm"
+actions = ["artifacts"]
+tab = "clean"
+[slots.props]
+title = "Find artifacts"
+fields = ["path", "types", "older_than"]
+labels = { path = "Volume or folder", types = "Artifact type", older_than = "Older than (days)" }
+placeholders = { path = "Volume or folder (system folders are refused)", older_than = "Age in days (optional)" }
+submit = "Find artifacts"
+
+[[slots]]
+region = "workspace.aside"
+order = 6
+component = "ActionForm"
+actions = ["clean"]
+tab = "clean"
+[slots.props]
+title = "Apply cleanup"
+fixed = { apply = true }
+fields = ["path", "types", "older_than", "confirm", "permanent"]
+required = ["path", "confirm"]
+labels = { path = "Volume or folder", types = "Artifact type", older_than = "Older than (days)", confirm = "Type the volume path to confirm", permanent = "Delete permanently (skip the Trash)" }
+placeholders = { path = "Same volume or folder as the preview", confirm = "Repeat the exact path" }
+submit = "Apply cleanup…"

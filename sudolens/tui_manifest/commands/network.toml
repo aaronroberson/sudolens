@@ -1,0 +1,266 @@
+# Curated commands: network domain. Field reference: commands/README.md
+# One CLI word: `sudolens network <action>` (module sudolens/network.py; traffic views in sudolens/traffic.py,
+# hosts file in sudolens/hostsfile.py). Capture rights are opt-in per command (--elevate), so none of
+# these are `needs_root`: nothing prompts for a password unless the user asks for capture.
+
+[[command]]
+id = "network.list.ports"
+group = "network"
+argv = ["network", "list", "ports"]
+emits = "Collection[Socket]"
+encoding = "list"
+risk = "read"
+fixture = "network.list.ports"
+args = [
+  { name = "identity", kind = "flag", option = "--identity" },
+]
+
+[[command]]
+id = "network.list.connections"
+group = "network"
+argv = ["network", "list", "connections"]
+emits = "Collection[Connection]"
+encoding = "list"
+risk = "read"
+fixture = "network.list.connections"
+args = [
+  { name = "identity", kind = "flag", option = "--identity" },
+]
+
+[[command]]
+id = "network.list.bandwidth"
+group = "network"
+argv = ["network", "list", "bandwidth"]
+emits = "Collection[TrafficRow]"
+encoding = "list"
+risk = "read"
+fixture = "network.list.bandwidth"
+args = [
+  { name = "limit", kind = "int", option = "--limit" },
+]
+
+[[command]]
+id = "network.show.process"
+group = "network"
+argv = ["network", "show", "process"]
+emits = "Item[ProcessInfo]"
+encoding = "object"
+risk = "read"
+fixture = "network.show.process"
+args = [
+  { name = "pid", kind = "int", option = "--pid", required = true },
+]
+
+[[command]]
+id = "network.kill.process"
+group = "network"
+argv = ["network", "kill", "process"]
+emits = "Result"
+encoding = "exit"
+# confirm class: the CLI gate (approval_gate) accepts a bound token or an interactive y/N. The token is
+# bound to pid, signal and process identity (sudolens.network.kill_target), not to this static target.
+risk = "confirm"
+control_id = "network.kill"
+target = "network kill"
+args = [
+  { name = "pid", kind = "int", option = "--pid", required = true },
+  { name = "signal", kind = "choice", option = "--signal", choices = ["KILL", "TERM"] },
+  { name = "expected_identity", kind = "text", option = "--expected-identity", required = true },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "allow_system", kind = "flag", option = "--allow-system" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "yes", kind = "text", option = "--yes" },
+]
+
+[[command]]
+id = "network.check.domain"
+group = "network"
+argv = ["network", "check", "domain"]
+emits = "Collection[Line]"
+encoding = "lines"
+risk = "read"
+active_network = true
+args = [
+  { name = "host", kind = "text", option = "--host", required = true },
+]
+
+[[command]]
+id = "network.list.devices"
+group = "network"
+argv = ["network", "list", "devices"]
+emits = "Collection[ArpEntry]"
+encoding = "list"
+risk = "read"
+fixture = "network.list.devices"
+args = [
+  { name = "limit", kind = "int", option = "--limit" },
+]
+
+[[command]]
+id = "network.run.scan"
+group = "network"
+argv = ["network", "run", "scan"]
+emits = "Collection[LanDevice]"
+encoding = "list"
+risk = "read"
+long_running = true
+active_network = true
+confirm_read = "nmap sends packets to other hosts on your network."
+args = [
+  { name = "target", kind = "text", option = "--target" },
+  { name = "ports", kind = "text", option = "--ports" },
+  { name = "scan_type", kind = "choice", option = "--scan-type", choices = ["cameras", "default"] },
+  { name = "ping_scan", kind = "flag", option = "--ping-scan" },
+  { name = "check_http", kind = "flag", option = "--check-http" },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "yes", kind = "flag", option = "--yes" },
+]
+
+[[command]]
+id = "network.run.camera-sweep"
+group = "network"
+argv = ["network", "run", "camera-sweep"]
+emits = "Collection[LanDevice]"
+encoding = "wrapped"
+data_key = "devices"
+risk = "read"
+long_running = true
+active_network = true
+confirm_read = "camsweep pings every address on the subnet and probes camera ports."
+args = [
+  { name = "target", kind = "text", option = "--target" },
+  { name = "yes", kind = "flag", option = "--yes" },
+]
+
+# ---------------------------------------------------------------------- traffic
+
+[[command]]
+id = "network.show.traffic"
+group = "network"
+argv = ["network", "show", "traffic"]
+emits = "Collection[TrafficRow]"
+encoding = "list"
+risk = "read"
+fixture = "network.show.traffic"
+args = [
+  { name = "limit", kind = "int", option = "--limit" },
+]
+
+[[command]]
+id = "network.show.dns"
+group = "network"
+argv = ["network", "show", "dns"]
+emits = "Collection[DnsObservation]"
+encoding = "list"
+risk = "read"
+long_running = true
+args = [
+  { name = "count", kind = "int", option = "--count" },
+  { name = "duration", kind = "int", option = "--duration" },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+]
+
+[[command]]
+id = "network.show.http"
+group = "network"
+argv = ["network", "show", "http"]
+emits = "Collection[HttpObservation]"
+encoding = "list"
+risk = "read"
+long_running = true
+args = [
+  { name = "count", kind = "int", option = "--count" },
+  { name = "duration", kind = "int", option = "--duration" },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+]
+
+[[command]]
+id = "network.capture.traffic"
+group = "network"
+argv = ["network", "capture", "traffic"]
+emits = "Collection[CaptureEvent]"
+encoding = "wrapped"
+data_key = "events"
+risk = "read"
+long_running = true
+args = [
+  { name = "count", kind = "int", option = "--count" },
+  { name = "duration", kind = "int", option = "--duration" },
+  { name = "output", kind = "text", option = "--output" },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+]
+
+[[command]]
+id = "network.watch.traffic"
+group = "network"
+argv = ["network", "watch", "traffic"]
+emits = "Stream[Line]"
+encoding = "lines"
+risk = "read"
+long_running = true
+args = [
+  { name = "duration", kind = "int", option = "--duration" },
+  { name = "filter", kind = "text", option = "--filter" },
+  { name = "elevate", kind = "flag", option = "--elevate" },
+]
+
+# ---------------------------------------------------------------------- hosts
+
+[[command]]
+id = "network.list.hosts"
+group = "network"
+argv = ["network", "list", "hosts"]
+emits = "Collection[HostRule]"
+encoding = "list"
+risk = "read"
+fixture = "network.list.hosts"
+args = [
+  { name = "path", kind = "text", option = "--path" },
+]
+
+[[command]]
+id = "network.block.hosts"
+group = "network"
+argv = ["network", "block", "hosts"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "network.hosts.block"
+target = "network hosts block"
+args = [
+  { name = "domains", kind = "text", required = true, multi = true },
+  { name = "path", kind = "text", option = "--path" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "yes", kind = "text", option = "--yes" },
+]
+
+[[command]]
+id = "network.reset.hosts"
+group = "network"
+argv = ["network", "reset", "hosts"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "network.hosts.reset"
+target = "network hosts reset"
+args = [
+  { name = "path", kind = "text", option = "--path" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "yes", kind = "text", option = "--yes" },
+]
+
+[[command]]
+id = "network.restore.hosts"
+group = "network"
+argv = ["network", "restore", "hosts"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "network.hosts.restore"
+target = "network hosts restore"
+args = [
+  { name = "backup", kind = "text", option = "--backup" },
+  { name = "path", kind = "text", option = "--path" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "yes", kind = "text", option = "--yes" },
+]

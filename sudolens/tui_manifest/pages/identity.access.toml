@@ -1,0 +1,456 @@
+# Identity > Access (template: explorer). One surface for `sudolens identity ...`, read-only.
+# Tabs: Users, Groups (with the sudo policy review), Permissions, SSH, Keychain, Sessions.
+# Everything loads on view and only reads. Sources that need root report as unavailable in
+# the notice line; no key material, hash or keychain secret is ever shown.
+
+[page]
+id = "identity.access"
+concern = "identity"
+title = "Access"
+order = 1
+template = "explorer"
+
+[[tabs]]
+id = "users"
+title = "Users"
+
+[[tabs]]
+id = "groups"
+title = "Groups"
+
+[[tabs]]
+id = "permissions"
+title = "Permissions"
+
+[[tabs]]
+id = "ssh"
+title = "SSH"
+
+[[tabs]]
+id = "keychain"
+title = "Keychain"
+
+[[tabs]]
+id = "sessions"
+title = "Sessions"
+
+[[runs]]
+id = "users"
+command = "identity.list.users"
+trigger = "on_view:users"
+
+[[runs]]
+id = "users_audit"
+command = "identity.audit.users"
+trigger = "on_view:users"
+
+[[runs]]
+id = "groups"
+command = "identity.list.groups"
+trigger = "on_view:groups"
+
+[[runs]]
+id = "groups_audit"
+command = "identity.audit.groups"
+trigger = "on_view:groups"
+
+[[runs]]
+id = "sudo_audit"
+command = "identity.audit.sudo"
+trigger = "on_view:groups"
+
+[[runs]]
+id = "paths"
+command = "identity.show.permissions"
+trigger = "on_view:permissions"
+
+[[runs]]
+id = "paths_audit"
+command = "identity.audit.permissions"
+trigger = "on_view:permissions"
+
+[[runs]]
+id = "keys"
+command = "identity.list.ssh-keys"
+trigger = "on_view:ssh"
+
+[[runs]]
+id = "authorized"
+command = "identity.list.authorized-keys"
+trigger = "on_view:ssh"
+
+[[runs]]
+id = "ssh_audit"
+command = "identity.audit.ssh"
+trigger = "on_view:ssh"
+
+[[runs]]
+id = "keychains"
+command = "identity.list.keychains"
+trigger = "on_view:keychain"
+
+[[runs]]
+id = "keychain_audit"
+command = "identity.audit.keychain"
+trigger = "on_view:keychain"
+
+[[runs]]
+id = "sessions"
+command = "identity.list.sessions"
+trigger = "on_view:sessions"
+
+[[runs]]
+id = "user_show"
+command = "identity.show.user"
+trigger = "on_action"
+
+[[runs]]
+id = "group_show"
+command = "identity.show.group"
+trigger = "on_action"
+
+[[runs]]
+id = "group_members"
+command = "identity.list.members"
+trigger = "on_action"
+
+[[slots]]
+region = "notice"
+order = 1
+run = "users"
+tab = "users"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 2
+run = "users_audit"
+tab = "users"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 3
+run = "groups"
+tab = "groups"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 4
+run = "groups_audit"
+tab = "groups"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 5
+run = "sudo_audit"
+tab = "groups"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 6
+run = "paths"
+tab = "permissions"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 7
+run = "paths_audit"
+tab = "permissions"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 8
+run = "keys"
+tab = "ssh"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 9
+run = "authorized"
+tab = "ssh"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 10
+run = "ssh_audit"
+tab = "ssh"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 11
+run = "keychains"
+tab = "keychain"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 12
+run = "keychain_audit"
+tab = "keychain"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 13
+run = "sessions"
+tab = "sessions"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 14
+run = "user_show"
+tab = "users"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 15
+run = "group_show"
+tab = "groups"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 16
+run = "group_members"
+tab = "groups"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "users"
+tab = "users"
+component = "RecordTable"
+[slots.props]
+title = "Local users"
+columns = ["name", "uid", "admin", "hidden", "secure_token", "interactive_shell", "home"]
+labels = { name = "Account", uid = "UID", admin = "Admin", hidden = "Hidden", secure_token = "Secure Token", interactive_shell = "Login shell", home = "Home" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "users_audit"
+tab = "users"
+component = "FindingList"
+[slots.props]
+title = "Account review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "groups"
+tab = "groups"
+component = "RecordTable"
+[slots.props]
+title = "Local groups"
+columns = ["name", "gid", "member_count", "admin_equivalent", "members"]
+labels = { name = "Group", gid = "GID", member_count = "Members", admin_equivalent = "Admin-equivalent", members = "Who" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "groups_audit"
+tab = "groups"
+component = "FindingList"
+[slots.props]
+title = "Group review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 5
+run = "sudo_audit"
+tab = "groups"
+component = "FindingList"
+[slots.props]
+title = "Sudo policy review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 6
+run = "paths"
+tab = "permissions"
+component = "RecordTable"
+[slots.props]
+title = "Sensitive paths"
+columns = ["path", "mode", "owner", "group", "status", "severity", "issues"]
+labels = { path = "Path", mode = "Mode", owner = "Owner", group = "Group", status = "Result", severity = "Sev", issues = "Issues" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 7
+run = "paths_audit"
+tab = "permissions"
+component = "FindingList"
+[slots.props]
+title = "Permission review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 8
+run = "keys"
+tab = "ssh"
+component = "RecordTable"
+[slots.props]
+title = "SSH keys in ~/.ssh"
+columns = ["path", "kind", "key_type", "bits", "fingerprint", "encrypted", "mode"]
+labels = { path = "File", kind = "Kind", key_type = "Type", bits = "Bits", fingerprint = "Fingerprint", encrypted = "Passphrase", mode = "Mode" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 9
+run = "authorized"
+tab = "ssh"
+component = "RecordTable"
+[slots.props]
+title = "Keys allowed to log in"
+columns = ["path", "line", "key_type", "bits", "fingerprint", "options", "restricted"]
+labels = { path = "File", line = "Line", key_type = "Type", bits = "Bits", fingerprint = "Fingerprint", options = "Options", restricted = "Restricted" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 10
+run = "ssh_audit"
+tab = "ssh"
+component = "FindingList"
+[slots.props]
+title = "SSH review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 11
+run = "keychains"
+tab = "keychain"
+component = "RecordTable"
+[slots.props]
+title = "Keychains and credential files"
+columns = ["name", "kind", "default", "in_search_list", "mode", "lock_on_sleep", "lock_timeout_seconds", "modified"]
+labels = { name = "Name", kind = "Kind", default = "Default", in_search_list = "Searched", mode = "Mode", lock_on_sleep = "Lock on sleep", lock_timeout_seconds = "Idle lock (s)", modified = "Changed" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 12
+run = "keychain_audit"
+tab = "keychain"
+component = "FindingList"
+[slots.props]
+title = "Keychain review"
+empty = "No findings."
+
+[[slots]]
+region = "workspace.main"
+order = 13
+run = "sessions"
+tab = "sessions"
+component = "RecordTable"
+[slots.props]
+title = "Logins and remote sessions"
+columns = ["user", "kind", "tty", "host", "started", "ended", "active"]
+labels = { user = "User", kind = "Kind", tty = "Terminal", host = "From", started = "Started", ended = "Ended", active = "Active" }
+empty = "Nothing found."
+
+[[slots]]
+region = "workspace.main"
+order = 14
+run = "user_show"
+tab = "users"
+component = "RecordInspector"
+[slots.props]
+title = "Account"
+fields = ["name", "uid", "real_name", "home", "shell", "admin", "hidden", "secure_token", "filevault", "groups"]
+labels = { name = "Account", uid = "UID", real_name = "Name", home = "Home", shell = "Shell", admin = "Admin", hidden = "Hidden", secure_token = "Secure Token", filevault = "FileVault", groups = "Groups" }
+empty = "Enter an account name to see its details."
+
+[[slots]]
+region = "workspace.main"
+order = 15
+run = "group_show"
+tab = "groups"
+component = "RecordInspector"
+[slots.props]
+title = "Group"
+fields = ["name", "gid", "real_name", "members", "nested_groups", "admin_equivalent"]
+labels = { name = "Group", gid = "GID", real_name = "Name", members = "Direct members", nested_groups = "Nested groups", admin_equivalent = "Admin-equivalent" }
+empty = "Enter a group name to see its details."
+
+[[slots]]
+region = "workspace.main"
+order = 16
+run = "group_members"
+tab = "groups"
+component = "RecordTable"
+[slots.props]
+title = "Members, including nested groups"
+columns = ["member", "kind", "via"]
+labels = { member = "Member", kind = "Kind", via = "How" }
+empty = "Enter a group name to list its members."
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+component = "ActionForm"
+actions = ["user_show"]
+tab = "users"
+[slots.props]
+title = "Show account"
+submit = "Show"
+placeholders = { name = "Account name" }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["group_show"]
+tab = "groups"
+[slots.props]
+title = "Show group"
+submit = "Show"
+placeholders = { name = "Group name" }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+component = "ActionForm"
+actions = ["group_members"]
+tab = "groups"
+[slots.props]
+title = "Group members"
+submit = "List"
+placeholders = { name = "Group name" }

@@ -1,0 +1,429 @@
+# Curated commands: tools domain. Field reference: commands/README.md
+# One CLI word: `sudolens tools <command>` for scan, doctor, fix, workflow, ai, presets, config, report and tui.
+# Every mutation here is `confirm` or `dangerous` and goes through the approval gate with a dry-run preview.
+# (`verify` and `signature` are run as `sudolens security verify|signature`; their ids keep the scan group.)
+
+# ---------------------------------------------------------------------- presets
+
+[[command]]
+id = "privacy.preset.apply"
+group = "privacy"
+argv = ["tools", "apply", "preset"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "name", kind = "text" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "privacy.preset.delete"
+group = "privacy"
+argv = ["tools", "remove", "preset"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text" },
+]
+
+[[command]]
+id = "privacy.preset.list"
+group = "privacy"
+argv = ["tools", "list", "presets"]
+emits = "Definitions[Preset]"
+encoding = "keyed"
+key_field = "key"
+risk = "read"
+fixture = "privacy.preset_list"
+
+[[command]]
+id = "privacy.preset.save"
+group = "privacy"
+argv = ["tools", "add", "preset"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text" },
+  { name = "settings", kind = "text", option = "--settings" },
+  { name = "description", kind = "text", option = "--description" },
+]
+
+
+# ---------------------------------------------------------------------- scan
+
+[[command]]
+id = "scan.quick"
+group = "scan"
+argv = ["tools", "run", "scan", "quick"]
+emits = "Findings[HealthCheck]"
+encoding = "list"
+risk = "read"
+long_running = true
+fixture = "scan.quick"
+
+[[command]]
+id = "scan.deep"
+group = "scan"
+argv = ["tools", "run", "scan", "deep"]
+emits = "Findings[HealthCheck]"
+encoding = "list"
+risk = "read"
+long_running = true
+
+[[command]]
+id = "scan.suspicious"
+group = "scan"
+argv = ["tools", "run", "scan", "suspicious"]
+emits = "Findings[HealthCheck]"
+encoding = "list"
+risk = "read"
+long_running = true
+fixture = "scan.suspicious"
+
+[[command]]
+id = "scan.verify"
+group = "scan"
+argv = ["security", "verify"]
+emits = "Item[AppAssessment]"
+encoding = "object"
+success = [0, 1]
+risk = "read"
+fixture = "scan.verify"
+args = [
+  { name = "path", kind = "text" },
+]
+
+[[command]]
+id = "scan.signature"
+group = "scan"
+argv = ["security", "check", "signature"]
+emits = "Item[Signature]"
+encoding = "object"
+risk = "read"
+fixture = "scan.signature"
+args = [
+  { name = "path", kind = "text" },
+]
+
+
+# ---------------------------------------------------------------------- doctor
+
+[[command]]
+id = "doctor"
+group = "doctor"
+argv = ["tools", "check", "environment"]
+emits = "Item[DoctorReport]"
+encoding = "object"
+success = [0, 1]
+risk = "read"
+fixture = "doctor"
+notes = "--deps: dependencies only; --paths: PATH and sudolens state folder only; --package NAME (with --deps) exits 1 when it is not installed"
+args = [
+  { name = "deps", kind = "flag", option = "--deps" },
+  { name = "paths", kind = "flag", option = "--paths" },
+  { name = "package", kind = "text", option = "--package" },
+]
+
+
+# ---------------------------------------------------------------------- fix
+
+[[command]]
+id = "fix.plan"
+group = "fix"
+argv = ["tools", "fix", "--plan"]
+emits = "Item[RemediationPlan]"
+encoding = "object"
+channel = "artifact:--output"
+risk = "read"
+fixture = "fix.plan"
+notes = "builds a plan and changes nothing; the rules scope audits this Mac unless --findings is given"
+args = [
+  { name = "scope", kind = "choice", option = "--scope", choices = ["deps", "permissions", "rules", "shell", "terminal"], multi = true, repeat = true },
+  { name = "safety", kind = "choice", option = "--safety", choices = ["destructive", "high", "low", "medium"] },
+  { name = "findings", kind = "text", option = "--findings" },
+  { name = "output", kind = "text", option = "--output" },
+]
+
+[[command]]
+id = "fix.apply"
+group = "fix"
+argv = ["tools", "fix", "--apply"]
+emits = "Run[ActionOutcome]"
+encoding = "wrapped"
+data_key = "results"
+risk = "dangerous"
+fixture = "fix.apply_preview"
+notes = "--dry-run previews; without it each action needs an interactive y/N or a token bound to that action"
+args = [
+  { name = "scope", kind = "choice", option = "--scope", choices = ["deps", "permissions", "rules", "shell", "terminal"], multi = true, repeat = true },
+  { name = "safety", kind = "choice", option = "--safety", choices = ["destructive", "high", "low", "medium"] },
+  { name = "findings", kind = "text", option = "--findings" },
+  { name = "plan_file", kind = "text", option = "--plan-file" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "allow_high_risk", kind = "flag", option = "--allow-high-risk" },
+  { name = "yes", kind = "text", option = "--yes", multi = true, repeat = true },
+  { name = "output", kind = "text", option = "--output" },
+]
+
+[[command]]
+id = "fix.approve"
+group = "fix"
+argv = ["tools", "fix"]
+emits = "Item[ApprovalToken]"
+encoding = "object"
+risk = "confirm"
+needs_root = false
+notes = "mints a short-lived token bound to one action of a plan; the token is the output"
+args = [
+  { name = "action", kind = "text", option = "--approve", required = true },
+  { name = "plan_file", kind = "text", option = "--plan-file", required = true },
+  { name = "ttl", kind = "int", option = "--ttl" },
+]
+
+
+# ---------------------------------------------------------------------- report
+
+[[command]]
+id = "report"
+group = "report"
+argv = ["tools", "show", "report"]
+emits = "Document"
+encoding = "text"
+text_format = "markdown"
+channel = "artifact:--output"
+risk = "read"
+fixture = "report"
+notes = "built from evidence files: facts from `security audit --facts`, findings from `security audit`"
+args = [
+  { name = "facts", kind = "text", option = "--facts", required = true },
+  { name = "findings", kind = "text", option = "--findings", required = true },
+  { name = "plan", kind = "text", option = "--plan" },
+  { name = "format", kind = "choice", option = "--format", required = true, choices = ["json", "md"] },
+  { name = "output", kind = "text", option = "--output", required = true },
+]
+
+
+# ---------------------------------------------------------------------- workflow
+
+[[command]]
+id = "workflow.list"
+group = "workflow"
+argv = ["tools", "list", "workflows"]
+emits = "Definitions[WorkflowDef]"
+encoding = "wrapped"
+data_key = "workflows"
+risk = "read"
+fixture = "workflow.list"
+
+[[command]]
+id = "workflow.show"
+group = "workflow"
+argv = ["tools", "show", "workflow"]
+emits = "Run[PlannedStep]"
+encoding = "wrapped"
+data_key = "steps"
+risk = "read"
+fixture = "workflow.show"
+args = [
+  { name = "workflow", kind = "text", required = true },
+]
+
+[[command]]
+id = "workflow.run"
+group = "workflow"
+argv = ["tools", "run", "workflow"]
+emits = "Run[PlannedStep]"
+encoding = "wrapped"
+data_key = "steps"
+success = [0, 2]
+risk = "confirm"
+llm = true
+fixture = "workflow.run_dry"
+notes = "preview unless --execute; built-in workflows are plans and never execute; the approval is bound to the saved steps and asked on the terminal (the steps are printed first), so the TUI cannot pre-mint a token for it; reasoning is LLM-assisted unless --no-reason; executing a saved workflow with any step that is not a plain local read needs approval (exit 2 until approved)"
+args = [
+  { name = "workflow", kind = "text", required = true },
+  { name = "execute", kind = "flag", option = "--execute" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "no_reason", kind = "flag", option = "--no-reason" },
+  { name = "yes", kind = "text", option = "--yes", multi = true, repeat = true },
+]
+
+[[command]]
+id = "workflow.define"
+group = "workflow"
+argv = ["tools", "add", "workflow"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text", required = true },
+  { name = "steps", kind = "text", option = "--steps", required = true },
+  { name = "description", kind = "text", option = "--description" },
+  { name = "force", kind = "flag", option = "--force" },
+]
+
+[[command]]
+id = "workflow.delete"
+group = "workflow"
+argv = ["tools", "remove", "workflow"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text", required = true },
+]
+
+[[command]]
+id = "workflow.export"
+group = "workflow"
+argv = ["tools", "export", "workflow"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text", required = true },
+  { name = "file", kind = "text", option = "--file", required = true },
+  { name = "force", kind = "flag", option = "--force" },
+]
+
+[[command]]
+id = "workflow.import"
+group = "workflow"
+argv = ["tools", "import", "workflow"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "file", kind = "text", option = "--file", required = true },
+  { name = "name", kind = "text", option = "--name" },
+  { name = "force", kind = "flag", option = "--force" },
+]
+
+
+# ---------------------------------------------------------------------- ai
+
+[[command]]
+id = "ai.ask"
+group = "ai"
+argv = ["tools", "ask"]
+emits = "Item[AIResponse]"
+encoding = "object"
+risk = "read"
+llm = true
+notes = "live system diagnostics are attached unless --no-context; --evidence reasons over --facts/--findings/--plan files instead of a question (the former reason command)"
+args = [
+  { name = "prompt", kind = "text", multi = true },
+  { name = "data", kind = "text", option = "--data" },
+  { name = "no_context", kind = "flag", option = "--no-context" },
+  { name = "evidence", kind = "flag", option = "--evidence" },
+  { name = "facts", kind = "text", option = "--facts" },
+  { name = "findings", kind = "text", option = "--findings" },
+  { name = "plan", kind = "text", option = "--plan" },
+  { name = "output", kind = "text", option = "--output" },
+  { name = "model", kind = "text", option = "--model" },
+  { name = "provider", kind = "choice", option = "--provider", choices = ["apfel", "auto", "custom", "deepseek", "groq", "local", "ollama", "openai", "openrouter", "openvino", "together"] },
+  { name = "openvino_device", kind = "text", option = "--openvino-device" },
+]
+
+[[command]]
+id = "ai.watch"
+group = "ai"
+argv = ["tools", "watch", "ai"]
+emits = "Stream[AIEvent]"
+encoding = "jsonl"
+risk = "read"
+long_running = true
+llm = true
+args = [
+  { name = "interval", kind = "int", option = "--interval" },
+  { name = "modules", kind = "text", option = "--modules", multi = true },
+  { name = "iterations", kind = "int", option = "--iterations" },
+  { name = "model", kind = "text", option = "--model" },
+  { name = "provider", kind = "choice", option = "--provider", choices = ["apfel", "custom", "deepseek", "groq", "ollama", "openai", "openrouter", "openvino", "together"] },
+  { name = "openvino_device", kind = "text", option = "--openvino-device" },
+]
+
+[[command]]
+id = "ai.devices"
+group = "ai"
+argv = ["tools", "list", "devices"]
+emits = "Item[DeviceList]"
+encoding = "object"
+risk = "read"
+fixture = "ai.devices"
+
+[[command]]
+id = "ai.list"
+group = "ai"
+argv = ["tools", "list", "providers"]
+emits = "Definitions[Provider]"
+encoding = "wrapped"
+data_key = "providers"
+risk = "read"
+fixture = "ai.list"
+
+[[command]]
+id = "ai.configure"
+group = "ai"
+argv = ["tools", "configure", "provider"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+notes = "A new API key travels over stdin only (--api-key-stdin) and is stored only in macOS Keychain; it is never an argument and never printed"
+args = [
+  { name = "provider", kind = "choice", option = "--provider", required = true, choices = ["apfel", "custom", "deepseek", "groq", "ollama", "openai", "openrouter", "openvino", "together"] },
+  { name = "model", kind = "text", option = "--model" },
+  { name = "base_url", kind = "text", option = "--base-url" },
+  { name = "api_key_stdin", kind = "flag", option = "--api-key-stdin" },
+  { name = "save_keychain", kind = "flag", option = "--save-keychain" },
+]
+
+[[command]]
+id = "ai.test"
+group = "ai"
+argv = ["tools", "test", "provider"]
+emits = "Item[Provider]"
+encoding = "object"
+success = [0, 1]
+risk = "read"
+fixture = "ai.test"
+notes = "checks that a provider could answer; local providers are probed on this Mac, hosted ones only report whether a key exists; no question is sent"
+args = [
+  { name = "provider", kind = "choice", option = "--provider", required = true, choices = ["apfel", "custom", "deepseek", "groq", "ollama", "openai", "openrouter", "openvino", "together"] },
+]
+
+
+# ---------------------------------------------------------------------- config
+
+[[command]]
+id = "config.list"
+group = "config"
+argv = ["tools", "list", "config"]
+emits = "Item[ConfigSections]"
+encoding = "object"
+risk = "read"
+fixture = "config.list"
+
+[[command]]
+id = "config.set"
+group = "config"
+argv = ["tools", "set", "config"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "key", kind = "text", required = true },
+  { name = "value", kind = "text", required = true },
+]

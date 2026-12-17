@@ -1,0 +1,13 @@
+{
+  "id": "network.list.devices",
+  "derived_from": "sudolens/network.py parse_arp",
+  "note": "Hand-authored: arp -a returned nothing under the capture harness.",
+  "json": [
+    {
+      "ip": "192.0.2.1",
+      "mac": "00:00:00:00:00:00",
+      "interface": "en0",
+      "status": "reachable"
+    }
+  ]
+}

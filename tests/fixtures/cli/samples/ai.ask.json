@@ -1,0 +1,8 @@
+{
+  "id": "ai.ask",
+  "derived_from": "sudolens/ai.py:782 (ask --json prints {response})",
+  "note": "Hand-authored: these send data to an AI provider, so they are never captured automatically.",
+  "json": {
+    "response": "FileVault encrypts the startup disk.\n\n1. Keep it on for any portable Mac.\n2. Store the recovery key somewhere other than this Mac."
+  }
+}

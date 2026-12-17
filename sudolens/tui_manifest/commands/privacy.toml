@@ -1,0 +1,135 @@
+# Curated commands: privacy domain. Field reference: commands/README.md
+
+[[command]]
+id = "privacy.list"
+group = "privacy"
+argv = ["privacy", "list", "settings"]
+emits = "Collection[PrivacySetting]"
+encoding = "list"
+risk = "read"
+fixture = "privacy.list"
+args = [
+  { name = "category", kind = "text", option = "--category" },
+]
+
+[[command]]
+id = "privacy.status"
+group = "privacy"
+argv = ["privacy", "check", "settings"]
+emits = "Item[PrivacyStatus]"
+encoding = "object"
+risk = "read"
+fixture = "privacy.status"
+
+[[command]]
+id = "privacy.enable"
+group = "privacy"
+argv = ["privacy", "enable", "setting"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "setting", kind = "choice", required = true, choices = ["Application Firewall", "Bluetooth", "Captive Portal Probe", "FileVault Encryption", "Firewall Stealth Mode", "Gatekeeper"] },
+]
+
+[[command]]
+id = "privacy.disable"
+group = "privacy"
+argv = ["privacy", "disable", "setting"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "setting", kind = "choice", required = true, choices = ["Application Firewall", "Bluetooth", "Captive Portal Probe", "Firewall Stealth Mode"] },
+]
+
+[[command]]
+id = "privacy.services.list"
+group = "privacy"
+argv = ["privacy", "list", "services"]
+emits = "Collection[LaunchService]"
+encoding = "list"
+risk = "read"
+fixture = "privacy.services_list"
+
+[[command]]
+id = "permissions.list"
+group = "permissions"
+argv = ["privacy", "list", "permissions"]
+emits = "Collection[Permission]"
+encoding = "wrapped"
+data_key = "permissions"
+risk = "read"
+fixture = "permissions.list"
+args = [
+  { name = "service_filter", kind = "text", option = "--service" },
+  { name = "client_filter", kind = "text", option = "--client" },
+]
+
+[[command]]
+id = "permissions.show"
+group = "permissions"
+argv = ["privacy", "show", "permission"]
+emits = "Collection[Permission]"
+encoding = "wrapped"
+data_key = "permissions"
+risk = "read"
+fixture = "permissions.show"
+args = [
+  { name = "service", kind = "text" },
+  { name = "client", kind = "text" },
+  { name = "service_filter", kind = "text", option = "--service" },
+  { name = "client_filter", kind = "text", option = "--client" },
+]
+
+[[command]]
+id = "permissions.reset"
+group = "permissions"
+argv = ["privacy", "reset", "permissions"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+needs_root = true
+args = [
+  { name = "service", kind = "text" },
+  { name = "client", kind = "text" },
+]
+
+[[command]]
+id = "permissions.backup"
+group = "permissions"
+argv = ["privacy", "capture", "permissions"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "output", kind = "text", option = "--output" },
+]
+
+[[command]]
+id = "permissions.restore"
+group = "permissions"
+argv = ["privacy", "restore", "permissions"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+needs_root = true
+args = [
+  { name = "service", kind = "text" },
+]
+
+[[command]]
+id = "permissions.audit"
+group = "permissions"
+argv = ["privacy", "audit", "permissions"]
+emits = "Findings[TccFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "permissions.audit"
+
+
+# ---------------------------------------------------------------------- audit

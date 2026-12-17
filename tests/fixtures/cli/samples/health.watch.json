@@ -1,0 +1,5 @@
+{
+  "id": "health.watch",
+  "derived_from": "Synthetic input for sudolens.health contract tests",
+  "json": "{\"timestamp\": \"2026-01-01T00:00:00+00:00\", \"source\": \"live\", \"swap_mb\": 1200, \"available_pct\": 8.5, \"pressure\": \"warning\", \"status\": \"warning\", \"errors\": []}"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "network.capture.traffic",
+  "derived_from": "sudolens/traffic.py capture/parse_packet_line",
+  "note": "Hand-authored: packet capture needs packet-capture rights. Output is wrapped under `events`.",
+  "json": {
+    "file": "/tmp/capture.pcap",
+    "packets": 1,
+    "events": [
+      {
+        "time": "12:00:00.000001",
+        "protocol": "IP",
+        "source": "***.***.***.5.51234",
+        "destination": "***.***.***.9.443",
+        "summary": "Flags [S], seq 1, length 0",
+        "length": 0
+      }
+    ]
+  }
+}

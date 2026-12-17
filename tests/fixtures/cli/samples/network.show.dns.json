@@ -1,0 +1,14 @@
+{
+  "id": "network.show.dns",
+  "derived_from": "sudolens/traffic.py parse_dns",
+  "note": "Hand-authored: DNS capture needs packet-capture rights.",
+  "json": [
+    {
+      "domain": "example.com",
+      "query_type": "A",
+      "time": "12:00:00.000001",
+      "client": "192.0.2.5.51234",
+      "server": "192.0.2.1.53"
+    }
+  ]
+}

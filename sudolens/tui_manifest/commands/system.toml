@@ -1,0 +1,443 @@
+# Curated commands: system domain. Field reference: commands/README.md
+
+[[command]]
+id = "persistence.list"
+group = "persistence"
+argv = ["system", "list", "autoruns"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.list"
+args = [
+  { name = "include_system", kind = "flag", option = "--include-system" },
+]
+
+[[command]]
+id = "persistence.managed"
+group = "persistence"
+argv = ["system", "list", "managed"]
+emits = "Collection[StartupItem]"
+encoding = "wrapped"
+data_key = "items"
+risk = "read"
+fixture = "persistence.managed"
+
+[[command]]
+id = "persistence.login-items"
+group = "persistence"
+argv = ["system", "list", "login-items"]
+emits = "Collection[StartupItem]"
+encoding = "wrapped"
+data_key = "items"
+risk = "read"
+fixture = "persistence.login_items"
+
+[[command]]
+id = "persistence.login-add"
+group = "persistence"
+argv = ["system", "add", "login-item"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.login-add"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "name", kind = "text", option = "--name", required = true },
+  { name = "path", kind = "text", option = "--path", required = true },
+]
+
+[[command]]
+id = "persistence.login-remove"
+group = "persistence"
+argv = ["system", "remove", "login-item"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+control_id = "persistence.login-remove"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "name", kind = "text", option = "--name", required = true },
+]
+
+[[command]]
+id = "persistence.agent-add"
+group = "persistence"
+argv = ["system", "add", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.agent-add"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+  { name = "path", kind = "text", option = "--path", required = true },
+  { name = "program_arg", kind = "text", option = "--program-arg", multi = true, repeat = true },
+]
+
+[[command]]
+id = "persistence.agent-remove"
+group = "persistence"
+argv = ["system", "remove", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+control_id = "persistence.agent-remove"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.agents"
+group = "persistence"
+argv = ["system", "list", "agents"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.agents"
+
+[[command]]
+id = "persistence.daemons"
+group = "persistence"
+argv = ["system", "list", "daemons"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.daemons"
+
+[[command]]
+id = "persistence.cron"
+group = "persistence"
+argv = ["system", "list", "cron"]
+emits = "Collection[CronEntry]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.cron"
+
+[[command]]
+id = "persistence.disable"
+group = "persistence"
+argv = ["system", "disable", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.disable"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.enable"
+group = "persistence"
+argv = ["system", "enable", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.enable"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.audit"
+group = "persistence"
+argv = ["system", "audit", "autoruns"]
+emits = "Findings[StartupRisk]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.audit"
+args = [{ name = "interactive", kind = "flag", option = "--interactive" }]
+
+[[command]]
+id = "persistence.summary"
+group = "persistence"
+argv = ["system", "show", "autoruns"]
+emits = "Findings[StartupRisk]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.summary"
+
+[[command]]
+id = "persistence.search"
+fixture = "persistence.search"
+group = "persistence"
+argv = ["system", "search", "autoruns"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+args = [
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.running"
+group = "persistence"
+argv = ["system", "list", "running-jobs"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.running"
+
+[[command]]
+id = "persistence.disabled"
+group = "persistence"
+argv = ["system", "list", "disabled-agents"]
+emits = "Collection[StartupItem]"
+encoding = "list"
+risk = "read"
+fixture = "persistence.disabled"
+
+[[command]]
+id = "persistence.pause"
+group = "persistence"
+argv = ["system", "pause", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.pause"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.start"
+group = "persistence"
+argv = ["system", "start", "agent"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "persistence.start"
+target = "{persistence}"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "label", kind = "text", required = true },
+]
+
+[[command]]
+id = "persistence.inventory"
+group = "persistence"
+argv = ["system", "show", "inventory"]
+emits = "Item[StartupInventory]"
+encoding = "object"
+risk = "read"
+long_running = true
+fixture = "persistence.inventory"
+
+[[command]]
+id = "persistence.comprehensive-audit"
+group = "persistence"
+argv = ["system", "audit", "all-autoruns"]
+emits = "Findings[StartupRisk]"
+encoding = "wrapped"
+data_key = "items"
+risk = "read"
+fixture = "persistence.comprehensive_audit"
+
+
+# ---------------------------------------------------------------------- firewall
+
+[[command]]
+id = "snapshot.capture"
+group = "snapshot"
+argv = ["system", "capture", "snapshot"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text" },
+  { name = "include_network", kind = "flag", option = "--include-network" },
+  { name = "include_startup", kind = "flag", option = "--include-startup" },
+]
+
+[[command]]
+id = "snapshot.list"
+group = "snapshot"
+argv = ["system", "list", "snapshots"]
+emits = "Collection[Snapshot]"
+encoding = "list"
+risk = "read"
+fixture = "snapshot.list"
+
+[[command]]
+id = "snapshot.diff"
+group = "snapshot"
+argv = ["system", "show", "snapshot-diff"]
+emits = "Diff[SettingChange]"
+encoding = "list"
+risk = "read"
+fixture = "snapshot.diff"
+args = [
+  { name = "name", kind = "text" },
+]
+
+[[command]]
+id = "snapshot.restore"
+group = "snapshot"
+argv = ["system", "restore", "snapshot"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+needs_root = true
+args = [
+  { name = "name", kind = "text" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "force", kind = "flag", option = "--force" },
+]
+
+[[command]]
+id = "snapshot.watch"
+group = "snapshot"
+argv = ["system", "watch", "snapshots"]
+emits = "Stream[Line]"
+encoding = "lines"
+risk = "read"
+long_running = true
+args = [
+  { name = "name", kind = "text" },
+  { name = "interval", kind = "int", option = "--interval" },
+  { name = "auto_restore", kind = "flag", option = "--auto-restore" },
+]
+
+[[command]]
+id = "snapshot.delete"
+group = "snapshot"
+argv = ["system", "remove", "snapshot"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+args = [
+  { name = "name", kind = "text" },
+]
+
+
+# ---------------------------------------------------------------------- sharing
+
+[[command]]
+id = "health"
+group = "health"
+argv = ["system", "check"]
+emits = "Item[SystemHealthSummary]"
+encoding = "object"
+success = [0, 1, 2]
+risk = "read"
+
+[[command]]
+id = "health.memory"
+group = "health"
+argv = ["system", "check", "memory"]
+emits = "Item[MemoryReport]"
+encoding = "object"
+success = [0, 1, 2]
+risk = "read"
+
+[[command]]
+id = "health.jobs"
+group = "health"
+argv = ["system", "check", "jobs"]
+emits = "Collection[LaunchJob]"
+encoding = "wrapped"
+data_key = "jobs"
+success = [0, 1, 2]
+risk = "read"
+args = [
+  { name = "domain", kind = "choice", option = "--domain", choices = ["system", "user"] },
+  { name = "verdict", kind = "choice", option = "--verdict", choices = ["CRASH-LOOPING", "DEAD-PIDFILE", "NOT-RUNNING", "RUNNING", "ONESHOT-OK", "UNKNOWN"] },
+]
+
+[[command]]
+id = "health.disk"
+group = "health"
+argv = ["system", "check", "disk"]
+emits = "Item[DiskReport]"
+encoding = "object"
+success = [0, 1, 2]
+risk = "read"
+args = [{ name = "path", kind = "text", option = "--path" }]
+
+[[command]]
+id = "health.watch"
+group = "health"
+argv = ["system", "watch", "health"]
+emits = "Stream[HealthSample]"
+encoding = "jsonl"
+success = [0, 1, 2]
+risk = "read"
+long_running = true
+args = [
+  { name = "interval", kind = "int", option = "--interval" },
+  { name = "duration", kind = "int", option = "--duration" },
+]
+
+# ---------------------------------------------------------------------- terminal (iTerm2)
+# Preferences (set/reset) only write ~/.sudolens/preferences.json.
+
+[[command]]
+id = "shell.audit"
+group = "shell"
+argv = ["system", "audit", "shell"]
+emits = "Findings[ShellFinding]"
+encoding = "list"
+risk = "read"
+notes = "--ai sends the audit to an LLM provider (opt-in)"
+fixture = "shell.audit"
+args = [
+  { name = "profile", kind = "choice", option = "--profile", choices = ["developer", "enterprise", "high_security", "personal"] },
+  { name = "output", kind = "text", option = "--output" },
+  { name = "categories", kind = "choice", option = "--categories", choices = ["completion", "executable", "package_manager", "path", "symlink", "zsh_startup"], multi = true },
+  { name = "ai", kind = "flag", option = "--ai" },
+]
+
+[[command]]
+id = "shell.timing"
+group = "shell"
+argv = ["system", "check", "shell-timing"]
+emits = "Item[ShellTiming]"
+encoding = "object"
+risk = "read"
+confirm_read = "This starts an interactive zsh session and runs your startup files. SudoLens keeps the raw trace in memory only."
+args = [
+  { name = "top", kind = "int", option = "--top" },
+  { name = "timeout", kind = "int", option = "--timeout" },
+]
+
+[[command]]
+id = "shell.repair"
+group = "shell"
+argv = ["system", "fix", "shell"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+notes = "re-audits, then applies repairs allowed by --scope (auto-safe by default); --ai is opt-in LLM help"
+needs_root = false
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "fix", kind = "flag", option = "--fix" },
+  { name = "profile", kind = "choice", option = "--profile", choices = ["developer", "enterprise", "high_security", "personal"] },
+  { name = "categories", kind = "choice", option = "--categories", choices = ["completion", "executable", "package_manager", "path", "symlink", "zsh_startup"], multi = true },
+  { name = "no_confirm", kind = "flag", option = "--no-confirm" },
+  { name = "scope", kind = "choice", option = "--scope", choices = ["advisory", "all", "auto_safe", "guided"] },
+  { name = "ai", kind = "flag", option = "--ai" },
+]
+
+
+# ---------------------------------------------------------------------- config

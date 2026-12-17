@@ -1,0 +1,85 @@
+# Security ▸ Terminal settings. Preference changes stay in ~/.sudolens; applying
+# them to iTerm2 is a separately confirmed operation.
+
+[page]
+id = "security.terminal"
+concern = "security"
+title = "Terminal security"
+order = 5
+template = "control-panel"
+
+[[runs]]
+id = "status"
+command = "terminal.status"
+order = 1
+
+[[runs]]
+id = "save"
+command = "terminal.set"
+trigger = "on_action"
+refreshes = ["status"]
+
+[[runs]]
+id = "apply"
+command = "terminal.apply"
+trigger = "on_action"
+refreshes = ["status"]
+
+[[runs]]
+id = "reset"
+command = "terminal.reset"
+trigger = "on_action"
+refreshes = ["status"]
+
+[[slots]]
+region = "notice"
+order = 1
+run = "status"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "status"
+component = "SettingsPanel"
+[slots.props]
+title = "Preferences"
+key = "name"
+label = "label"
+state = "state"
+detail = "description"
+choices_field = "choices"
+choice_on = { run = "save", args = { setting = "{key}", value = "{state}" } }
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "status"
+select = "[?in_sync == `false`]"
+component = "RecordTable"
+[slots.props]
+title = "Out of sync"
+columns = ["label", "actual", "remedy", "guidance"]
+labels = { actual = "Current", remedy = "Fix" }
+empty = "All supported settings match your preferences."
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+component = "ActionForm"
+actions = ["apply"]
+[slots.props]
+title = "Apply preferences"
+fields = ["dry_run"]
+submit = "Apply to iTerm2"
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["reset"]
+[slots.props]
+title = "Reset a preference"
+fields = ["setting"]
+submit = "Restore default"

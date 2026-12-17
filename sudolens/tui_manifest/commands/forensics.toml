@@ -1,0 +1,167 @@
+# Curated commands: forensics domain. Field reference: commands/README.md
+
+[[command]]
+id = "fswatch.watch"
+group = "fswatch"
+argv = ["forensics", "watch", "files"]
+emits = "Stream[Line]"
+encoding = "lines"
+risk = "read"
+long_running = true
+args = [
+  { name = "path", kind = "text" },
+  { name = "system", kind = "flag", option = "--system" },
+  { name = "seconds", kind = "int", option = "--seconds" },
+]
+
+# `--trace` (process names via fs_usage) is CLI-only: it needs sudolens to run as root
+# (the privilege broker does not elevate yet), which the form cannot supply.
+[[command]]
+id = "fswatch.recent"
+group = "fswatch"
+argv = ["forensics", "list", "recent-files"]
+emits = "Collection[FileEvent]"
+encoding = "list"
+risk = "read"
+fixture = "fswatch.recent"
+args = [
+  { name = "path", kind = "text" },
+  { name = "seconds", kind = "int", option = "--seconds" },
+]
+
+[[command]]
+id = "fswatch.new"
+group = "fswatch"
+argv = ["forensics", "list", "new-files"]
+emits = "Collection[FilePath]"
+encoding = "scalar-list"
+scalar_field = "path"
+risk = "read"
+fixture = "fswatch.new"
+args = [
+  { name = "path", kind = "text" },
+  { name = "days", kind = "int", option = "--days" },
+]
+
+# Read-only. `--update-baseline` (saves the file under ~/.sudolens/baselines) is CLI-only.
+[[command]]
+id = "fswatch.diff"
+group = "fswatch"
+argv = ["forensics", "show", "file-diff"]
+emits = "Diff[FileChange]"
+encoding = "wrapped"
+data_key = "changes"
+risk = "read"
+fixture = "fswatch.diff"
+args = [
+  { name = "path", kind = "text", required = true },
+]
+
+[[command]]
+id = "fswatch.audit"
+group = "fswatch"
+argv = ["forensics", "audit", "files"]
+emits = "Findings[FileChange]"
+encoding = "list"
+risk = "read"
+fixture = "fswatch.audit"
+args = [
+  { name = "path", kind = "text" },
+  { name = "days", kind = "int", option = "--days" },
+]
+
+
+# ---------------------------------------------------------------------- forensics
+
+[[command]]
+id = "forensics.scan"
+group = "forensics"
+argv = ["forensics", "audit", "volume"]
+emits = "Collection[AppleDoubleFile]"
+encoding = "wrapped"
+data_key = "files"
+risk = "read"
+long_running = true
+fixture = "forensics.scan"
+args = [
+  { name = "path", kind = "text", required = true },
+]
+
+[[command]]
+id = "forensics.inspect"
+group = "forensics"
+argv = ["forensics", "show", "file"]
+emits = "Item[FileInspection]"
+encoding = "object"
+risk = "read"
+fixture = "forensics.inspect"
+args = [
+  { name = "file", kind = "text", required = true },
+]
+
+[[command]]
+id = "forensics.correlate"
+group = "forensics"
+argv = ["forensics", "check", "correlation"]
+emits = "Item[HostCorrelation]"
+encoding = "object"
+risk = "read"
+long_running = true
+fixture = "forensics.correlate"
+args = [
+  { name = "volume", kind = "text", required = true },
+]
+
+[[command]]
+id = "forensics.spotlight"
+group = "forensics"
+argv = ["forensics", "show", "spotlight"]
+emits = "Item[SpotlightStore]"
+encoding = "object"
+risk = "read"
+fixture = "forensics.spotlight"
+args = [
+  { name = "volume", kind = "text", required = true },
+]
+
+# `artifacts` is the passive list of what `clean` could remove; `clean` repeats the
+# same plan as a preview unless --apply is given, and applying needs --confirm plus
+# an approval token (the TUI mints it after its confirmation). The `clean` fixture
+# is the preview; an apply adds `outcomes` to the same record.
+[[command]]
+id = "forensics.artifacts"
+group = "forensics"
+argv = ["forensics", "list", "artifacts"]
+emits = "Collection[CleanupCandidate]"
+encoding = "wrapped"
+data_key = "candidates"
+risk = "read"
+long_running = true
+fixture = "forensics.artifacts"
+args = [
+  { name = "path", kind = "text", required = true },
+  { name = "types", kind = "choice", option = "--type", choices = ["appledouble", "ds-store", "spotlight", "xattr", "quarantine"], multi = true, repeat = true },
+  { name = "older_than", kind = "int", option = "--older-than" },
+]
+
+[[command]]
+id = "forensics.clean"
+group = "forensics"
+argv = ["forensics", "remove", "artifacts"]
+emits = "Item[CleanupResult]"
+encoding = "object"
+risk = "dangerous"
+control_id = "forensics.clean"
+target = "forensics clean"
+fixture = "forensics.clean"
+notes = "previews unless --apply; the approval token is bound to the previewed plan; items go to the Trash unless --permanent; xattr and quarantine removal cannot be undone"
+args = [
+  { name = "path", kind = "text", required = true },
+  { name = "types", kind = "choice", option = "--type", choices = ["appledouble", "ds-store", "spotlight", "xattr", "quarantine"], multi = true, repeat = true },
+  { name = "older_than", kind = "int", option = "--older-than" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "apply", kind = "flag", option = "--apply" },
+  { name = "confirm", kind = "text", option = "--confirm" },
+  { name = "permanent", kind = "flag", option = "--permanent" },
+  { name = "yes", kind = "text", option = "--yes" },
+]

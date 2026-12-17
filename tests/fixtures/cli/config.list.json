@@ -1,0 +1,21 @@
+{
+  "id": "config.list",
+  "argv": [
+    "sudolens",
+    "--json",
+    "tools",
+    "list",
+    "config"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "ai": {
+      "default_provider": "ollama"
+    }
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Synthetic: hand-built by scripts/build_tools_fixtures.py; no host data."
+}

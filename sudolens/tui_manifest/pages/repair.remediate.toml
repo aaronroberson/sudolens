@@ -1,0 +1,20 @@
+# Repair & recovery ▸ Remediation review. Plans come from real findings JSON.
+
+[page]
+id = "repair.remediate"
+concern = "tools"
+title = "Remediation"
+order = 2
+template = "review"
+
+[[runs]]
+id = "apply"
+command = "fix.apply"
+trigger = "on_action"
+
+[[slots]]
+region = "workspace.main"
+order = 1
+component = "RemediationReviewForm"
+actions = ["apply"]
+props = { title = "Review a plan", submit = "Review plan" }

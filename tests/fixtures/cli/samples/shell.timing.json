@@ -1,0 +1,67 @@
+{
+  "id": "shell.timing",
+  "derived_from": "sudolens.shell_timing.build_report with a synthetic two-event trace",
+  "json": {
+    "wall_seconds": 1.2,
+    "cpu_seconds": 0.3,
+    "exit_code": 0,
+    "timed_out": false,
+    "events": 2,
+    "by_location": [
+      {
+        "key": ".zshrc:1",
+        "seconds": 1.1,
+        "calls": 1
+      }
+    ],
+    "by_command": [
+      {
+        "key": "source",
+        "seconds": 1.1,
+        "calls": 1
+      }
+    ],
+    "findings": [
+      {
+        "id": "PERF-SHELL-001",
+        "category": "startup_performance",
+        "severity": "NOTICE",
+        "title": "Slow interactive shell startup",
+        "summary": "`zsh -i` took 1.2s (0.3s CPU). Most of it is spent waiting on subprocesses or I/O, not computing.",
+        "evidence": "wall=1.20s cpu=0.30s blocked=0.90s",
+        "source_file": "",
+        "line_numbers": [],
+        "current_state": "1.2s",
+        "recommended_state": "under 1s",
+        "risk": "low",
+        "repairability": "ADVISORY_ONLY",
+        "repair_action": null,
+        "requires_confirmation": false,
+        "requires_privilege": false,
+        "rollback_information": null
+      },
+      {
+        "id": "PERF-SHELL-003",
+        "category": "startup_performance",
+        "severity": "NOTICE",
+        "title": "Slow startup line .zshrc:1",
+        "summary": "This line (run 1x) accounts for 1.1s.",
+        "evidence": ".zshrc:1: 1.10s over 1 runs",
+        "source_file": ".zshrc",
+        "line_numbers": [
+          1
+        ],
+        "current_state": "1.1s",
+        "recommended_state": "under 0.5s",
+        "risk": "low",
+        "repairability": "ADVISORY_ONLY",
+        "repair_action": null,
+        "requires_confirmation": false,
+        "requires_privilege": false,
+        "rollback_information": null
+      }
+    ],
+    "error": null,
+    "blocked_seconds": 0.9
+  }
+}

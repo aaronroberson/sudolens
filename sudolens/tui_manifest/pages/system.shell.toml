@@ -1,0 +1,122 @@
+[page]
+id = "system.shell"
+concern = "system"
+title = "Shell startup"
+order = 3
+template = "review"
+
+[[tabs]]
+id = "audit"
+title = "Audit"
+
+[[tabs]]
+id = "timing"
+title = "Timing"
+
+[[runs]]
+id = "shell"
+command = "shell.audit"
+trigger = "on_view:audit"
+
+[[runs]]
+id = "shell_repair"
+command = "shell.repair"
+trigger = "on_action"
+refreshes = ["shell"]
+
+[[runs]]
+id = "timing"
+command = "shell.timing"
+trigger = "on_action"
+
+[[slots]]
+region = "notice"
+order = 1
+run = "timing"
+tab = "timing"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "strip"
+order = 1
+run = "shell"
+component = "SeverityChips"
+props = { filters = "workspace.main#1" }
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "shell"
+component = "FindingList"
+props = { title = "Shell findings", columns = ["title", "category"] }
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "timing"
+tab = "timing"
+select = "by_command"
+component = "RecordTable"
+props = { title = "Slowest commands", columns = ["key", "seconds", "calls"], labels = { key = "Command" }, empty = "No commands recorded." }
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "timing"
+tab = "timing"
+select = "by_location"
+component = "RecordTable"
+props = { title = "Startup files", columns = ["key", "seconds", "calls"], labels = { key = "File and line" }, empty = "No startup lines recorded." }
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "timing"
+tab = "timing"
+select = "findings"
+component = "FindingList"
+props = { title = "Observations", columns = ["title", "recommended_state"], labels = { recommended_state = "Suggested" }, empty = "No timing observations." }
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+tab = "audit"
+follows = "workspace.main#1"
+component = "RecordInspector"
+props = { title = "Finding", empty = "Select a finding.", labels = { remediation = "Remediation" } }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["shell_repair"]
+tab = "audit"
+[slots.props]
+title = "Repair shell startup"
+fields = ["dry_run", "fix", "profile", "categories", "scope"]
+labels = { dry_run = "Preview only", fix = "Apply eligible fixes" }
+submit = "Review repairs…"
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+tab = "timing"
+component = "ActionForm"
+actions = ["timing"]
+[slots.props]
+title = "Measure zsh startup"
+placeholders = { top = "Results per table (10)", timeout = "Timeout in seconds (120)" }
+submit = "Measure…"
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+tab = "timing"
+run = "timing"
+component = "RecordInspector"
+[slots.props]
+title = "Startup time"
+empty = "Choose Measure to start a new session."
+fields = ["wall_seconds", "cpu_seconds", "blocked_seconds", "events"]
+labels = { wall_seconds = "Elapsed (s)", cpu_seconds = "CPU (s)", blocked_seconds = "Waiting (s)", events = "Trace events" }

@@ -1,0 +1,155 @@
+# Forensics ▸ File activity (template: explorer). Recently changed files, newly
+# created files, changes in persistence locations and a file compared with its
+# saved baseline, plus live watching of a folder or the system folders.
+
+[page]
+id = "monitoring.files"
+concern = "forensics"
+title = "File activity"
+order = 3
+template = "explorer"
+
+[[tabs]]
+id = "recent"
+title = "Recent events"
+
+[[tabs]]
+id = "new"
+title = "New files"
+
+[[tabs]]
+id = "audit"
+title = "Persistence changes"
+
+[[tabs]]
+id = "diff"
+title = "Compare file"
+
+[[tabs]]
+id = "watch"
+title = "Watch folder"
+
+[[tabs]]
+id = "system"
+title = "Watch system changes"
+
+[[runs]]
+id = "recent"
+command = "fswatch.recent"
+trigger = "on_view:recent"
+
+[[runs]]
+id = "new"
+command = "fswatch.new"
+trigger = "on_view:new"
+
+[[runs]]
+id = "audit"
+command = "fswatch.audit"
+trigger = "on_view:audit"
+
+[[runs]]
+id = "diff"
+command = "fswatch.diff"
+trigger = "on_action"
+
+[[runs]]
+id = "watch"
+command = "fswatch.watch"
+trigger = "manual"
+args = { path = "~" }
+
+[[runs]]
+id = "system"
+command = "fswatch.watch"
+trigger = "manual"
+args = { system = true }
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "recent"
+component = "RecordTable"
+[slots.props]
+title = "Recently changed files"
+columns = ["timestamp", "call", "path"]
+labels = { timestamp = "Modified", call = "Event" }
+empty = "No files changed in the window."
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "new"
+component = "RecordTable"
+props = { title = "New files", columns = ["path"], empty = "No new files." }
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "audit"
+component = "FindingList"
+props = { title = "Changes in persistence locations", columns = ["path", "warning", "age_days"], labels = { warning = "Why", age_days = "Age (days)" }, empty = "No recent changes in launch or tool folders." }
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "diff"
+tab = "diff"
+component = "RecordTable"
+props = { title = "Changes since the baseline", columns = ["change", "line", "text"], labels = { change = "Change", line = "Line", text = "Text" }, empty = "Choose a file. No rows means it matches its baseline, or none is saved yet (the CLI can record one: sudolens forensics show file-diff FILE --update-baseline)." }
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+follows = "workspace.main"
+component = "RecordInspector"
+props = { title = "Selected", empty = "Select a row." }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["recent"]
+tab = "recent"
+[slots.props]
+title = "Window"
+submit = "Show events"
+placeholders = { path = "Folder (default: home, without Library)", seconds = "Seconds (default 60)" }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+component = "ActionForm"
+actions = ["new"]
+tab = "new"
+[slots.props]
+title = "Window"
+submit = "Find new files"
+placeholders = { path = "Folder (default: home)", days = "Days (default 1)" }
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+component = "ActionForm"
+actions = ["diff"]
+tab = "diff"
+[slots.props]
+title = "File"
+submit = "Compare"
+placeholders = { path = "File to compare (for example /etc/hosts)" }
+
+[[slots]]
+region = "dock"
+order = 1
+run = "watch"
+component = "LiveStream"
+tab = "watch"
+props = { title = "Folder activity", empty = "Start to watch your home folder." }
+
+[[slots]]
+region = "dock"
+order = 2
+run = "system"
+component = "LiveStream"
+tab = "system"
+props = { title = "System file activity", empty = "Start to watch system changes." }

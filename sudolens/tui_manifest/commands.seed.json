@@ -1,0 +1,3926 @@
+{
+  "generated_by": "scripts/seed_manifest.py",
+  "note": "Machine-generated draft. Do not edit; curate in commands/*.toml.",
+  "excluded": {
+    "tui": "the TUI itself (the shell)",
+    "cli": "legacy interactive menu",
+    "console": "legacy interactive menu",
+    "menu": "legacy interactive menu"
+  },
+  "groups": [
+    {
+      "group": "privacy",
+      "module": "privacy_settings",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "list",
+          "args": [
+            {
+              "name": "category",
+              "kind": "text",
+              "positional": false,
+              "option": "--category",
+              "required": false,
+              "help": "Filter by category (Firewall, Privacy, Security, Services, DNS, Telemetry, System)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "status",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "enable",
+          "args": [
+            {
+              "name": "setting",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Name of the setting to enable",
+              "choices": [
+                "Application Firewall",
+                "Bluetooth",
+                "Captive Portal Probe",
+                "FileVault Encryption",
+                "Firewall Stealth Mode",
+                "Gatekeeper"
+              ]
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disable",
+          "args": [
+            {
+              "name": "setting",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Name of the setting to disable",
+              "choices": [
+                "Application Firewall",
+                "Bluetooth",
+                "Captive Portal Probe",
+                "Firewall Stealth Mode"
+              ]
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "services list",
+          "args": [],
+          "args_source": "unassigned",
+          "shared_args": []
+        },
+        {
+          "action": "preset apply",
+          "args": [],
+          "args_source": "unassigned",
+          "shared_args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Preset name or ID (built-in or custom)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show what would be changed"
+            },
+            {
+              "name": "settings",
+              "kind": "text",
+              "positional": false,
+              "option": "--settings",
+              "required": false,
+              "help": "JSON settings for save action"
+            },
+            {
+              "name": "description",
+              "kind": "text",
+              "positional": false,
+              "option": "--description",
+              "required": false,
+              "help": "Description for save action"
+            }
+          ]
+        },
+        {
+          "action": "preset delete",
+          "args": [],
+          "args_source": "unassigned",
+          "shared_args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Preset name or ID (built-in or custom)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show what would be changed"
+            },
+            {
+              "name": "settings",
+              "kind": "text",
+              "positional": false,
+              "option": "--settings",
+              "required": false,
+              "help": "JSON settings for save action"
+            },
+            {
+              "name": "description",
+              "kind": "text",
+              "positional": false,
+              "option": "--description",
+              "required": false,
+              "help": "Description for save action"
+            }
+          ]
+        },
+        {
+          "action": "preset list",
+          "args": [],
+          "args_source": "unassigned",
+          "shared_args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Preset name or ID (built-in or custom)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show what would be changed"
+            },
+            {
+              "name": "settings",
+              "kind": "text",
+              "positional": false,
+              "option": "--settings",
+              "required": false,
+              "help": "JSON settings for save action"
+            },
+            {
+              "name": "description",
+              "kind": "text",
+              "positional": false,
+              "option": "--description",
+              "required": false,
+              "help": "Description for save action"
+            }
+          ]
+        },
+        {
+          "action": "preset save",
+          "args": [],
+          "args_source": "unassigned",
+          "shared_args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Preset name or ID (built-in or custom)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show what would be changed"
+            },
+            {
+              "name": "settings",
+              "kind": "text",
+              "positional": false,
+              "option": "--settings",
+              "required": false,
+              "help": "JSON settings for save action"
+            },
+            {
+              "name": "description",
+              "kind": "text",
+              "positional": false,
+              "option": "--description",
+              "required": false,
+              "help": "Description for save action"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "network",
+      "module": "network",
+      "style": "subparsers",
+      "shared_args": [
+        {
+          "name": "redact_ips",
+          "kind": "flag",
+          "positional": false,
+          "option": "--redact-ips",
+          "required": false,
+          "help": "Hide the host part of IP and MAC addresses"
+        }
+      ],
+      "actions": [
+        {
+          "action": "list ports",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "identity",
+              "kind": "flag",
+              "positional": false,
+              "option": "--identity",
+              "required": false,
+              "help": "Include each process's exact start time and command line (needed to approve a kill; may contain secrets)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list connections",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "identity",
+              "kind": "flag",
+              "positional": false,
+              "option": "--identity",
+              "required": false,
+              "help": "Include each process's exact start time and command line (needed to approve a kill; may contain secrets)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list bandwidth",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "limit",
+              "kind": "text",
+              "positional": false,
+              "option": "--limit",
+              "required": false,
+              "help": "",
+              "default": 10
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list devices",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "limit",
+              "kind": "int",
+              "positional": false,
+              "option": "--limit",
+              "required": false,
+              "help": "",
+              "default": 20
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list hosts",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": false,
+              "help": "",
+              "default": "/etc/hosts"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show process",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "pid",
+              "kind": "int",
+              "positional": false,
+              "option": "--pid",
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show traffic",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "limit",
+              "kind": "text",
+              "positional": false,
+              "option": "--limit",
+              "required": false,
+              "help": "",
+              "default": 10
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show dns",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights for this command"
+            },
+            {
+              "name": "count",
+              "kind": "text",
+              "positional": false,
+              "option": "--count",
+              "required": false,
+              "help": "",
+              "default": 20
+            },
+            {
+              "name": "duration",
+              "kind": "text",
+              "positional": false,
+              "option": "--duration",
+              "required": false,
+              "help": "",
+              "default": 30
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show http",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights for this command"
+            },
+            {
+              "name": "count",
+              "kind": "text",
+              "positional": false,
+              "option": "--count",
+              "required": false,
+              "help": "",
+              "default": 50
+            },
+            {
+              "name": "duration",
+              "kind": "text",
+              "positional": false,
+              "option": "--duration",
+              "required": false,
+              "help": "",
+              "default": 30
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "check domain",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "host",
+              "kind": "text",
+              "positional": false,
+              "option": "--host",
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "kill process",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Print the exact command and change nothing"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token (without one you are asked)"
+            },
+            {
+              "name": "pid",
+              "kind": "int",
+              "positional": false,
+              "option": "--pid",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "signal",
+              "kind": "choice",
+              "positional": false,
+              "option": "--signal",
+              "required": false,
+              "help": "",
+              "choices": [
+                "KILL",
+                "TERM"
+              ],
+              "default": "TERM"
+            },
+            {
+              "name": "expected_identity",
+              "kind": "text",
+              "positional": false,
+              "option": "--expected-identity",
+              "required": false,
+              "help": "Start time and command line from `show process`; required to run, and the approval is bound to it",
+              "default": ""
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights if the process belongs to another user"
+            },
+            {
+              "name": "allow_system",
+              "kind": "flag",
+              "positional": false,
+              "option": "--allow-system",
+              "required": false,
+              "help": "Allow signalling core macOS processes and this command's parent"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "run scan",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights for this command"
+            },
+            {
+              "name": "yes",
+              "kind": "flag",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Confirm that this probes other hosts"
+            },
+            {
+              "name": "target",
+              "kind": "text",
+              "positional": false,
+              "option": "--target",
+              "required": false,
+              "help": "Subnet or host (default: your local /24)"
+            },
+            {
+              "name": "ports",
+              "kind": "text",
+              "positional": false,
+              "option": "--ports",
+              "required": false,
+              "help": "",
+              "default": "554,80,8080,8899"
+            },
+            {
+              "name": "scan_type",
+              "kind": "choice",
+              "positional": false,
+              "option": "--scan-type",
+              "required": false,
+              "help": "",
+              "choices": [
+                "cameras",
+                "default"
+              ],
+              "default": "default"
+            },
+            {
+              "name": "ping_scan",
+              "kind": "flag",
+              "positional": false,
+              "option": "--ping-scan",
+              "required": false,
+              "help": "Host discovery only (nmap -sn)"
+            },
+            {
+              "name": "check_http",
+              "kind": "flag",
+              "positional": false,
+              "option": "--check-http",
+              "required": false,
+              "help": "Also request / from each host found"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "run camera-sweep",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "yes",
+              "kind": "flag",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Confirm that this probes other hosts"
+            },
+            {
+              "name": "target",
+              "kind": "text",
+              "positional": false,
+              "option": "--target",
+              "required": false,
+              "help": "Subnet (default: your local /24)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "capture traffic",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights for this command"
+            },
+            {
+              "name": "count",
+              "kind": "text",
+              "positional": false,
+              "option": "--count",
+              "required": false,
+              "help": "",
+              "default": 100
+            },
+            {
+              "name": "duration",
+              "kind": "text",
+              "positional": false,
+              "option": "--duration",
+              "required": false,
+              "help": "",
+              "default": 60
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "pcap path (default: a new file under ~/.sudolens)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "watch traffic",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask macOS for administrator rights for this command"
+            },
+            {
+              "name": "duration",
+              "kind": "text",
+              "positional": false,
+              "option": "--duration",
+              "required": false,
+              "help": "",
+              "default": 30
+            },
+            {
+              "name": "filter",
+              "kind": "text",
+              "positional": false,
+              "option": "--filter",
+              "required": false,
+              "help": "BPF filter expression",
+              "default": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "block hosts",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Print the exact command and change nothing"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token (without one you are asked)"
+            },
+            {
+              "name": "domains",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "",
+              "multi": true
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": false,
+              "help": "Hosts file; administrator rights are only used for /etc/hosts",
+              "default": "/etc/hosts"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "reset hosts",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Print the exact command and change nothing"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token (without one you are asked)"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": false,
+              "help": "",
+              "default": "/etc/hosts"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "restore hosts",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Hide the host part of IP and MAC addresses"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Print the exact command and change nothing"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token (without one you are asked)"
+            },
+            {
+              "name": "backup",
+              "kind": "text",
+              "positional": false,
+              "option": "--backup",
+              "required": false,
+              "help": "Backup file name from the sudolens backups folder"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": false,
+              "help": "",
+              "default": "/etc/hosts"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "persistence",
+      "module": "persistence",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "list",
+          "args": [
+            {
+              "name": "include_system",
+              "kind": "flag",
+              "positional": false,
+              "option": "--include-system",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "managed",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "login-items",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "agents",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "daemons",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "cron",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "running",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disabled",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "inventory",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit",
+          "args": [
+            {
+              "name": "interactive",
+              "kind": "flag",
+              "positional": false,
+              "option": "--interactive",
+              "required": false,
+              "help": "Review findings individually"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "summary",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "comprehensive-audit",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "search",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Search term"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "enable",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disable",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "start",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "pause",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "agent-add",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": true,
+              "help": "Application or executable path"
+            },
+            {
+              "name": "program_arg",
+              "kind": "text",
+              "positional": false,
+              "option": "--program-arg",
+              "required": false,
+              "help": "Repeat for each argument",
+              "default": [],
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "agent-remove",
+          "args": [
+            {
+              "name": "label",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Current-user LaunchAgent label"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "login-add",
+          "args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": false,
+              "option": "--name",
+              "required": true,
+              "help": "Login item name"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": true,
+              "help": "Application or executable path"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "login-remove",
+          "args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": false,
+              "option": "--name",
+              "required": true,
+              "help": "Login item name"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview without changing anything"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Single-use approval for this exact change"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "firewall",
+      "module": "firewall",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "status",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "set",
+          "args": [
+            {
+              "name": "option",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "",
+              "choices": [
+                "allows_signed",
+                "allows_signed_app",
+                "block_all",
+                "enabled",
+                "stealth_mode"
+              ]
+            },
+            {
+              "name": "value",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "",
+              "choices": [
+                "off",
+                "on"
+              ]
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the command that would run; change nothing"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "app",
+          "args": [
+            {
+              "name": "operation",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "",
+              "choices": [
+                "add",
+                "block",
+                "remove",
+                "unblock"
+              ]
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the command that would run; change nothing"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "fswatch",
+      "module": "fswatch",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "path",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Folder to watch, search, list or audit; file to diff"
+        },
+        {
+          "name": "seconds",
+          "kind": "int",
+          "positional": false,
+          "option": "--seconds",
+          "required": false,
+          "help": "recent: look-back window (default 60); watch: stop after this long"
+        },
+        {
+          "name": "days",
+          "kind": "int",
+          "positional": false,
+          "option": "--days",
+          "required": false,
+          "help": "new: look-back days (default 1); audit: default 7"
+        },
+        {
+          "name": "system",
+          "kind": "flag",
+          "positional": false,
+          "option": "--system",
+          "required": false,
+          "help": "watch: watch the persistence and system folders"
+        },
+        {
+          "name": "trace",
+          "kind": "flag",
+          "positional": false,
+          "option": "--trace",
+          "required": false,
+          "help": "recent: use fs_usage to name the process; asks for approval, then for your administrator password"
+        },
+        {
+          "name": "update_baseline",
+          "kind": "flag",
+          "positional": false,
+          "option": "--update-baseline",
+          "required": false,
+          "help": "diff: save the current file as the baseline"
+        },
+        {
+          "name": "yes",
+          "kind": "text",
+          "positional": false,
+          "option": "--yes",
+          "required": false,
+          "help": "Approval token for --trace (the TUI supplies it)"
+        }
+      ],
+      "actions": [
+        {
+          "action": "watch",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "recent",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "new",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "diff",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "audit",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "scan",
+      "module": "scanner",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "path",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Path to verify/signature check"
+        }
+      ],
+      "actions": [
+        {
+          "action": "quick",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "deep",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "suspicious",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "verify",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "signature",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "permissions",
+      "module": "tcc",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "service",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "TCC service name or alias"
+        },
+        {
+          "name": "client",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Bundle ID or path client"
+        },
+        {
+          "name": "service_filter",
+          "kind": "text",
+          "positional": false,
+          "option": "--service",
+          "required": false,
+          "help": "Filter list by TCC service name or alias"
+        },
+        {
+          "name": "client_filter",
+          "kind": "text",
+          "positional": false,
+          "option": "--client",
+          "required": false,
+          "help": "Filter list/show by bundle ID or path"
+        },
+        {
+          "name": "output",
+          "kind": "text",
+          "positional": false,
+          "option": "--output",
+          "required": false,
+          "help": "Backup output JSON file"
+        },
+        {
+          "name": "scope",
+          "kind": "choice",
+          "positional": false,
+          "option": "--scope",
+          "required": false,
+          "help": "TCC database scope",
+          "choices": [
+            "both",
+            "system",
+            "user"
+          ],
+          "default": "both"
+        },
+        {
+          "name": "db_path",
+          "kind": "text",
+          "positional": false,
+          "option": "--db-path",
+          "required": false,
+          "help": "Read a specific TCC.db path"
+        }
+      ],
+      "actions": [
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "show",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "reset",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "backup",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "restore",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "audit",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "audit",
+      "module": "rules",
+      "style": "single",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "",
+          "args": [
+            {
+              "name": "facts",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Path to facts JSON, or '-' for stdin.",
+              "default": "-"
+            },
+            {
+              "name": "profile",
+              "kind": "choice",
+              "positional": false,
+              "option": "--profile",
+              "required": false,
+              "help": "Built-in audit profile to evaluate.",
+              "choices": [
+                "developer",
+                "enterprise",
+                "high_security",
+                "personal"
+              ],
+              "default": "personal"
+            },
+            {
+              "name": "format",
+              "kind": "choice",
+              "positional": false,
+              "option": "--format",
+              "required": false,
+              "help": "Output format.",
+              "choices": [
+                "json",
+                "table"
+              ],
+              "default": "table"
+            },
+            {
+              "name": "format",
+              "kind": "text",
+              "positional": false,
+              "option": "--json",
+              "required": false,
+              "help": "Same as --format json (the global sudolens --json flag maps here)."
+            },
+            {
+              "name": "categories",
+              "kind": "text",
+              "positional": false,
+              "option": "--category",
+              "required": false,
+              "help": "Limit evaluation to a category. May be repeated.",
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "minimum_severity",
+              "kind": "choice",
+              "positional": false,
+              "option": "--minimum-severity",
+              "required": false,
+              "help": "Override the profile minimum severity.",
+              "choices": [
+                "critical",
+                "high",
+                "info",
+                "low",
+                "medium"
+              ]
+            },
+            {
+              "name": "collect",
+              "kind": "flag",
+              "positional": false,
+              "option": "--collect",
+              "required": false,
+              "help": "Collect facts from this Mac now (as 'sudolens interrogate' would) instead of reading them."
+            },
+            {
+              "name": "list_profiles",
+              "kind": "flag",
+              "positional": false,
+              "option": "--list-profiles",
+              "required": false,
+              "help": "Print built-in profile definitions and exit."
+            }
+          ],
+          "args_source": "parser"
+        }
+      ]
+    },
+    {
+      "group": "fix",
+      "module": "fix",
+      "style": "single",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "plan",
+          "args": [
+            {
+              "name": "scope",
+              "kind": "choice",
+              "positional": false,
+              "option": "--scope",
+              "required": false,
+              "help": "What to fix; repeat for several (default: rules)",
+              "choices": [
+                "deps",
+                "permissions",
+                "rules",
+                "shell",
+                "terminal"
+              ],
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "safety",
+              "kind": "choice",
+              "positional": false,
+              "option": "--safety",
+              "required": false,
+              "help": "Highest safety level to include and execute",
+              "choices": [
+                "destructive",
+                "high",
+                "low",
+                "medium"
+              ],
+              "default": "destructive"
+            },
+            {
+              "name": "findings",
+              "kind": "text",
+              "positional": false,
+              "option": "--findings",
+              "required": false,
+              "help": "Findings JSON for the rules scope (default: audit this Mac now)"
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write the result to a file"
+            }
+          ],
+          "args_source": "parser (mode)"
+        },
+        {
+          "action": "apply",
+          "args": [
+            {
+              "name": "scope",
+              "kind": "choice",
+              "positional": false,
+              "option": "--scope",
+              "required": false,
+              "help": "What to fix; repeat for several (default: rules)",
+              "choices": [
+                "deps",
+                "permissions",
+                "rules",
+                "shell",
+                "terminal"
+              ],
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "safety",
+              "kind": "choice",
+              "positional": false,
+              "option": "--safety",
+              "required": false,
+              "help": "Highest safety level to include and execute",
+              "choices": [
+                "destructive",
+                "high",
+                "low",
+                "medium"
+              ],
+              "default": "destructive"
+            },
+            {
+              "name": "findings",
+              "kind": "text",
+              "positional": false,
+              "option": "--findings",
+              "required": false,
+              "help": "Findings JSON for the rules scope (default: audit this Mac now)"
+            },
+            {
+              "name": "plan_file",
+              "kind": "text",
+              "positional": false,
+              "option": "--plan-file",
+              "required": false,
+              "help": "Use this plan JSON instead of building one ('-' reads stdin)"
+            },
+            {
+              "name": "plan_stdin",
+              "kind": "flag",
+              "positional": false,
+              "option": "--plan-stdin",
+              "required": false,
+              "help": "Read a plan from stdin (a preview only; needs --plan-file -)"
+            },
+            {
+              "name": "approval_bundle_stdin",
+              "kind": "flag",
+              "positional": false,
+              "option": "--approval-bundle-stdin",
+              "required": false,
+              "help": "Read {plan, approvals:{action_id:token}} from stdin (needs --apply and --plan-file -)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "With --apply: show what would run, run nothing"
+            },
+            {
+              "name": "allow_high_risk",
+              "kind": "flag",
+              "positional": false,
+              "option": "--allow-high-risk",
+              "required": false,
+              "help": "Allow high or destructive actions to run"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token (repeat for several actions); a bare --yes never authorizes",
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write the result to a file"
+            }
+          ],
+          "args_source": "parser (mode)"
+        },
+        {
+          "action": "approve",
+          "args": [
+            {
+              "name": "approve",
+              "kind": "text",
+              "positional": false,
+              "option": "--approve",
+              "required": false,
+              "help": "Mint an approval token for one action of --plan-file"
+            },
+            {
+              "name": "plan_file",
+              "kind": "text",
+              "positional": false,
+              "option": "--plan-file",
+              "required": false,
+              "help": "Use this plan JSON instead of building one ('-' reads stdin)"
+            },
+            {
+              "name": "plan_stdin",
+              "kind": "flag",
+              "positional": false,
+              "option": "--plan-stdin",
+              "required": false,
+              "help": "Read a plan from stdin (a preview only; needs --plan-file -)"
+            },
+            {
+              "name": "ttl",
+              "kind": "int",
+              "positional": false,
+              "option": "--ttl",
+              "required": false,
+              "help": "With --approve: token lifetime in seconds",
+              "default": 300
+            }
+          ],
+          "args_source": "parser (mode)"
+        }
+      ]
+    },
+    {
+      "group": "doctor",
+      "module": "doctor",
+      "style": "single",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "",
+          "args": [
+            {
+              "name": "deps",
+              "kind": "flag",
+              "positional": false,
+              "option": "--deps",
+              "required": false,
+              "help": "Dependencies only"
+            },
+            {
+              "name": "paths",
+              "kind": "flag",
+              "positional": false,
+              "option": "--paths",
+              "required": false,
+              "help": "PATH and sudolens state folder only"
+            },
+            {
+              "name": "package",
+              "kind": "text",
+              "positional": false,
+              "option": "--package",
+              "required": false,
+              "help": "With --deps: check one package (exit 1 when it is not installed)"
+            }
+          ],
+          "args_source": "parser"
+        }
+      ]
+    },
+    {
+      "group": "report",
+      "module": "report",
+      "style": "single",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "",
+          "args": [
+            {
+              "name": "facts",
+              "kind": "text",
+              "positional": false,
+              "option": "--facts",
+              "required": true,
+              "help": "Path to facts JSON"
+            },
+            {
+              "name": "findings",
+              "kind": "text",
+              "positional": false,
+              "option": "--findings",
+              "required": true,
+              "help": "Path to findings JSON"
+            },
+            {
+              "name": "plan",
+              "kind": "text",
+              "positional": false,
+              "option": "--plan",
+              "required": false,
+              "help": "Optional remediation plan JSON"
+            },
+            {
+              "name": "format",
+              "kind": "choice",
+              "positional": false,
+              "option": "--format",
+              "required": true,
+              "help": "Output format",
+              "choices": [
+                "json",
+                "md"
+              ]
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": true,
+              "help": "Output file path"
+            }
+          ],
+          "args_source": "parser"
+        }
+      ]
+    },
+    {
+      "group": "workflow",
+      "module": "workflows",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show",
+          "args": [
+            {
+              "name": "workflow",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Workflow id"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "run",
+          "args": [
+            {
+              "name": "workflow",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Workflow id"
+            },
+            {
+              "name": "execute",
+              "kind": "flag",
+              "positional": false,
+              "option": "--execute",
+              "required": false,
+              "help": "Run the steps of a saved workflow (preview otherwise)"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview only, even with --execute"
+            },
+            {
+              "name": "no_reason",
+              "kind": "flag",
+              "positional": false,
+              "option": "--no-reason",
+              "required": false,
+              "help": "Skip the reasoning summary (built-in workflows)"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token for a run that needs approval",
+              "multi": true,
+              "repeat": true
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "define",
+          "args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "steps",
+              "kind": "text",
+              "positional": false,
+              "option": "--steps",
+              "required": true,
+              "help": "sudolens commands separated by \"|\", e.g. \"network list ports | tools run scan quick\""
+            },
+            {
+              "name": "description",
+              "kind": "text",
+              "positional": false,
+              "option": "--description",
+              "required": false,
+              "help": "",
+              "default": ""
+            },
+            {
+              "name": "force",
+              "kind": "flag",
+              "positional": false,
+              "option": "--force",
+              "required": false,
+              "help": "Replace an existing saved workflow"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "delete",
+          "args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "export",
+          "args": [
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "file",
+              "kind": "text",
+              "positional": false,
+              "option": "--file",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "force",
+              "kind": "flag",
+              "positional": false,
+              "option": "--force",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "import",
+          "args": [
+            {
+              "name": "file",
+              "kind": "text",
+              "positional": false,
+              "option": "--file",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": false,
+              "option": "--name",
+              "required": false,
+              "help": "Save under this name instead of the file's"
+            },
+            {
+              "name": "force",
+              "kind": "flag",
+              "positional": false,
+              "option": "--force",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "snapshot",
+      "module": "snapshot",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "name",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Snapshot name"
+        },
+        {
+          "name": "interval",
+          "kind": "int",
+          "positional": false,
+          "option": "--interval",
+          "required": false,
+          "help": "Watch interval in seconds",
+          "default": 300
+        },
+        {
+          "name": "auto_restore",
+          "kind": "flag",
+          "positional": false,
+          "option": "--auto-restore",
+          "required": false,
+          "help": "Auto-restore on drift"
+        },
+        {
+          "name": "include_network",
+          "kind": "flag",
+          "positional": false,
+          "option": "--include-network",
+          "required": false,
+          "help": "Include network state"
+        },
+        {
+          "name": "include_startup",
+          "kind": "flag",
+          "positional": false,
+          "option": "--include-startup",
+          "required": false,
+          "help": "Include startup items"
+        },
+        {
+          "name": "dry_run",
+          "kind": "flag",
+          "positional": false,
+          "option": "--dry-run",
+          "required": false,
+          "help": "Preview changes"
+        },
+        {
+          "name": "force",
+          "kind": "flag",
+          "positional": false,
+          "option": "--force",
+          "required": false,
+          "help": "Skip confirmation"
+        }
+      ],
+      "actions": [
+        {
+          "action": "capture",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "diff",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "restore",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "watch",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "delete",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "sharing",
+      "module": "sharing",
+      "style": "subparsers",
+      "shared_args": [
+        {
+          "name": "dry_run",
+          "kind": "flag",
+          "positional": false,
+          "option": "--dry-run",
+          "required": false,
+          "help": ""
+        }
+      ],
+      "actions": [
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "status",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "add",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the privileged command without running it"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": false,
+              "option": "--name",
+              "required": false,
+              "help": "Share name (default: the folder name)"
+            },
+            {
+              "name": "guest",
+              "kind": "flag",
+              "positional": false,
+              "option": "--guest",
+              "required": false,
+              "help": "Allow guest access"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to the resolved path, name and guest flag"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "remove",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the privileged command without running it"
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disable guest",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the privileged command without running it"
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disable all",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the privileged command without running it"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token for this action"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "elevated",
+      "module": "elevated_audit",
+      "style": "subparsers",
+      "shared_args": [
+        {
+          "name": "redact_ips",
+          "kind": "flag",
+          "positional": false,
+          "option": "--redact-ips",
+          "required": false,
+          "help": "==SUPPRESS=="
+        }
+      ],
+      "actions": [
+        {
+          "action": "sudoers",
+          "args": [
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask for administrator rights for this one read-only operation"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to this operation's exact command"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the exact command; run nothing"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "filevault",
+          "args": [
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask for administrator rights for this one read-only operation"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to this operation's exact command"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the exact command; run nothing"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "secure-token",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "pf-rules",
+          "args": [
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Ask for administrator rights for this one read-only operation"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to this operation's exact command"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the exact command; run nothing"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "security",
+      "module": "security",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "key",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Setting key"
+        },
+        {
+          "name": "value",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "Setting value"
+        }
+      ],
+      "actions": [
+        {
+          "action": "status",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "lock",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "sleep",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "set",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "computer-sleep",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "ai",
+      "module": "ai",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "ask",
+          "args": [
+            {
+              "name": "model",
+              "kind": "text",
+              "positional": false,
+              "option": "--model",
+              "required": false,
+              "help": "LLM model name"
+            },
+            {
+              "name": "provider",
+              "kind": "choice",
+              "positional": false,
+              "option": "--provider",
+              "required": false,
+              "help": "Force a specific LLM provider",
+              "choices": [
+                "apfel",
+                "auto",
+                "custom",
+                "deepseek",
+                "groq",
+                "local",
+                "ollama",
+                "openai",
+                "openrouter",
+                "openvino",
+                "together"
+              ]
+            },
+            {
+              "name": "openvino_device",
+              "kind": "text",
+              "positional": false,
+              "option": "--openvino-device",
+              "required": false,
+              "help": "OpenVINO device to use (AUTO, CPU, GPU, NPU, USB)"
+            },
+            {
+              "name": "prompt",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "The question",
+              "multi": true
+            },
+            {
+              "name": "text",
+              "kind": "text",
+              "positional": false,
+              "option": "--text",
+              "required": false,
+              "help": "The question (alternative to the positional)"
+            },
+            {
+              "name": "data",
+              "kind": "text",
+              "positional": false,
+              "option": "--data",
+              "required": false,
+              "help": "File to attach as data context"
+            },
+            {
+              "name": "context",
+              "kind": "flag",
+              "positional": false,
+              "option": "--context",
+              "required": false,
+              "help": "Attach live system diagnostics (masked); on by default only for a provider on this Mac"
+            },
+            {
+              "name": "context",
+              "kind": "flag",
+              "positional": false,
+              "option": "--no-context",
+              "required": false,
+              "help": "Do not attach live system diagnostics",
+              "default": true
+            },
+            {
+              "name": "evidence",
+              "kind": "flag",
+              "positional": false,
+              "option": "--evidence",
+              "required": false,
+              "help": "Reason over --facts/--findings/--plan files (no question)"
+            },
+            {
+              "name": "facts",
+              "kind": "text",
+              "positional": false,
+              "option": "--facts",
+              "required": false,
+              "help": "Facts JSON file (with --evidence)"
+            },
+            {
+              "name": "findings",
+              "kind": "text",
+              "positional": false,
+              "option": "--findings",
+              "required": false,
+              "help": "Findings JSON file (with --evidence)"
+            },
+            {
+              "name": "plan",
+              "kind": "text",
+              "positional": false,
+              "option": "--plan",
+              "required": false,
+              "help": "Remediation plan JSON file (with --evidence)"
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write the evidence reasoning to a file (with --evidence)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "watch",
+          "args": [
+            {
+              "name": "model",
+              "kind": "text",
+              "positional": false,
+              "option": "--model",
+              "required": false,
+              "help": "LLM model name"
+            },
+            {
+              "name": "provider",
+              "kind": "choice",
+              "positional": false,
+              "option": "--provider",
+              "required": false,
+              "help": "Force a specific LLM provider",
+              "choices": [
+                "apfel",
+                "custom",
+                "deepseek",
+                "groq",
+                "ollama",
+                "openai",
+                "openrouter",
+                "openvino",
+                "together"
+              ]
+            },
+            {
+              "name": "openvino_device",
+              "kind": "text",
+              "positional": false,
+              "option": "--openvino-device",
+              "required": false,
+              "help": "OpenVINO device to use (AUTO, CPU, GPU, NPU, USB)"
+            },
+            {
+              "name": "interval",
+              "kind": "int",
+              "positional": false,
+              "option": "--interval",
+              "required": false,
+              "help": "",
+              "default": 60
+            },
+            {
+              "name": "modules",
+              "kind": "text",
+              "positional": false,
+              "option": "--modules",
+              "required": false,
+              "help": "Dotted sudolens commands, e.g. network.list.connections",
+              "multi": true
+            },
+            {
+              "name": "iterations",
+              "kind": "int",
+              "positional": false,
+              "option": "--iterations",
+              "required": false,
+              "help": "Stop after this many rounds"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "devices",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "configure",
+          "args": [
+            {
+              "name": "provider",
+              "kind": "choice",
+              "positional": false,
+              "option": "--provider",
+              "required": false,
+              "help": "Provider to configure",
+              "choices": [
+                "apfel",
+                "custom",
+                "deepseek",
+                "groq",
+                "ollama",
+                "openai",
+                "openrouter",
+                "openvino",
+                "together"
+              ]
+            },
+            {
+              "name": "model",
+              "kind": "text",
+              "positional": false,
+              "option": "--model",
+              "required": false,
+              "help": "LLM model name"
+            },
+            {
+              "name": "base_url",
+              "kind": "text",
+              "positional": false,
+              "option": "--base-url",
+              "required": false,
+              "help": "Base URL for a custom OpenAI-compatible provider"
+            },
+            {
+              "name": "api_key_stdin",
+              "kind": "flag",
+              "positional": false,
+              "option": "--api-key-stdin",
+              "required": false,
+              "help": "Read an API key from stdin; never from argv"
+            },
+            {
+              "name": "save_keychain",
+              "kind": "flag",
+              "positional": false,
+              "option": "--save-keychain",
+              "required": false,
+              "help": "Save the stdin API key to macOS Keychain"
+            },
+            {
+              "name": "allow_cloud",
+              "kind": "flag",
+              "positional": false,
+              "option": "--allow-cloud",
+              "required": false,
+              "help": "Turn local_only off so a cloud provider can be used"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "test",
+          "args": [
+            {
+              "name": "provider",
+              "kind": "choice",
+              "positional": false,
+              "option": "--provider",
+              "required": true,
+              "help": "",
+              "choices": [
+                "apfel",
+                "custom",
+                "deepseek",
+                "groq",
+                "ollama",
+                "openai",
+                "openrouter",
+                "openvino",
+                "together"
+              ]
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "health",
+      "module": "health",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "",
+          "args": [],
+          "args_source": "parser"
+        },
+        {
+          "action": "memory",
+          "args": [],
+          "args_source": "subparser"
+        },
+        {
+          "action": "jobs",
+          "args": [
+            {
+              "name": "domain",
+              "kind": "choice",
+              "positional": false,
+              "option": "--domain",
+              "required": false,
+              "help": "",
+              "choices": [
+                "system",
+                "user"
+              ]
+            },
+            {
+              "name": "verdict",
+              "kind": "choice",
+              "positional": false,
+              "option": "--verdict",
+              "required": false,
+              "help": "",
+              "choices": [
+                "CRASH-LOOPING",
+                "DEAD-PIDFILE",
+                "NOT-RUNNING",
+                "ONESHOT-OK",
+                "RUNNING",
+                "UNKNOWN"
+              ]
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "disk",
+          "args": [
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": false,
+              "option": "--path",
+              "required": false,
+              "help": "Also measure the largest direct subdirectories here"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "watch",
+          "args": [
+            {
+              "name": "interval",
+              "kind": "int",
+              "positional": false,
+              "option": "--interval",
+              "required": false,
+              "help": "Seconds between samples",
+              "default": 5
+            },
+            {
+              "name": "duration",
+              "kind": "int",
+              "positional": false,
+              "option": "--duration",
+              "required": false,
+              "help": "Maximum seconds to sample"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "forensics",
+      "module": "forensics",
+      "style": "subparsers",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "scan",
+          "args": [
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Target path or mount point (e.g. /Volumes/NO NAME)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "inspect",
+          "args": [
+            {
+              "name": "file",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Path to a file or a ._* AppleDouble file"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "correlate",
+          "args": [
+            {
+              "name": "volume",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Volume mount point (e.g. /Volumes/NO NAME)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "spotlight",
+          "args": [
+            {
+              "name": "volume",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Volume mount point (e.g. /Volumes/NO NAME)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "artifacts",
+          "args": [
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Volume or folder to examine"
+            },
+            {
+              "name": "type",
+              "kind": "choice",
+              "positional": false,
+              "option": "--type",
+              "required": false,
+              "help": "Artifact type to include; repeat for several (default: appledouble and ds-store). quarantine removes the Gatekeeper download flag and is never included implicitly",
+              "choices": [
+                "appledouble",
+                "ds-store",
+                "quarantine",
+                "spotlight",
+                "xattr"
+              ],
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "older_than",
+              "kind": "int",
+              "positional": false,
+              "option": "--older-than",
+              "required": false,
+              "help": "Only artifacts last modified at least DAYS ago"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "clean",
+          "args": [
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "Volume or folder to clean (system locations are refused)"
+            },
+            {
+              "name": "type",
+              "kind": "choice",
+              "positional": false,
+              "option": "--type",
+              "required": false,
+              "help": "Artifact type to include; repeat for several (default: appledouble and ds-store). quarantine removes the Gatekeeper download flag and is never included implicitly",
+              "choices": [
+                "appledouble",
+                "ds-store",
+                "quarantine",
+                "spotlight",
+                "xattr"
+              ],
+              "multi": true,
+              "repeat": true
+            },
+            {
+              "name": "older_than",
+              "kind": "int",
+              "positional": false,
+              "option": "--older-than",
+              "required": false,
+              "help": "Only artifacts last modified at least DAYS ago"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Preview only (this is already the default)"
+            },
+            {
+              "name": "apply",
+              "kind": "flag",
+              "positional": false,
+              "option": "--apply",
+              "required": false,
+              "help": "Actually clean; needs --confirm and approval"
+            },
+            {
+              "name": "confirm",
+              "kind": "text",
+              "positional": false,
+              "option": "--confirm",
+              "required": false,
+              "help": "Repeat the exact target path to authorize --apply"
+            },
+            {
+              "name": "permanent",
+              "kind": "flag",
+              "positional": false,
+              "option": "--permanent",
+              "required": false,
+              "help": "Remove permanently instead of moving to the Trash"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to this exact plan (the TUI supplies it)"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "identity",
+      "module": "identity",
+      "style": "subparsers",
+      "shared_args": [
+        {
+          "name": "redact_ips",
+          "kind": "flag",
+          "positional": false,
+          "option": "--redact-ips",
+          "required": false,
+          "help": "Mask remote addresses"
+        }
+      ],
+      "actions": [
+        {
+          "action": "list users",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "all",
+              "kind": "flag",
+              "positional": false,
+              "option": "--all",
+              "required": false,
+              "help": "Include service accounts"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list groups",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "all",
+              "kind": "flag",
+              "positional": false,
+              "option": "--all",
+              "required": false,
+              "help": "Include system groups"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list members",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list ssh-keys",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list authorized-keys",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list keychains",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "credentials",
+              "kind": "flag",
+              "positional": false,
+              "option": "--credentials",
+              "required": false,
+              "help": "Also list plaintext credential files (metadata only)"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "list sessions",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "limit",
+              "kind": "int",
+              "positional": false,
+              "option": "--limit",
+              "required": false,
+              "help": "How many past logins to read",
+              "default": 20
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show user",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show group",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "show permissions",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "path",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "A path to inspect instead of the default set"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit users",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit groups",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit sudo",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "elevate",
+              "kind": "flag",
+              "positional": false,
+              "option": "--elevate",
+              "required": false,
+              "help": "Read sudoers as administrator (read-only; asks for approval and a password)"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to the exact read command"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show the exact administrator command; run nothing"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit permissions",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit ssh",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "audit keychain",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            }
+          ],
+          "args_source": "subparser"
+        },
+        {
+          "action": "fix",
+          "args": [
+            {
+              "name": "redact_ips",
+              "kind": "flag",
+              "positional": false,
+              "option": "--redact-ips",
+              "required": false,
+              "help": "Mask remote addresses"
+            },
+            {
+              "name": "target",
+              "kind": "choice",
+              "positional": true,
+              "option": null,
+              "required": false,
+              "help": "Which audit's findings to remediate",
+              "choices": [
+                "groups",
+                "keychain",
+                "permissions",
+                "ssh",
+                "sudo",
+                "users"
+              ]
+            },
+            {
+              "name": "every",
+              "kind": "flag",
+              "positional": false,
+              "option": "--all",
+              "required": false,
+              "help": "Every target"
+            },
+            {
+              "name": "apply",
+              "kind": "flag",
+              "positional": false,
+              "option": "--apply",
+              "required": false,
+              "help": "Make the automatic changes (default is a dry run); needs approval"
+            },
+            {
+              "name": "yes",
+              "kind": "text",
+              "positional": false,
+              "option": "--yes",
+              "required": false,
+              "help": "Approval token bound to the planned changes (see the confirmation)"
+            }
+          ],
+          "args_source": "subparser"
+        }
+      ]
+    },
+    {
+      "group": "terminal",
+      "module": "iterm2_audit",
+      "style": "flat",
+      "shared_args": [
+        {
+          "name": "setting",
+          "kind": "choice",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "setting to change",
+          "choices": [
+            "clipboard_read",
+            "clipboard_write",
+            "escape_profile_change",
+            "python_api",
+            "secure_keyboard_entry",
+            "warn_multiline_paste",
+            "warn_newline_paste"
+          ]
+        },
+        {
+          "name": "value",
+          "kind": "text",
+          "positional": true,
+          "option": null,
+          "required": false,
+          "help": "new preference (see 'status' for choices)"
+        },
+        {
+          "name": "dry_run",
+          "kind": "flag",
+          "positional": false,
+          "option": "--dry-run",
+          "required": false,
+          "help": "apply: show what would change"
+        },
+        {
+          "name": "yes",
+          "kind": "text",
+          "positional": false,
+          "option": "--yes",
+          "required": false,
+          "help": "apply: approval token"
+        }
+      ],
+      "actions": [
+        {
+          "action": "status",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "set",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "reset",
+          "args": [],
+          "args_source": "unassigned"
+        },
+        {
+          "action": "apply",
+          "args": [],
+          "args_source": "unassigned"
+        }
+      ]
+    },
+    {
+      "group": "shell",
+      "module": "main",
+      "style": "main",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "audit",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show findings only, without prompting to apply fixes"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--fix",
+              "required": false,
+              "help": "Apply repairs for --scope without prompting (default: auto_safe)",
+              "default": true
+            },
+            {
+              "name": "profile",
+              "kind": "choice",
+              "positional": false,
+              "option": "--profile",
+              "required": false,
+              "help": "Audit profile (default: personal)",
+              "choices": [
+                "developer",
+                "enterprise",
+                "high_security",
+                "personal"
+              ],
+              "default": "personal"
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write findings to file instead of stdout"
+            },
+            {
+              "name": "fix_only",
+              "kind": "flag",
+              "positional": false,
+              "option": "--fix-only",
+              "required": false,
+              "help": "Only apply repairs, skip audit"
+            },
+            {
+              "name": "categories",
+              "kind": "choice",
+              "positional": false,
+              "option": "--categories",
+              "required": false,
+              "help": "Audit categories to include (default: all)",
+              "choices": [
+                "completion",
+                "executable",
+                "package_manager",
+                "path",
+                "symlink",
+                "zsh_startup"
+              ],
+              "multi": true
+            },
+            {
+              "name": "no_confirm",
+              "kind": "flag",
+              "positional": false,
+              "option": "--no-confirm",
+              "required": false,
+              "help": "Skip confirmation prompts for guided repairs"
+            },
+            {
+              "name": "scope",
+              "kind": "choice",
+              "positional": false,
+              "option": "--scope",
+              "required": false,
+              "help": "Repair class to apply with --fix, and the default menu choice (default: auto_safe)",
+              "choices": [
+                "advisory",
+                "all",
+                "auto_safe",
+                "guided"
+              ],
+              "default": "auto_safe"
+            },
+            {
+              "name": "ai",
+              "kind": "flag",
+              "positional": false,
+              "option": "--ai",
+              "required": false,
+              "help": "Offer guided-with-AI repairs (the model proposes each edit, you approve)"
+            }
+          ],
+          "args_source": "module:shell_audit_cli"
+        },
+        {
+          "action": "repair",
+          "args": [
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--dry-run",
+              "required": false,
+              "help": "Show findings only, without prompting to apply fixes"
+            },
+            {
+              "name": "dry_run",
+              "kind": "flag",
+              "positional": false,
+              "option": "--fix",
+              "required": false,
+              "help": "Apply repairs for --scope without prompting (default: auto_safe)",
+              "default": true
+            },
+            {
+              "name": "profile",
+              "kind": "choice",
+              "positional": false,
+              "option": "--profile",
+              "required": false,
+              "help": "Audit profile (default: personal)",
+              "choices": [
+                "developer",
+                "enterprise",
+                "high_security",
+                "personal"
+              ],
+              "default": "personal"
+            },
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write findings to file instead of stdout"
+            },
+            {
+              "name": "categories",
+              "kind": "choice",
+              "positional": false,
+              "option": "--categories",
+              "required": false,
+              "help": "Audit categories to include (default: all)",
+              "choices": [
+                "completion",
+                "executable",
+                "package_manager",
+                "path",
+                "symlink",
+                "zsh_startup"
+              ],
+              "multi": true
+            },
+            {
+              "name": "no_confirm",
+              "kind": "flag",
+              "positional": false,
+              "option": "--no-confirm",
+              "required": false,
+              "help": "Skip confirmation prompts for guided repairs"
+            },
+            {
+              "name": "scope",
+              "kind": "choice",
+              "positional": false,
+              "option": "--scope",
+              "required": false,
+              "help": "Repair class to apply with --fix, and the default menu choice (default: auto_safe)",
+              "choices": [
+                "advisory",
+                "all",
+                "auto_safe",
+                "guided"
+              ],
+              "default": "auto_safe"
+            },
+            {
+              "name": "ai",
+              "kind": "flag",
+              "positional": false,
+              "option": "--ai",
+              "required": false,
+              "help": "Offer guided-with-AI repairs (the model proposes each edit, you approve)"
+            }
+          ],
+          "args_source": "module:shell_audit_cli (--fix-only)"
+        },
+        {
+          "action": "timing",
+          "args_source": "module:shell_timing",
+          "args": [
+            {
+              "name": "top",
+              "kind": "int",
+              "positional": false,
+              "option": "--top",
+              "required": false,
+              "help": "Hotspots to list (default 10)",
+              "default": 10
+            },
+            {
+              "name": "timeout",
+              "kind": "int",
+              "positional": false,
+              "option": "--timeout",
+              "required": false,
+              "help": "Seconds before the profile is abandoned",
+              "default": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "config",
+      "module": "main",
+      "style": "main",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "list",
+          "args": [],
+          "args_source": "main"
+        },
+        {
+          "action": "set",
+          "args": [
+            {
+              "name": "key",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": "section.key"
+            },
+            {
+              "name": "value",
+              "kind": "text",
+              "positional": true,
+              "option": null,
+              "required": true,
+              "help": ""
+            }
+          ],
+          "args_source": "main"
+        }
+      ]
+    },
+    {
+      "group": "audit",
+      "module": "facts",
+      "style": "main",
+      "shared_args": [],
+      "actions": [
+        {
+          "action": "facts",
+          "args": [
+            {
+              "name": "output",
+              "kind": "text",
+              "positional": false,
+              "option": "--output",
+              "required": false,
+              "help": "Write JSON facts to a file."
+            },
+            {
+              "name": "sections",
+              "kind": "text",
+              "positional": false,
+              "option": "--sections",
+              "required": false,
+              "help": "Comma-separated sections to collect. Default: privacy_settings,network,startup,sharing,security,tcc,shell"
+            },
+            {
+              "name": "no_redact",
+              "kind": "flag",
+              "positional": false,
+              "option": "--no-redact",
+              "required": false,
+              "help": "Do not redact host/user/IP details."
+            }
+          ],
+          "args_source": "module:facts (audit --facts)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+# Network ▸ Network (template: explorer). One surface for `sudolens network ...`.
+# Tabs: listening sockets, established connections, LAN neighbours, traffic,
+# packet capture and the hosts file.
+# Selecting a socket or connection inspects its process; terminate / force quit
+# are row actions that carry the process identity and need an approval token
+# (confirmed by the shell). Host discovery and DNS lookups send network traffic,
+# so they only run when asked (and confirm first). Packet capture runs only when
+# started and asks macOS for administrator rights (--elevate).
+
+[page]
+id = "monitoring.network"
+concern = "network"
+title = "Network"
+order = 1
+template = "explorer"
+
+[[tabs]]
+id = "listening"
+title = "Listening"
+
+[[tabs]]
+id = "established"
+title = "Established"
+
+[[tabs]]
+id = "neighbours"
+title = "Neighbours"
+
+[[tabs]]
+id = "traffic"
+title = "Traffic"
+
+[[tabs]]
+id = "stream"
+title = "Live stream"
+
+[[tabs]]
+id = "capture"
+title = "Capture"
+
+[[tabs]]
+id = "hosts"
+title = "Hosts file"
+
+[[runs]]
+id = "listening"
+command = "network.list.ports"
+trigger = "on_view:listening"
+args = { identity = true }
+
+[[runs]]
+id = "established"
+command = "network.list.connections"
+trigger = "on_view:established"
+args = { identity = true }
+
+[[runs]]
+id = "arp"
+command = "network.list.devices"
+trigger = "on_view:neighbours"
+
+[[runs]]
+id = "discover"
+command = "network.run.scan"
+trigger = "manual"
+args = { ping_scan = true, yes = true }
+
+[[runs]]
+id = "inspect_listening"
+command = "network.show.process"
+trigger = "on_select:workspace.main#1"
+args = { pid = "{row.pid}" }
+
+[[runs]]
+id = "inspect_established"
+command = "network.show.process"
+trigger = "on_select:workspace.main#2"
+args = { pid = "{row.pid}" }
+
+[[runs]]
+id = "terminate"
+command = "network.kill.process"
+trigger = "on_action"
+refreshes = ["listening", "established"]
+args = { pid = "{row.pid}", signal = "TERM", expected_identity = "{row.identity}" }
+
+[[runs]]
+id = "kill"
+command = "network.kill.process"
+trigger = "on_action"
+refreshes = ["listening", "established"]
+args = { pid = "{row.pid}", signal = "KILL", expected_identity = "{row.identity}" }
+
+[[runs]]
+id = "lookup"
+command = "network.check.domain"
+trigger = "on_action"
+
+[[runs]]
+id = "traffic"
+command = "network.show.traffic"
+trigger = "on_view:traffic"
+
+[[runs]]
+id = "top"
+command = "network.list.bandwidth"
+trigger = "on_view:traffic"
+args = { limit = 1 }
+
+[[runs]]
+id = "camsweep"
+command = "network.run.camera-sweep"
+trigger = "manual"
+args = { yes = true }
+
+[[runs]]
+id = "dns"
+command = "network.show.dns"
+trigger = "manual"
+args = { elevate = true }
+
+[[runs]]
+id = "http"
+command = "network.show.http"
+trigger = "manual"
+args = { elevate = true }
+
+[[runs]]
+id = "stream"
+command = "network.watch.traffic"
+trigger = "manual"
+args = { duration = 30, elevate = true }
+
+[[runs]]
+id = "capture"
+command = "network.capture.traffic"
+trigger = "manual"
+args = { elevate = true }
+
+[[runs]]
+id = "hosts_list"
+command = "network.list.hosts"
+trigger = "on_view:hosts"
+refreshes = []
+
+[[runs]]
+id = "hosts_block"
+command = "network.block.hosts"
+trigger = "on_action"
+refreshes = ["hosts_list"]
+
+[[runs]]
+id = "hosts_reset"
+command = "network.reset.hosts"
+trigger = "on_action"
+refreshes = ["hosts_list"]
+
+[[runs]]
+id = "hosts_restore"
+command = "network.restore.hosts"
+trigger = "on_action"
+refreshes = ["hosts_list"]
+
+[[slots]]
+region = "strip"
+order = 1
+run = "listening"
+select = "length(@)"
+component = "KPICell"
+tab = "listening"
+props = { title = "Listening" }
+
+[[slots]]
+region = "strip"
+order = 2
+run = "established"
+select = "length(@)"
+component = "KPICell"
+tab = "established"
+props = { title = "Connections" }
+
+[[slots]]
+region = "strip"
+order = 3
+run = "traffic"
+select = "sum([].total)"
+component = "KPICell"
+tab = "traffic"
+props = { title = "Total bytes" }
+
+[[slots]]
+region = "strip"
+order = 4
+run = "top"
+select = "[0].process"
+component = "KPICell"
+tab = "traffic"
+props = { title = "Busiest process" }
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "listening"
+component = "RecordTable"
+[slots.props]
+title = "Listening sockets"
+columns = ["process", "pid", "user", "protocol", "local", "state"]
+sort_by = ["process"]
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "established"
+component = "RecordTable"
+[slots.props]
+title = "Established connections"
+columns = ["process", "pid", "user", "local", "remote"]
+sort_by = ["process"]
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "arp"
+component = "RecordTable"
+[slots.props]
+title = "ARP cache"
+columns = ["ip", "mac", "interface", "status"]
+labels = { ip = "IP address", mac = "MAC address", interface = "Interface" }
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "discover"
+component = "RecordTable"
+tab = "neighbours"
+[slots.props]
+title = "Discovered hosts"
+columns = ["ip", "status"]
+labels = { ip = "IP address" }
+empty = "Use “Run network run scan ↗” to discover hosts on the local network (sends traffic)."
+
+[[slots]]
+region = "workspace.main"
+order = 5
+run = "traffic"
+component = "RecordTable"
+tab = "traffic"
+[slots.props]
+title = "Traffic by process"
+columns = ["process", "bytes_in", "bytes_out", "total"]
+labels = { bytes_in = "In (bytes)", bytes_out = "Out (bytes)", total = "Total" }
+sort_by = ["-total"]
+empty = "No traffic recorded."
+
+[[slots]]
+region = "workspace.main"
+order = 6
+run = "capture"
+component = "RecordTable"
+tab = "capture"
+[slots.props]
+title = "Captured packets"
+columns = ["time", "protocol", "source", "destination", "summary"]
+empty = "Use “Run network capture traffic ↗” to record packets. macOS asks for an administrator password."
+
+[[slots]]
+region = "workspace.main"
+order = 7
+run = "hosts_list"
+component = "RecordTable"
+tab = "hosts"
+[slots.props]
+title = "Hosts file"
+columns = ["line", "address", "hostnames", "managed"]
+labels = { hostnames = "Names", managed = "sudolens block" }
+empty = "The hosts file has no entries."
+
+[[slots]]
+region = "workspace.main"
+order = 8
+run = "camsweep"
+component = "RecordTable"
+tab = "neighbours"
+[slots.props]
+title = "Camera sweep"
+columns = ["ip", "mac", "vendor", "open_ports", "verdict"]
+labels = { ip = "IP address", mac = "MAC address", open_ports = "Open ports" }
+empty = "Use “Run network run camera-sweep ↗” to look for cameras on the local network (sends traffic)."
+
+[[slots]]
+region = "workspace.main"
+order = 9
+run = "dns"
+component = "RecordTable"
+tab = "capture"
+[slots.props]
+title = "DNS questions"
+columns = ["domain", "query_type", "client", "server"]
+labels = { query_type = "Type" }
+empty = "Use “Run network show dns ↗” to watch DNS questions. macOS asks for an administrator password."
+
+[[slots]]
+region = "workspace.main"
+order = 10
+run = "http"
+component = "RecordTable"
+tab = "capture"
+[slots.props]
+title = "HTTP hosts and TLS names"
+columns = ["source", "destination", "host"]
+empty = "Use “Run network show http ↗” (needs tshark). macOS asks for an administrator password."
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+run = "inspect_listening"
+component = "RecordInspector"
+tab = "listening"
+row_actions = ["terminate", "kill"]
+[slots.props]
+title = "Process"
+empty = "Select a socket to inspect its process."
+labels = { terminate = "Terminate", kill = "Force quit" }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+run = "inspect_established"
+component = "RecordInspector"
+tab = "established"
+row_actions = ["terminate", "kill"]
+[slots.props]
+title = "Process"
+empty = "Select a connection to inspect its process."
+labels = { terminate = "Terminate", kill = "Force quit" }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+component = "ActionForm"
+actions = ["lookup"]
+[slots.props]
+title = "DNS lookup"
+submit = "Look up ↗"
+placeholders = { host = "example.com" }
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+run = "lookup"
+component = "RecordTable"
+[slots.props]
+title = "Answers"
+columns = ["text"]
+labels = { text = "Answer" }
+empty = "Enter a host name above."
+
+[[slots]]
+region = "workspace.aside"
+order = 5
+component = "ActionForm"
+actions = ["hosts_block"]
+tab = "hosts"
+[slots.props]
+title = "Block domains"
+submit = "Block ↗"
+fields = ["domains"]
+placeholders = { domains = "ads.example.com tracker.example.net" }
+
+[[slots]]
+region = "workspace.aside"
+order = 6
+component = "ActionForm"
+actions = ["hosts_reset"]
+tab = "hosts"
+[slots.props]
+title = "Remove sudolens block"
+submit = "Reset ↗"
+fields = []
+
+[[slots]]
+region = "workspace.aside"
+order = 7
+component = "ActionForm"
+actions = ["hosts_restore"]
+tab = "hosts"
+[slots.props]
+title = "Restore the newest backup"
+submit = "Restore ↗"
+fields = []
+
+[[slots]]
+region = "dock"
+order = 1
+run = "stream"
+component = "LiveStream"
+tab = "stream"
+props = { title = "Live packets", empty = "Start a live stream. macOS asks for an administrator password." }

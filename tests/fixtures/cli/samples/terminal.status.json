@@ -1,0 +1,21 @@
+{
+  "json": {
+    "installed": true,
+    "reason": "",
+    "settings": [
+      {
+        "name": "clipboard_read",
+        "label": "Clipboard reads",
+        "description": "Allow terminal sessions to read the clipboard.",
+        "choices": ["never", "ask", "always"],
+        "default": "ask",
+        "state": "ask",
+        "actual": "unknown",
+        "in_sync": null,
+        "severity": "n/a",
+        "remedy": "none",
+        "guidance": ""
+      }
+    ]
+  }
+}

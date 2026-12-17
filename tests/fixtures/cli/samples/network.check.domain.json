@@ -1,0 +1,6 @@
+{
+  "id": "network.check.domain",
+  "derived_from": "sudolens/network.py NetworkMonitor.lookup (prints '<host> -> <answer>' per dig +short line)",
+  "note": "Hand-authored: a lookup sends a DNS query, so it is not captured automatically.",
+  "json": "example.com -> 192.0.2.10\nexample.com -> 2001:db8::10\n"
+}

@@ -1,0 +1,325 @@
+# Curated commands: security domain. Field reference: commands/README.md
+
+[[command]]
+id = "firewall.status"
+group = "firewall"
+argv = ["security", "show", "firewall"]
+emits = "Item[FirewallState]"
+encoding = "object"
+risk = "read"
+fixture = "firewall.status"
+
+[[command]]
+id = "firewall.set"
+group = "firewall"
+argv = ["security", "set", "firewall"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "option", kind = "choice", required = true, choices = ["allows_signed", "allows_signed_app", "block_all", "enabled", "stealth_mode"] },
+  { name = "value", kind = "choice", required = true, choices = ["off", "on"] },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "firewall.app"
+group = "firewall"
+argv = ["security", "set", "firewall-app"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "operation", kind = "choice", required = true, choices = ["add", "block", "remove", "unblock"] },
+  { name = "path", kind = "text", required = true },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+
+# ---------------------------------------------------------------------- fswatch
+
+[[command]]
+id = "audit"
+group = "audit"
+argv = ["security", "audit"]
+emits = "Findings[RuleFinding]"
+encoding = "wrapped"
+data_key = "findings"
+success = [0, 1]
+risk = "read"
+fixture = "audit"
+args = [
+  { name = "facts", kind = "text" },
+  { name = "profile", kind = "choice", option = "--profile", choices = ["developer", "enterprise", "high_security", "personal"] },
+  { name = "format", kind = "choice", option = "--format", choices = ["json", "table"] },
+  { name = "json", kind = "flag", option = "--json" },
+  { name = "categories", kind = "text", option = "--category", multi = true, repeat = true },
+  { name = "minimum_severity", kind = "choice", option = "--minimum-severity", choices = ["critical", "high", "info", "low", "medium"] },
+  { name = "collect", kind = "flag", option = "--collect" },
+  { name = "list_profiles", kind = "flag", option = "--list-profiles" },
+]
+
+
+# ---------------------------------------------------------------------- audit --facts
+
+[[command]]
+id = "audit.facts"
+group = "audit"
+argv = ["security", "audit", "--facts"]
+emits = "Item[Facts]"
+encoding = "object"
+channel = "artifact:--output"
+risk = "read"
+fixture = "interrogate"
+args = [
+  { name = "output", kind = "text", option = "--output" },
+  { name = "sections", kind = "text", option = "--sections" },
+  { name = "no_redact", kind = "flag", option = "--no-redact" },
+]
+
+
+# ---------------------------------------------------------------------- reason
+
+[[command]]
+id = "sharing.list"
+group = "sharing"
+argv = ["security", "list", "sharing"]
+emits = "Item[SharingState]"
+encoding = "object"
+risk = "read"
+fixture = "sharing.list"
+
+[[command]]
+id = "sharing.status"
+group = "sharing"
+argv = ["security", "show", "sharing"]
+emits = "Item[SharingState]"
+encoding = "object"
+risk = "read"
+fixture = "sharing.status"
+
+[[command]]
+id = "sharing.remove"
+group = "sharing"
+argv = ["security", "remove", "share"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "name", kind = "text", required = true },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "sharing.disable.guest"
+group = "sharing"
+argv = ["security", "disable", "sharing", "guest"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "name", kind = "text" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "sharing.add"
+group = "sharing"
+argv = ["security", "add", "share"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+control_id = "sharing.add"
+target = "sharing add"   # the TUI binds the token to the resolved path, name and guest flag (tui_v2._approval_token)
+args = [
+  { name = "path", kind = "text", required = true },
+  { name = "name", kind = "text", option = "--name" },
+  { name = "guest", kind = "flag", option = "--guest" },
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "sharing.disable.all"
+group = "sharing"
+argv = ["security", "disable", "sharing", "all"]
+emits = "Result"
+encoding = "exit"
+risk = "dangerous"
+needs_root = true
+control_id = "sharing.disable.all"
+target = "sharing disable all"
+args = [
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+# ---------------------------------------------------------------------- security
+
+[[command]]
+id = "security.status"
+group = "security"
+argv = ["security", "show", "status"]
+emits = "Item[SecurityState]"
+encoding = "object"
+risk = "read"
+fixture = "security.status"
+
+[[command]]
+id = "security.lock"
+group = "security"
+argv = ["security", "run", "lock-screen"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+
+[[command]]
+id = "security.sleep"
+group = "security"
+argv = ["security", "run", "sleep-display"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+
+[[command]]
+id = "security.set"
+group = "security"
+argv = ["security", "set", "setting"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+args = [
+  { name = "key", kind = "text" },
+  { name = "value", kind = "text" },
+]
+
+[[command]]
+id = "security.computer-sleep"
+group = "security"
+argv = ["security", "run", "sleep-computer"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = false
+
+
+# ---------------------------------------------------------------------- ai
+
+[[command]]
+id = "terminal.status"
+group = "terminal"
+argv = ["security", "show", "terminal"]
+emits = "Collection[ITerm2Setting]"
+encoding = "wrapped"
+data_key = "settings"
+risk = "read"
+
+[[command]]
+id = "terminal.set"
+group = "terminal"
+argv = ["security", "set", "terminal"]
+emits = "Result"
+encoding = "exit"
+risk = "safe_write"
+args = [
+  { name = "setting", kind = "choice", required = true, choices = ["clipboard_read", "clipboard_write", "escape_profile_change", "python_api", "secure_keyboard_entry", "warn_multiline_paste", "warn_newline_paste"] },
+  { name = "value", kind = "text", required = true },
+]
+
+[[command]]
+id = "terminal.reset"
+group = "terminal"
+argv = ["security", "reset", "terminal"]
+emits = "Result"
+encoding = "exit"
+risk = "safe_write"
+args = [
+  { name = "setting", kind = "choice", choices = ["clipboard_read", "clipboard_write", "escape_profile_change", "python_api", "secure_keyboard_entry", "warn_multiline_paste", "warn_newline_paste"] },
+]
+
+[[command]]
+id = "terminal.apply"
+group = "terminal"
+argv = ["security", "apply", "terminal"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+control_id = "terminal.apply"
+target = "terminal apply"
+args = [
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+  { name = "yes", kind = "text", option = "--yes" },
+]
+
+
+# ------------------------------------------------------- elevated read-only checks
+# Opt-in and approval-gated per operation (the privilege design in docs/tech-spec.md, sudolens/elevated_audit.py). Without --elevate each prints what it
+# could not read and how to ask; with it, one fixed read-only command runs as administrator after approval.
+# (secure-token reads the directory unprivileged and has no --elevate.) Targets are the exact constant command.
+
+[[command]]
+id = "elevated.sudoers"
+group = "elevated"
+argv = ["security", "check", "sudoers"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+control_id = "audit.elevated.sudoers-syntax"
+target = "/usr/sbin/visudo -c"
+args = [
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "elevated.filevault"
+group = "elevated"
+argv = ["security", "check", "filevault"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+control_id = "audit.elevated.filevault-users"
+target = "/usr/bin/fdesetup list"
+args = [
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+[[command]]
+id = "elevated.secure-token"
+group = "elevated"
+argv = ["security", "check", "secure-token"]
+emits = "Result"
+encoding = "exit"
+risk = "read"   # an unprivileged directory read: Secure Token flags need no administrator rights
+
+[[command]]
+id = "elevated.pf-rules"
+group = "elevated"
+argv = ["security", "check", "pf-rules"]
+emits = "Result"
+encoding = "exit"
+risk = "confirm"
+needs_root = true
+control_id = "audit.elevated.pf-rules"
+target = "/sbin/pfctl -sr"
+args = [
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+
+
+# ---------------------------------------------------------------------- forensics

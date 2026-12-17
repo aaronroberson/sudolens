@@ -1,0 +1,114 @@
+# Repair & recovery > Health (template: console). Dependencies, paths, configuration and fix previews.
+# Applying fixes happens on Repair > Remediation (plan, review, approve) or `sudolens tools fix --apply`.
+
+[page]
+id = "repair.health"
+concern = "tools"
+title = "SudoLens readiness"
+order = 1
+template = "console"
+
+[[runs]]
+id = "doctor"
+command = "doctor"
+
+[[runs]]
+id = "paths"
+command = "doctor"
+args = { paths = true }
+
+[[runs]]
+id = "config"
+command = "config.list"
+
+[[runs]]
+id = "preview"
+command = "fix.apply"
+trigger = "on_action"
+args = { scope = "deps", dry_run = true }
+
+[[runs]]
+id = "plan"
+command = "fix.plan"
+trigger = "on_action"
+
+[[slots]]
+region = "strip"
+order = 1
+run = "doctor"
+select = "{ok: ok}"
+component = "StatusStrip"
+props = { labels = { ok = "Required dependencies" } }
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "doctor"
+select = "dependencies"
+component = "RecordTable"
+[slots.props]
+title = "Dependencies"
+columns = ["name", "status", "required", "description"]
+labels = { required = "Required" }
+sort_by = ["status", "name"]
+count_by = "status"
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "paths"
+select = "path_checks"
+component = "RecordTable"
+[slots.props]
+title = "PATH and state folder"
+columns = ["title", "status", "detail"]
+labels = { title = "Check", status = "Result", detail = "Detail" }
+empty = "No path problems found."
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "config"
+component = "ReportView"
+props = { title = "Configuration", empty = "No configuration set (defaults apply)." }
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+follows = "workspace.main#1"
+component = "RecordInspector"
+[slots.props]
+title = "Dependency"
+empty = "Select a dependency."
+labels = { required = "Required" }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+component = "ActionForm"
+actions = ["preview"]
+props = { title = "Preview dependency installs", submit = "Preview" }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+run = "preview"
+component = "RecordTable"
+[slots.props]
+title = "Preview"
+columns = ["action_id", "status", "message"]
+labels = { action_id = "Action", status = "Result", message = "Detail" }
+empty = "Preview what installing missing dependencies would run."
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+component = "ActionForm"
+actions = ["plan"]
+[slots.props]
+title = "Build a fix plan"
+fields = ["scope", "output"]
+labels = { scope = "Scopes (shell permissions terminal deps rules)", output = "Save the plan to" }
+required = ["output"]
+submit = "Plan"
+placeholders = { output = "~/sudolens-plan.json" }

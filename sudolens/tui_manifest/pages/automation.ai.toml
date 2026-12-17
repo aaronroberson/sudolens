@@ -1,0 +1,108 @@
+# Automation ▸ AI (template: console). Replaces the legacy AI screen.
+# Providers and local accelerators show at once; questions send data to the configured provider, so they ask first.
+
+[page]
+id = "automation.ai"
+concern = "tools"
+title = "AI"
+order = 4
+template = "console"
+
+[[runs]]
+id = "providers"
+command = "ai.list"
+
+[[runs]]
+id = "configure"
+command = "ai.configure"
+refreshes = ["providers"]
+
+[[runs]]
+id = "test"
+command = "ai.test"
+trigger = "on_action"
+
+[[runs]]
+id = "devices"
+command = "ai.devices"
+
+[[runs]]
+id = "ask"
+command = "ai.ask"
+trigger = "on_action"
+
+[[runs]]
+id = "watch"
+command = "ai.watch"
+trigger = "manual"
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "providers"
+component = "RecordTable"
+[slots.props]
+title = "Providers"
+columns = ["name", "model", "configured", "default", "key_source"]
+labels = { configured = "Configured", default = "Default", key_source = "Key from" }
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "ask"
+component = "ReportView"
+props = { title = "Answer", text_field = "response", empty = "Ask a question on the right; load, memory and process context is attached." }
+
+[[slots]]
+region = "workspace.main"
+order = 8
+run = "test"
+component = "ReportView"
+props = { title = "Provider test", empty = "Test a provider on the right (nothing is sent to it)." }
+
+[[slots]]
+region = "workspace.aside"
+order = 0
+component = "AIConfigureForm"
+actions = ["configure"]
+[slots.props]
+title = "Provider setup"
+submit = "Configure provider"
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+component = "ActionForm"
+actions = ["ask"]
+[slots.props]
+title = "Ask (with live system diagnostics)"
+fields = ["prompt", "provider"]
+required = ["prompt"]
+labels = { prompt = "Question" }
+submit = "Ask ↗"
+placeholders = { prompt = "Is my firewall configuration sensible?" }
+
+[[slots]]
+region = "workspace.aside"
+order = 7
+component = "ActionForm"
+actions = ["test"]
+[slots.props]
+title = "Test a provider"
+fields = ["provider"]
+required = ["provider"]
+submit = "Test"
+
+[[slots]]
+region = "workspace.aside"
+order = 8
+run = "devices"
+component = "ReportView"
+props = { title = "Local accelerators" }
+
+[[slots]]
+region = "dock"
+order = 1
+run = "watch"
+component = "LiveStream"
+props = { title = "AI activity", empty = "Start to watch AI and automation activity." }

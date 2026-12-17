@@ -1,0 +1,12 @@
+{
+  "id": "network.show.http",
+  "derived_from": "sudolens/traffic.py parse_tshark_http",
+  "note": "Hand-authored: HTTP capture needs tshark and packet-capture rights.",
+  "json": [
+    {
+      "source": "***.***.***.5",
+      "destination": "***.***.***.9",
+      "host": "example.com"
+    }
+  ]
+}

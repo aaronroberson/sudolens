@@ -1,0 +1,28 @@
+{
+  "id": "network.run.scan",
+  "derived_from": "sudolens/network.py parse_nmap",
+  "note": "Hand-authored: nmap sends packets to other hosts and is not captured.",
+  "json": [
+    {
+      "ip": "192.0.2.10",
+      "status": "alive",
+      "open_ports": [
+        80,
+        554
+      ],
+      "services": [
+        "http",
+        "rtsp"
+      ],
+      "http_status": "200"
+    },
+    {
+      "ip": "192.0.2.20",
+      "status": "alive",
+      "open_ports": [],
+      "services": [],
+      "mac": "00:00:00:00:00:00",
+      "vendor": "Example"
+    }
+  ]
+}

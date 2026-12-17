@@ -1,0 +1,36 @@
+{
+  "id": "network.run.camera-sweep",
+  "derived_from": "sudolens/network.py camera_sweep (devices)",
+  "note": "Hand-authored: camsweep probes every host on the subnet and is not captured. Output is wrapped under `devices`.",
+  "json": {
+    "subnet": "192.0.2.0/24",
+    "scanned": 2,
+    "onvif_responders": [],
+    "mdns_hits": [],
+    "cameras_found": [],
+    "devices": [
+      {
+        "ip": "192.0.2.1",
+        "mac": "00:00:00:00:00:00",
+        "vendor": "(unknown OUI)",
+        "randomized_mac": false,
+        "open_ports": [
+          80
+        ],
+        "onvif": false,
+        "status": "alive",
+        "verdict": "INFRA"
+      },
+      {
+        "ip": "192.0.2.30",
+        "mac": "(unresolved)",
+        "vendor": "(unknown OUI)",
+        "randomized_mac": false,
+        "open_ports": [],
+        "onvif": false,
+        "status": "alive",
+        "verdict": "CLIENT"
+      }
+    ]
+  }
+}

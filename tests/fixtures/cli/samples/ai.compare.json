@@ -1,0 +1,8 @@
+{
+  "id": "ai.compare",
+  "derived_from": "sudolens/ai.py compare_presets -> ask(json_output)",
+  "note": "Hand-authored: these send data to an AI provider, so they are never captured automatically.",
+  "json": {
+    "response": "Memory pressure is normal. The highest CPU use is from an indexing process that settles after login."
+  }
+}

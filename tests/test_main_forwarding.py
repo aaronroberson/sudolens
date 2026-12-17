@@ -1,0 +1,152 @@
+"""main.py forwards module arguments verbatim and in order."""
+import contextlib
+import io
+import sys
+
+import pytest
+
+import sudolens.main as main_module
+
+
+@pytest.fixture
+def forwarded(monkeypatch):
+    calls = []
+    monkeypatch.setattr(main_module, "run_command", lambda module, command, args, global_args=None: calls.append((module, command, args)))
+
+    def run(*argv):
+        calls.clear()
+        monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+        with contextlib.redirect_stdout(io.StringIO()):
+            main_module.main()
+        return calls[-1]
+
+    return run
+
+
+@pytest.mark.parametrize("argv, expected", [
+    # option/value pairs used to be split when no positional preceded them
+    (("audit", "--facts", "--output", "f.json"), ("facts", "", ["--output", "f.json"])),
+    (("audit", "f.json", "--format", "json"), ("rules", "", ["f.json", "--format", "json"])),
+    (("network", "show", "process", "--pid", "123"), ("network", "show", ["process", "--pid", "123"])),
+    # global flags before the command are not forwarded as module args
+    (("--json", "permissions", "list", "--service", "Camera"), ("tcc", "list", ["--service", "Camera"])),
+    (("privacy", "audit", "permissions", "--sort", "client_name"), ("tcc", "audit", ["--sort", "client_name"])),
+    # a module option sharing a global name reaches the module
+    (("tools", "ask", "--evidence", "--provider", "local", "--facts", "f.json"),
+     ("ai", "", ["ask", "--evidence", "--provider", "local", "--facts", "f.json"])),
+    # main-only flags are dropped
+    (("--redact-ips", "settings", "list", "--sort", "name"), ("privacy_settings", "list", ["--sort", "name"])),
+])
+def test_module_arguments_are_forwarded_verbatim(forwarded, argv, expected):
+    assert forwarded(*argv) == expected
+
+
+def test_ai_ask_still_validates_its_provider(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["sudolens", "tools", "ask", "--provider", "nope", "hello"])
+    with contextlib.redirect_stderr(io.StringIO()), pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("argv", [("--json", "shell", "audit"), ("shell", "audit", "--json")])
+def test_global_json_reaches_shell_audit_on_either_side(monkeypatch, argv):
+    """'sudolens --json shell audit' printed a table: the shell dispatcher dropped the global flag."""
+    import sudolens.shell_audit_cli as shell_cli
+    received = []
+    monkeypatch.setattr(shell_cli, "main", lambda argv=None: received.append(list(argv)))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    main_module.main()
+    assert received and received[0].count("--json") == 1
+
+
+def test_interrogate_is_no_longer_a_command():
+    import sudolens.main as main_module
+    assert "interrogate" not in main_module.COMMAND_MODULES
+
+
+def test_iterm2_command_word_is_gone_and_terminal_routes_to_the_audit_module():
+    from sudolens.main import COMMAND_MODULES
+    assert "iterm2" not in COMMAND_MODULES
+    assert COMMAND_MODULES["terminal"] == "iterm2_audit"
+
+
+@pytest.mark.parametrize("argv", [
+    ("privacy", "list", "settings", "--json", "--sort", "state"),
+    ("--json", "--sort", "state", "privacy", "list", "settings"),
+    ("privacy", "list", "settings", "--sort", "state", "--json"),
+])
+def test_settings_flags_reach_list_parser(monkeypatch, argv):
+    from sudolens.privacy_settings import PrivacySettingsManager
+
+    received = []
+    monkeypatch.setattr(PrivacySettingsManager, "list_settings", lambda self, **kwargs: received.append(kwargs))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv, "--category", "Firewall"])
+    main_module.main()
+    assert received == [{"category": "Firewall", "json_output": True, "sort_by": "state"}]
+
+
+@pytest.mark.parametrize("verb", ["grant", "revoke"])
+def test_unsupported_permissions_verbs_are_rejected(monkeypatch, capsys, verb):
+    monkeypatch.setattr(sys, "argv", ["sudolens", "privacy", verb, "permissions", "Camera", "example"])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2
+
+
+def test_privacy_legacy_words_are_removed():
+    words = set(main_module.COMMAND_MODULES) | set(main_module.COMMAND_ALIASES)
+    assert words.isdisjoint({"tcc", "privacy_settings", "list", "status", "enable", "disable", "services"})
+
+
+@pytest.mark.parametrize("argv, expected", [
+    (("privacy", "list", "settings", "--help"), "sudolens settings list"),
+    (("permissions", "--help"), "sudolens permissions"),
+])
+def test_privacy_help_uses_public_names(monkeypatch, capsys, argv, expected):
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 0
+    assert expected in capsys.readouterr().out
+
+
+def test_approval_gate_does_not_treat_a_yes_value_of_dry_run_as_a_dry_run(capsys, monkeypatch):
+    from sudolens.main import approval_gate
+    monkeypatch.setattr("sys.stdin", type("NoTty", (), {"isatty": lambda self: False})())
+    kwargs = dict(control_id="terminal.apply", target="terminal apply", prompt="ok? ")
+    assert approval_gate(["--dry-run"], **kwargs) is True
+    assert approval_gate(["--yes", "--dry-run"], **kwargs) is False
+    assert "requires_approval" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv", [("--redact-ips", "network", "run", "scan", "--ping-scan"), ("network", "run", "scan", "--ping-scan", "--redact-ips")])
+def test_redact_ips_reaches_the_network_module_in_either_position(monkeypatch, argv):
+    seen = []
+    real_run_command = main_module.run_command
+    monkeypatch.setattr(main_module, "run_command", lambda module, command, args, global_args=None: seen.append((module, command, args, global_args)))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    main_module.main()
+    module, command, args, global_args = seen[-1]
+    assert (module, command, args) == ("network", "run", ["scan", "--ping-scan"]) and global_args["redact_ips"] is True
+    # and run_command turns it into the module's own flag
+    captured = []
+    fake = type("M", (), {"main": staticmethod(lambda: captured.append(list(sys.argv)) or 0)})
+    monkeypatch.setitem(sys.modules, "sudolens.network", fake)
+    monkeypatch.setattr(sys, "argv", ["sudolens"])
+    with pytest.raises(SystemExit):
+        real_run_command("network", "run", ["scan", "--ping-scan"], global_args)
+    assert captured[-1] == ["sudolens-network", "--redact-ips", "run", "scan", "--ping-scan"]
+
+
+def test_other_modules_do_not_receive_redact_ips(forwarded):
+    assert forwarded("--redact-ips", "settings", "list") == ("privacy_settings", "list", [])
+
+
+@pytest.mark.parametrize("word", ["chain", "deps", "reason", "tune", "remediate", "ask", "workflow", "report", "fix", "config"])
+def test_retired_and_route_only_words_are_not_commands(monkeypatch, word):
+    """Renames are clean: the old flat words, and handler words typed bare, are unknown commands."""
+    assert word not in main_module.COMMAND_MODULES or word in main_module.ROUTE_ONLY_WORDS
+    monkeypatch.setattr(sys, "argv", ["sudolens", word, "list"])
+    with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()), pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2

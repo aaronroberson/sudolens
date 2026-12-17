@@ -1,0 +1,31 @@
+{
+  "id": "health.disk",
+  "derived_from": "Synthetic input for sudolens.health contract tests",
+  "json": {
+    "timestamp": "2026-01-01T00:00:00+00:00",
+    "status": "healthy",
+    "sources": {
+      "root disk": "available"
+    },
+    "findings": [],
+    "errors": [],
+    "volume": {
+      "mount": "/",
+      "filesystem": "apfs",
+      "free_bytes": 53687091200,
+      "total_bytes": 107374182400,
+      "free_gb": 50.0,
+      "total_gb": 100.0,
+      "purgeable_bytes": null,
+      "available": true
+    },
+    "candidates": [
+      {
+        "path": "/example/cache",
+        "bytes": 1024,
+        "depth": 1,
+        "status": "available"
+      }
+    ]
+  }
+}

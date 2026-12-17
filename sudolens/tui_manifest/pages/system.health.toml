@@ -1,0 +1,228 @@
+[page]
+id = "system.health"
+concern = "system"
+title = "System health"
+order = 0
+template = "review"
+
+[[tabs]]
+id = "summary"
+title = "Summary"
+
+[[tabs]]
+id = "memory"
+title = "Memory"
+
+[[tabs]]
+id = "jobs"
+title = "Jobs"
+
+[[tabs]]
+id = "disk"
+title = "Disk"
+
+[[tabs]]
+id = "watch"
+title = "Watch"
+
+[[runs]]
+id = "summary"
+command = "health"
+trigger = "on_view:summary"
+
+[[runs]]
+id = "memory"
+command = "health.memory"
+trigger = "on_view:memory"
+
+[[runs]]
+id = "jobs"
+command = "health.jobs"
+trigger = "on_view:jobs"
+
+[[runs]]
+id = "disk"
+command = "health.disk"
+trigger = "on_view:disk"
+
+[[runs]]
+id = "watch"
+command = "health.watch"
+trigger = "manual"
+
+[[slots]]
+region = "notice"
+order = 1
+run = "summary"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 2
+run = "memory"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 3
+run = "jobs"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "notice"
+order = 4
+run = "disk"
+facet = "errors"
+component = "NoticeBanner"
+
+[[slots]]
+region = "strip"
+order = 1
+run = "summary"
+select = "status"
+component = "KPICell"
+props = { title = "Status" }
+
+[[slots]]
+region = "strip"
+order = 2
+run = "summary"
+select = "memory.available_pct"
+component = "KPICell"
+props = { title = "Available %" }
+
+[[slots]]
+region = "strip"
+order = 3
+run = "summary"
+select = "disk.free_gb"
+component = "KPICell"
+props = { title = "Free GiB" }
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "summary"
+select = "findings"
+component = "FindingList"
+props = { title = "Findings", columns = ["title"], empty = "No findings from available sources." }
+
+[[slots]]
+region = "workspace.main"
+order = 2
+run = "summary"
+select = "memory"
+component = "RecordInspector"
+props = { title = "Resources", fields = ["pressure", "swap_used_mb", "swap_total_mb", "load", "cores", "cpu_speed_limit_pct"], labels = { swap_used_mb = "Swap used (MiB)", swap_total_mb = "Total swap (MiB)", load = "Load (1, 5, 15 min)", cores = "Logical CPUs", cpu_speed_limit_pct = "CPU speed limit (%)" } }
+
+[[slots]]
+region = "workspace.main"
+order = 3
+run = "memory"
+select = "top_processes"
+component = "RecordTable"
+props = { title = "Memory by process", columns = ["label", "pid", "rss_mb", "cpu_pct"], labels = { label = "Process", pid = "PID", rss_mb = "MiB", cpu_pct = "CPU %" }, empty = "Process data unavailable." }
+
+[[slots]]
+region = "workspace.main"
+order = 4
+run = "memory"
+select = "top_cpu"
+component = "RecordTable"
+props = { title = "Highest CPU", columns = ["label", "pid", "cpu_pct"], labels = { label = "Process", pid = "PID", cpu_pct = "CPU %" } }
+
+[[slots]]
+region = "workspace.main"
+order = 5
+run = "memory"
+select = "applications"
+component = "RecordTable"
+props = { title = "Applications and helpers", columns = ["label", "processes", "rss_mb"], labels = { label = "App", rss_mb = "MiB" }, empty = "No grouped applications." }
+
+[[slots]]
+region = "workspace.main"
+order = 6
+run = "memory"
+select = "history"
+component = "RecordTable"
+props = { title = "Saved samples", columns = ["timestamp", "swap_mb", "free_pct"], labels = { timestamp = "Time", swap_mb = "Swap MiB", free_pct = "Free pages %" }, empty = "No saved memory samples." }
+
+[[slots]]
+region = "workspace.main"
+order = 7
+run = "jobs"
+component = "RecordTable"
+props = { title = "Launch jobs", columns = ["verdict", "label", "pid"], labels = { label = "Job", pid = "PID", verdict = "State" }, empty = "No matching launch jobs." }
+
+[[slots]]
+region = "workspace.main"
+order = 8
+run = "disk"
+select = "volume"
+component = "RecordInspector"
+props = { title = "Root volume", fields = ["mount", "filesystem", "free_gb", "total_gb", "purgeable_bytes"], labels = { free_gb = "Free (GiB)", total_gb = "Capacity (GiB)" } }
+
+[[slots]]
+region = "workspace.main"
+order = 9
+run = "disk"
+select = "candidates"
+component = "RecordTable"
+props = { title = "Largest directories", columns = ["path", "bytes"], empty = "No directory sizes to show." }
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+run = "summary"
+select = "job_totals"
+component = "RecordInspector"
+props = { title = "Launch jobs", labels = { RUNNING = "Running", ONESHOT-OK = "Exited normally", UNKNOWN = "Unknown", CRASH-LOOPING = "Repeated failures", DEAD-PIDFILE = "Stale PID files", NOT-RUNNING = "Expected but not running" } }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+run = "summary"
+component = "RecordInspector"
+props = { title = "Collected", fields = ["timestamp"] }
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+run = "memory"
+component = "RecordInspector"
+props = { title = "Memory", fields = ["pressure", "available_pct", "swap_used_mb", "swap_total_mb", "compressed_bytes", "load", "cores"], labels = { swap_used_mb = "Swap used (MiB)", swap_total_mb = "Total swap (MiB)", available_pct = "Available (%)" } }
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+tab = "jobs"
+component = "ActionForm"
+actions = ["jobs"]
+props = { title = "Filter jobs", submit = "Apply filters" }
+
+[[slots]]
+region = "workspace.aside"
+order = 5
+tab = "jobs"
+follows = "workspace.main#7"
+component = "RecordInspector"
+props = { title = "Job", fields = ["label", "domain", "verdict", "pid", "last_exit_status", "start_interval", "pidfile", "error"], empty = "Select a job." }
+
+[[slots]]
+region = "workspace.aside"
+order = 6
+tab = "disk"
+component = "ActionForm"
+actions = ["disk"]
+props = { title = "Directory sizes", submit = "Measure", required = ["path"], placeholders = { path = "Directory path" } }
+
+[[slots]]
+region = "dock"
+order = 1
+run = "watch"
+tab = "watch"
+component = "LiveStream"
+props = { title = "Live memory", empty = "Start to sample memory every five seconds." }

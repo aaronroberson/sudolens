@@ -1,0 +1,107 @@
+# Automation > Workflows (template: catalog). Built-in plans and saved workflows (the former chains).
+# Selecting a workflow lists its steps. Running from here previews only: a saved workflow that
+# changes anything needs an approval bound to its exact steps, so executing stays on the CLI
+# (`sudolens tools run workflow NAME --execute`).
+
+[page]
+id = "automation.workflows"
+concern = "tools"
+title = "Workflows"
+order = 3
+template = "catalog"
+
+[[runs]]
+id = "list"
+command = "workflow.list"
+
+[[runs]]
+id = "show"
+command = "workflow.show"
+trigger = "on_select:workspace.main#1"
+args = { workflow = "{row.id}" }
+
+[[runs]]
+id = "preview"
+command = "workflow.run"
+trigger = "on_action"
+args = { workflow = "{row.id}", dry_run = true, no_reason = true }
+
+[[runs]]
+id = "define"
+command = "workflow.define"
+trigger = "on_action"
+refreshes = ["list"]
+
+[[runs]]
+id = "delete"
+command = "workflow.delete"
+trigger = "on_action"
+args = { name = "{row.id}" }
+refreshes = ["list"]
+
+[[runs]]
+id = "export"
+command = "workflow.export"
+trigger = "on_action"
+args = { name = "{row.id}" }
+
+[[runs]]
+id = "import"
+command = "workflow.import"
+trigger = "on_action"
+refreshes = ["list"]
+
+[[slots]]
+region = "workspace.main"
+order = 1
+run = "list"
+component = "DefinitionCatalog"
+props = { title = "Workflows", name = "title", description = "description" }
+
+[[slots]]
+region = "workspace.aside"
+order = 1
+follows = "workspace.main#1"
+component = "RecordInspector"
+row_actions = ["preview", "export", "delete"]
+[slots.props]
+title = "Workflow"
+empty = "Select a workflow."
+fields = ["title", "description", "kind", "steps", "executable"]
+labels = { kind = "Kind", steps = "Steps", executable = "Runs commands", preview = "Preview run", export = "Export", delete = "Delete" }
+hide_when = { export = "kind == 'builtin'", delete = "kind == 'builtin'" }
+
+[[slots]]
+region = "workspace.aside"
+order = 2
+run = "show"
+component = "RecordTable"
+[slots.props]
+title = "Steps"
+columns = ["title", "concept", "command_hint"]
+labels = { title = "Step", concept = "Uses", command_hint = "Command" }
+empty = "Select a workflow to see its steps."
+
+[[slots]]
+region = "workspace.aside"
+order = 3
+component = "ActionForm"
+actions = ["define"]
+[slots.props]
+title = "Save a workflow"
+fields = ["name", "steps", "description"]
+required = ["name", "steps"]
+submit = "Save workflow"
+placeholders = { name = "nightly-check", steps = "security status | system check", description = "What this workflow does" }
+
+[[slots]]
+region = "workspace.aside"
+order = 4
+component = "ActionForm"
+actions = ["import"]
+[slots.props]
+title = "Import a workflow"
+fields = ["file"]
+required = ["file"]
+submit = "Import"
+placeholders = { file = "~/Downloads/workflow.json" }

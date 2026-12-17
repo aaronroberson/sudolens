@@ -1,0 +1,23 @@
+{
+  "id": "health.jobs",
+  "derived_from": "Synthetic input for sudolens.health contract tests",
+  "json": {
+    "timestamp": "2026-01-01T00:00:00+00:00",
+    "status": "healthy",
+    "jobs": [
+      {
+        "label": "example.agent",
+        "domain": "user",
+        "pid": 20,
+        "last_exit_status": null,
+        "start_interval": null,
+        "pidfile": null,
+        "pidfile_mtime": null,
+        "verdict": "RUNNING",
+        "source": "launchctl",
+        "error": null
+      }
+    ],
+    "errors": []
+  }
+}

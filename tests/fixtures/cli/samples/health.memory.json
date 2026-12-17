@@ -1,0 +1,77 @@
+{
+  "id": "health.memory",
+  "derived_from": "Synthetic input for sudolens.health contract tests",
+  "json": {
+    "timestamp": "2026-01-01T00:00:00+00:00",
+    "status": "warning",
+    "sources": {
+      "vm_stat": "available"
+    },
+    "errors": [],
+    "findings": [
+      {
+        "check_id": "PERF-MEM-002",
+        "severity": "medium",
+        "title": "High swap or low available memory",
+        "category": "system"
+      }
+    ],
+    "pressure": "warning",
+    "available_pct": 8.5,
+    "physical_bytes": 8589934592,
+    "swap_used_mb": 1200,
+    "swap_total_mb": 2048,
+    "page_size": 16384,
+    "compressed_pages": 1024,
+    "compressed_bytes": 16777216,
+    "available_bytes": 730136576,
+    "cores": 4,
+    "load": [
+      1.1,
+      1.2,
+      1.3
+    ],
+    "cpu_speed_limit_pct": null,
+    "top_processes": [
+      {
+        "id": "20",
+        "pid": 20,
+        "parent_pid": 1,
+        "label": "Example",
+        "kind": "app",
+        "rss_bytes": 1048576,
+        "rss_mb": 1.0,
+        "memory_pct": 0.1,
+        "cpu_pct": 2.5
+      }
+    ],
+    "top_cpu": [
+      {
+        "id": "20",
+        "pid": 20,
+        "parent_pid": 1,
+        "label": "Example",
+        "kind": "app",
+        "rss_bytes": 1048576,
+        "rss_mb": 1.0,
+        "memory_pct": 0.1,
+        "cpu_pct": 2.5
+      }
+    ],
+    "applications": [
+      {
+        "label": "Example",
+        "processes": 2,
+        "rss_mb": 1.5
+      }
+    ],
+    "history": [
+      {
+        "timestamp": "2026-01-01T00:00:00+00:00",
+        "source": "history",
+        "swap_mb": 1200,
+        "available_pct": 8.5
+      }
+    ]
+  }
+}

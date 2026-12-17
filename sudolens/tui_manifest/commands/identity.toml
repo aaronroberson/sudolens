@@ -1,0 +1,214 @@
+# Curated commands: identity domain (read-only). Field reference: commands/README.md
+# One CLI word: `sudolens identity <verb> <target>` (module sudolens/identity.py; collectors in sudolens/identity_*.py).
+# Every command here only reads. Sources that need root or Full Disk Access (sudoers, other users'
+# files) are reported as unavailable with a hint; nothing prompts for a password. Mutations
+# (chmod/chown, group membership, key removal) are not implemented yet (the identity-mutation rules in docs/tech-spec.md).
+
+[[command]]
+id = "identity.list.users"
+group = "identity"
+argv = ["identity", "list", "users"]
+emits = "Collection[LocalUser]"
+encoding = "wrapped"
+data_key = "users"
+risk = "read"
+fixture = "identity.list.users"
+args = [
+  { name = "all", kind = "flag", option = "--all" },
+]
+
+[[command]]
+id = "identity.show.user"
+group = "identity"
+argv = ["identity", "show", "user"]
+emits = "Item[LocalUser]"
+encoding = "object"
+risk = "read"
+fixture = "identity.show.user"
+args = [
+  { name = "name", kind = "text", required = true },
+]
+
+[[command]]
+id = "identity.audit.users"
+group = "identity"
+argv = ["identity", "audit", "users"]
+emits = "Findings[IdentityFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "identity.audit.users"
+
+[[command]]
+id = "identity.list.groups"
+group = "identity"
+argv = ["identity", "list", "groups"]
+emits = "Collection[LocalGroup]"
+encoding = "wrapped"
+data_key = "groups"
+risk = "read"
+fixture = "identity.list.groups"
+args = [
+  { name = "all", kind = "flag", option = "--all" },
+]
+
+[[command]]
+id = "identity.show.group"
+group = "identity"
+argv = ["identity", "show", "group"]
+emits = "Item[LocalGroup]"
+encoding = "object"
+risk = "read"
+fixture = "identity.show.group"
+args = [
+  { name = "name", kind = "text", required = true },
+]
+
+[[command]]
+id = "identity.list.members"
+group = "identity"
+argv = ["identity", "list", "members"]
+emits = "Collection[GroupMembership]"
+encoding = "wrapped"
+data_key = "members"
+risk = "read"
+fixture = "identity.list.members"
+args = [
+  { name = "name", kind = "text", required = true },
+]
+
+[[command]]
+id = "identity.audit.groups"
+group = "identity"
+argv = ["identity", "audit", "groups"]
+emits = "Findings[IdentityFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "identity.audit.groups"
+
+[[command]]
+id = "identity.audit.sudo"
+group = "identity"
+argv = ["identity", "audit", "sudo"]
+emits = "Findings[IdentityFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+control_id = "audit.elevated.sudoers-read"
+target = "/usr/bin/find /private/etc/sudoers /private/etc/sudoers.d -maxdepth 1 -type f '!' -name '*.*' '!' -name '*~' -exec /usr/bin/awk 'FNR==1{print \"F \" FILENAME} {print \"L \" $0}' '{}' +"
+success = [0, 1]   # root-only sudoers reports "elevation needed" (exit 0); --elevate reads it with approval
+args = [
+  { name = "elevate", kind = "flag", option = "--elevate" },
+  { name = "yes", kind = "text", option = "--yes" },
+  { name = "dry_run", kind = "flag", option = "--dry-run" },
+]
+fixture = "identity.audit.sudo"
+
+[[command]]
+id = "identity.audit.permissions"
+group = "identity"
+argv = ["identity", "audit", "permissions"]
+emits = "Findings[IdentityFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "identity.audit.permissions"
+
+[[command]]
+id = "identity.show.permissions"
+group = "identity"
+argv = ["identity", "show", "permissions"]
+emits = "Collection[PathPermission]"
+encoding = "wrapped"
+data_key = "paths"
+risk = "read"
+fixture = "identity.show.permissions"
+args = [
+  { name = "path", kind = "text" },
+]
+
+[[command]]
+id = "identity.list.ssh-keys"
+group = "identity"
+argv = ["identity", "list", "ssh-keys"]
+emits = "Collection[SshKey]"
+encoding = "wrapped"
+data_key = "keys"
+risk = "read"
+fixture = "identity.list.ssh-keys"
+
+[[command]]
+id = "identity.list.authorized-keys"
+group = "identity"
+argv = ["identity", "list", "authorized-keys"]
+emits = "Collection[SshKey]"
+encoding = "wrapped"
+data_key = "keys"
+risk = "read"
+fixture = "identity.list.authorized-keys"
+
+[[command]]
+id = "identity.audit.ssh"
+group = "identity"
+argv = ["identity", "audit", "ssh"]
+emits = "Findings[IdentityFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "identity.audit.ssh"
+
+[[command]]
+id = "identity.list.keychains"
+group = "identity"
+argv = ["identity", "list", "keychains"]
+emits = "Collection[CredentialMetadata]"
+encoding = "wrapped"
+data_key = "items"
+risk = "read"
+fixture = "identity.list.keychains"
+args = [
+  { name = "credentials", kind = "flag", option = "--credentials" },
+]
+
+[[command]]
+id = "identity.audit.keychain"
+group = "identity"
+argv = ["identity", "audit", "keychain"]
+emits = "Findings[KeychainFinding]"
+encoding = "wrapped"
+data_key = "findings"
+risk = "read"
+fixture = "identity.audit.keychain"
+
+[[command]]
+id = "identity.list.sessions"
+group = "identity"
+argv = ["identity", "list", "sessions"]
+emits = "Collection[LoginSession]"
+encoding = "wrapped"
+data_key = "sessions"
+risk = "read"
+fixture = "identity.list.sessions"
+args = [
+  { name = "limit", kind = "int", option = "--limit" },
+]
+
+[[command]]
+id = "identity.fix"
+group = "identity"
+argv = ["identity", "fix"]
+emits = "Result"
+encoding = "object"
+# Dry run unless --apply. Changes are chmod that only removes access on the user's own files and
+# `security set-keychain-settings` on a user keychain; never sudo. The TUI previews, then asks; the approval
+# token is bound to a digest of the planned changes (identity.fix_apply_preview), not to this static target.
+risk = "confirm"
+control_id = "identity.fix"
+target = "identity fix"
+args = [
+  { name = "target", kind = "choice", choices = ["users", "groups", "sudo", "permissions", "ssh", "keychain"] },
+  { name = "all", kind = "flag", option = "--all" },
+  { name = "apply", kind = "flag", option = "--apply" },
+  { name = "yes", kind = "text", option = "--yes" },
+]
