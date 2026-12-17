@@ -933,6 +933,9 @@ class SudoLensTUI(App[None]):
         plan: it is computed here (off the UI thread, read-only), shown in the
         confirmation, and the token minted afterwards is bound to it.
         """
+        if command.control_id == "snapshot.restore":
+            self._with_restore_target(command, argv, proceed)
+            return
         if command.control_id not in {"forensics.clean", "identity.fix"} or "--apply" not in argv:
             proceed(command.target, [])
             return
@@ -959,6 +962,45 @@ class SudoLensTUI(App[None]):
             self.call_from_thread(finish, info)
 
         self.run_worker(work, name="clean-plan", group="clean-plan", thread=True, exit_on_error=False)
+
+    def _with_restore_target(self, command: CommandSpec, argv: list[str], proceed: Any) -> None:
+        """Approval target for ``system restore snapshot NAME``: the name plus a digest of the planned changes.
+
+        The command runs without a terminal, so the CLI cannot ask y/N itself; the token minted here is
+        bound to the plan shown in the dialog. A dry run needs no approval and mints nothing.
+        """
+        if "--dry-run" in argv:
+            proceed(None, [])
+            return
+        routed = resolve(list(argv))
+        words = [t for t in (routed.dispatch_argv if routed else argv)]
+        names = [t for i, t in enumerate(words[2:], start=2) if not t.startswith("--") and words[i - 1] != "--yes"]
+        if not names:
+            self._append_output("Restore not started: no snapshot name given.")
+            return
+
+        def finish(info: Optional[dict]) -> None:
+            if not info or info.get("error"):
+                self._append_output("Restore not started: " + str((info or {}).get("error", "no plan")))
+            elif not info.get("count"):
+                self._append_output("Nothing to restore.")
+            else:
+                lines = list(info["lines"])
+                if info.get("weakening"):
+                    lines.append("This lowers protection: " + ", ".join(info["weakening"])
+                                 + (" (needs --allow-weaken)" if "--allow-weaken" not in argv else ""))
+                proceed(info["target"], lines)
+
+        def work() -> None:
+            from sudolens.snapshot import SnapshotManager
+
+            try:
+                info = SnapshotManager().plan_restore(names[0])
+            except ValueError as exc:
+                info = {"error": str(exc)}
+            self.call_from_thread(finish, info)
+
+        self.run_worker(work, name="restore-plan", group="restore-plan", thread=True, exit_on_error=False)
 
     def on_open_page(self, message: OpenPage) -> None:
         self.switch_view_id(message.page_id)

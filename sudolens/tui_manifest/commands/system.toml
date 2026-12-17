@@ -295,7 +295,10 @@ group = "snapshot"
 argv = ["system", "restore", "snapshot"]
 emits = "Result"
 encoding = "exit"
-risk = "dangerous"
+risk = "confirm"
+control_id = "snapshot.restore"
+target = "snapshot restore"
+notes = "the approval token is bound to the previewed plan; turning firewall or stealth off (--allow-weaken) needs a token, a y/N is not enough"
 needs_root = true
 args = [
   { name = "name", kind = "text" },

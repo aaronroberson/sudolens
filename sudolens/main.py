@@ -126,14 +126,15 @@ def run_command(
         sys.exit(1)
 
 
-def approval_gate(raw_args, *, control_id, target, prompt, stream=None):
+def approval_gate(raw_args, *, control_id, target, prompt, stream=None, risk_class="confirm"):
     """Gate a confirm-class mutation behind the approval engine.
 
     Returns True when execution may proceed. Dry-runs are never gated. Real
     runs need a valid approval token (``--yes TOKEN``) bound to
     ``(control_id, target)`` or an interactive y/N answer on a TTY. Bare
     ``--yes`` is treated as an explicit bypass attempt and does not authorize
-    confirm-class work.
+    confirm-class work. ``risk_class="dangerous"`` drops the interactive y/N
+    path: only a valid token authorizes it.
     """
     import json
 
@@ -171,6 +172,7 @@ def approval_gate(raw_args, *, control_id, target, prompt, stream=None):
                 {
                     "status": "requires_approval",
                     "control_id": control_id,
+                    "target": target,
                     "reason": decision.message if decision else "Approval token rejected.",
                 },
                 indent=2,
@@ -181,9 +183,9 @@ def approval_gate(raw_args, *, control_id, target, prompt, stream=None):
         return False
     if decision is None or not decision.allowed:
         decision = gate.decide(
-            risk_class="confirm", control_id=control_id, target=target
+            risk_class=risk_class, control_id=control_id, target=target
         )
-        if decision.status == "requires_interactive" and sys.stdin.isatty():
+        if risk_class == "confirm" and decision.status == "requires_interactive" and sys.stdin.isatty():
             answer = input(prompt).strip().lower() == "y"
             decision = gate.decide(
                 risk_class="confirm",
@@ -196,6 +198,7 @@ def approval_gate(raw_args, *, control_id, target, prompt, stream=None):
     payload = {
         "status": "requires_approval",
         "control_id": control_id,
+        "target": target,
         "reason": decision.message,
     }
     if stream is None:

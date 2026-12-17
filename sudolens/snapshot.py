@@ -55,6 +55,7 @@ NOT_RESTORABLE_SETTINGS = {
     "gatekeeper": "not restorable here: change Gatekeeper in System Settings > Privacy & Security",
 }
 WEAKENING_SETTINGS = ("firewall", "firewall_stealth")  # on -> off lowers protection
+ADMIN_SETTINGS = ("firewall", "firewall_stealth", "captive_portal")  # changing these needs administrator rights
 
 
 @dataclass
@@ -763,52 +764,115 @@ class SnapshotManager:
             "bluetooth": self._check_bluetooth,
         }
 
+    @staticmethod
+    def _restore_target(name: str, changes: List[tuple]) -> str:
+        """Approval target for one restore: the snapshot name plus a digest of the exact planned changes."""
+        digest = hashlib.sha256(repr(changes).encode()).hexdigest()[:12]
+        return f"{name}:{digest}"
+
+    def _validated_settings(self, snapshot: Any) -> tuple[Optional[Dict[str, Any]], str]:
+        if not isinstance(snapshot, dict):
+            return None, "snapshot is not a JSON object; refusing to restore"
+        settings = snapshot.get("settings")
+        if not isinstance(settings, dict):
+            return None, "snapshot has no valid 'settings' section; refusing to restore"
+        bad = [key for key, value in settings.items() if not isinstance(value, bool)]
+        if bad:
+            return None, f"snapshot has non-boolean values for {', '.join(sorted(bad))}; refusing to restore"
+        return settings, ""
+
+    def _plan_changes(self, settings: Dict[str, Any]) -> tuple[List[str], List[tuple]]:
+        """Compare the snapshot's settings with the host: (lines to show, [(setting, current, desired)])."""
+        checks = self._check_methods()
+        lines: List[str] = []
+        changes: List[tuple] = []
+        for setting, desired in settings.items():
+            if setting in NOT_RESTORABLE_SETTINGS:
+                current = checks[setting]()
+                if current == desired:
+                    lines.append(f"  {setting}: already correct ({current})")
+                else:
+                    lines.append(f"  {setting}: snapshot {desired}, now {current} - {NOT_RESTORABLE_SETTINGS[setting]}")
+                continue
+            if setting not in RESTORABLE_SETTINGS:
+                lines.append(f"  {setting}: unknown setting, skipping")
+                continue
+            current = checks[setting]()
+            if current == desired:
+                lines.append(f"  {setting}: already correct ({current})")
+            else:
+                lines.append(f"  {setting}: change {current} -> {desired}")
+                changes.append((setting, current, desired))
+        return lines, changes
+
+    @staticmethod
+    def _weakening(changes: List[tuple]) -> List[str]:
+        return [c[0] for c in changes if c[0] in WEAKENING_SETTINGS and c[1] and not c[2]]
+
+    def plan_restore(self, name: str) -> Dict[str, Any]:
+        """Read-only preview of a restore for a confirmation dialog.
+
+        Returns ``error`` (the snapshot is unusable) or ``target`` (the approval target, bound to
+        the snapshot name and the exact planned changes), ``lines``, ``count`` and ``weakening``.
+        A token minted for this target approves exactly these changes: if the host drifts before
+        the restore runs, the target no longer matches and the restore is refused.
+        """
+        snapshot = self.load(name)
+        settings, problem = self._validated_settings(snapshot)
+        if settings is None:
+            return {"error": problem or f"snapshot not found: {name}"}
+        lines, changes = self._plan_changes(settings)
+        return {
+            "target": self._restore_target(name, changes),
+            "lines": [f"Restore plan from snapshot: {name}", *lines],
+            "count": len(changes),
+            "weakening": self._weakening(changes),
+        }
+
     def restore(self, name: str, dry_run: bool = False, allow_weaken: bool = False,
-                allow_elevation: bool = True, gate_args: Optional[List[str]] = None) -> bool:
+                allow_elevation: bool = True, gate_args: Optional[List[str]] = None,
+                safety_state: Optional[Dict[str, str]] = None) -> bool:
         """Restore settings from a snapshot.
 
         Prints the plan and asks once (interactive restores only). Turning a protective setting
-        (firewall, stealth mode) from on to off is refused without ``allow_weaken``. A
+        (firewall, stealth mode) from on to off is refused without ``allow_weaken``, and when it
+        is allowed it needs an approval token (a y/N alone is not enough). A
         ``pre-restore-<timestamp>`` snapshot is captured before anything changes. FileVault and
-        Gatekeeper are reported as not restorable. Settings that need administrator rights are only
-        applied when ``allow_elevation``; unattended ``watch --auto-restore`` leaves them alone.
+        Gatekeeper are reported as not restorable.
+
+        Unattended runs (``allow_elevation=False``, used by ``watch --auto-restore``) only apply
+        what needs no administrator rights and weakens nothing: settings that need administrator
+        rights (firewall, stealth mode, captive portal) and any weakening change (firewall off,
+        Bluetooth on) are dropped from the plan and reported, before anything is captured. The
+        return value is True when everything attempted worked (or nothing was attempted).
+        ``safety_state`` lets a long-lived caller keep at most one pre-restore snapshot: the first
+        capture records its name there and later restores reuse it.
         """
         self._allow_elevation = allow_elevation
         snapshot = self.load(name)
         if not snapshot:
             return False
 
-        settings = snapshot.get("settings")
-        if not isinstance(settings, dict):
-            print("Error: snapshot has no valid 'settings' section; refusing to restore")
-            return False
-        bad = [key for key, value in settings.items() if not isinstance(value, bool)]
-        if bad:
-            print(f"Error: snapshot has non-boolean values for {', '.join(sorted(bad))}; refusing to restore")
+        settings, problem = self._validated_settings(snapshot)
+        if settings is None:
+            print(f"Error: {problem}")
             return False
 
-        checks = self._check_methods()
-        changes: List[tuple] = []  # (setting, current, desired)
+        plan_lines, changes = self._plan_changes(settings)
         print(f"Restore plan from snapshot: {name}")
-        for setting, desired in settings.items():
-            if setting in NOT_RESTORABLE_SETTINGS:
-                current = checks[setting]()
-                if current == desired:
-                    print(f"  {setting}: already correct ({current})")
-                else:
-                    print(f"  {setting}: snapshot {desired}, now {current} - {NOT_RESTORABLE_SETTINGS[setting]}")
-                continue
-            if setting not in RESTORABLE_SETTINGS:
-                print(f"  {setting}: unknown setting, skipping")
-                continue
-            current = checks[setting]()
-            if current == desired:
-                print(f"  {setting}: already correct ({current})")
-            else:
-                print(f"  {setting}: change {current} -> {desired}")
-                changes.append((setting, current, desired))
+        for line in plan_lines:
+            print(line)
 
-        weakening = [c[0] for c in changes if c[0] in WEAKENING_SETTINGS and c[1] and not c[2]]
+        if not allow_elevation:
+            # firewall and stealth are admin settings, so turning them off is covered by ADMIN_SETTINGS
+            skipped = [c for c in changes if c[0] in ADMIN_SETTINGS or (c[0] == "bluetooth" and not c[1] and c[2])]
+            if skipped:
+                names = ", ".join(c[0] for c in skipped)
+                print(f"  Not restored unattended: {names} (needs administrator rights or would lower protection; "
+                      f"run `sudolens system restore snapshot {name}` yourself)")
+            changes = [c for c in changes if c not in skipped]
+
+        weakening = self._weakening(changes)
         if weakening and not allow_weaken:
             print(f"\nRefused: restoring would turn off {', '.join(weakening)} and lower your protection. "
                   "Re-run with --allow-weaken if you really want that.")
@@ -824,21 +888,26 @@ class SnapshotManager:
         if allow_elevation:
             from sudolens.main import approval_gate
 
-            digest = hashlib.sha256(repr(changes).encode()).hexdigest()[:12]
             if not approval_gate(
-                gate_args or [], control_id="snapshot.restore", target=f"{name}:{digest}",
+                gate_args or [], control_id="snapshot.restore", target=self._restore_target(name, changes),
                 prompt=f"Apply these {len(changes)} change(s)? [y/N]: ",
+                risk_class="dangerous" if weakening else "confirm",
             ):
                 print("Not confirmed; nothing changed.")
                 return False
 
-        safety = f"pre-restore-{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        try:
-            self.capture(name=safety)
-        except Exception as exc:
-            print(f"Could not save the pre-restore snapshot ({exc}); nothing changed.")
-            return False
-        print(f"Saved the current state as {safety} (restore it to undo).")
+        if safety_state is not None and safety_state.get("name"):
+            print(f"Already saved the state before the first restore as {safety_state['name']}.")
+        else:
+            safety = f"pre-restore-{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+            try:
+                self.capture(name=safety)
+            except Exception as exc:
+                print(f"Could not save the pre-restore snapshot ({exc}); nothing changed.")
+                return False
+            print(f"Saved the current state as {safety} (restore it to undo).")
+            if safety_state is not None:
+                safety_state["name"] = safety
 
         restored: List[str] = []
         failed: List[str] = []
@@ -940,6 +1009,7 @@ class SnapshotManager:
             print(f"Checking every {interval} seconds")
             print(f"Auto-restore: {'enabled' if auto_restore else 'disabled'}")
             print("Press Ctrl+C to stop\n")
+            safety_state: Dict[str, str] = {}  # at most one pre-restore snapshot per watch session
 
             while True:
                 print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Checking...")
@@ -952,7 +1022,7 @@ class SnapshotManager:
 
                     if auto_restore and any(d.get("section") == "settings" for d in diffs):
                         print("  Settings drifted; auto-restoring...")
-                        self.restore(name, allow_elevation=False)
+                        self.restore(name, allow_elevation=False, safety_state=safety_state)
                     elif auto_restore:
                         print("  Drift is outside the restorable settings; report only")
                     else:

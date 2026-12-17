@@ -86,7 +86,7 @@ Each row is one curated manifest command, grouped by its owning domain file.
 | `snapshot.delete` | `sudolens system remove snapshot` | confirm | - | no-fixture |
 | `snapshot.diff` | `sudolens system show snapshot-diff` | read | - | verified |
 | `snapshot.list` | `sudolens system list snapshots` | read | - | verified |
-| `snapshot.restore` | `sudolens system restore snapshot` | dangerous | root | no-fixture |
+| `snapshot.restore` | `sudolens system restore snapshot` | confirm | root | no-fixture |
 | `snapshot.watch` | `sudolens system watch snapshots` | read | long | no-fixture |
 
 ## network (18)

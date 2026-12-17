@@ -217,7 +217,7 @@ def test_watch_restores_only_on_settings_drift(mgr, monkeypatch):
     assert restores == []
     drift = [{"setting": "settings.bluetooth", "section": "settings"}]
     restores, _ = _run_watch(mgr, monkeypatch, drift, interval=60, auto_restore=True)
-    assert restores == [{"allow_elevation": False}]
+    assert restores == [{"allow_elevation": False, "safety_state": {}}]
 
 
 def test_watch_pid_file_is_exclusive_and_cleaned(mgr, monkeypatch, tmp_path):
@@ -237,3 +237,233 @@ def test_claim_pid_file_is_private_and_o_excl(mgr, tmp_path):
     assert mgr._claim_pid_file(path) is True
     assert _mode(path) == 0o600
     assert mgr._claim_pid_file(path) is False  # we are alive and hold it
+
+
+# ---- unattended restore through the real restore path (only the host runner is stubbed) ---------
+
+class FakeHost:
+    """A host runner answering the setting probes from a dict and recording every command."""
+
+    def __init__(self, **state):
+        self.state = {"firewall": False, "firewall_stealth": False, "gatekeeper": True, "filevault": True,
+                      "captive_portal": False, "bluetooth": False, **state}
+        self.commands: list = []
+
+    def __call__(self, cmd):
+        self.commands.append(cmd)
+        st = self.state
+        if "--getglobalstate" in cmd:
+            return True, "Firewall is enabled." if st["firewall"] else "Firewall is disabled."
+        if "--getstealthmode" in cmd:
+            return True, "Stealth mode is on" if st["firewall_stealth"] else "Stealth mode is off"
+        if cmd.startswith("spctl"):
+            return True, "assessments enabled" if st["gatekeeper"] else "assessments disabled"
+        if cmd.startswith("fdesetup"):
+            return True, "FileVault is On." if st["filevault"] else "FileVault is Off."
+        if "captive.control" in cmd:
+            return True, "true" if st["captive_portal"] else "false"
+        if cmd == "blueutil power":
+            return True, "1" if st["bluetooth"] else "0"
+        if cmd.startswith("blueutil --power"):
+            st["bluetooth"] = cmd.endswith("1")
+            return True, ""
+        return False, ""
+
+    def mutations(self):
+        return [c for c in self.commands if c.startswith("blueutil --power")]
+
+
+@pytest.fixture
+def host(mgr, monkeypatch):
+    fake = FakeHost()
+    monkeypatch.setattr(mgr, "_run_cmd", fake)
+    monkeypatch.setattr("sudolens.privilege.run_privileged",
+                        lambda *a, **k: pytest.fail("an unattended restore must never elevate"))
+    import sudolens.main
+
+    fake.real_gate = sudolens.main.approval_gate
+    monkeypatch.setattr("sudolens.main.approval_gate", lambda *a, **k: pytest.fail("unattended never prompts"))
+    return fake
+
+
+def _snapshot_names(mgr):
+    return sorted(f[:-5] for f in os.listdir(mgr.SNAPSHOT_DIR) if f.endswith(".json"))
+
+
+def test_unattended_restore_with_only_admin_settings_creates_no_snapshot(mgr, host, capsys):
+    _write(mgr, "base", {"firewall": True, "firewall_stealth": True, "captive_portal": True, "bluetooth": False})
+    host.state.update(firewall=False, firewall_stealth=False, captive_portal=False)
+    assert mgr.restore("base", allow_elevation=False) is True
+    out = capsys.readouterr().out
+    assert "Not restored unattended: firewall, firewall_stealth, captive_portal" in out
+    assert "Nothing to restore" in out
+    assert _snapshot_names(mgr) == ["base"] and host.mutations() == []
+
+
+def test_unattended_restore_applies_the_rest_and_reports_the_admin_part(mgr, host, capsys):
+    _write(mgr, "base", {"firewall": True, "bluetooth": False})
+    host.state.update(firewall=False, bluetooth=True)
+    assert mgr.restore("base", allow_elevation=False) is True
+    out = capsys.readouterr().out
+    assert "Not restored unattended: firewall" in out and "bluetooth: restored to False" in out
+    assert host.state["bluetooth"] is False and len(host.mutations()) == 1
+    assert len([n for n in _snapshot_names(mgr) if n.startswith("pre-restore-")]) == 1
+
+
+def test_unattended_restore_never_turns_bluetooth_on(mgr, host, capsys):
+    _write(mgr, "base", {"bluetooth": True})
+    host.state.update(bluetooth=False)
+    assert mgr.restore("base", allow_elevation=False) is True
+    assert host.state["bluetooth"] is False and host.mutations() == []
+    assert "Not restored unattended: bluetooth" in capsys.readouterr().out
+    assert _snapshot_names(mgr) == ["base"]
+
+
+def test_watch_auto_restore_takes_one_pre_restore_snapshot_per_session(mgr, host, monkeypatch):
+    _write(mgr, "base", {"bluetooth": False, "firewall": True})
+    host.state.update(bluetooth=True, firewall=False)
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.bluetooth", "section": "settings"}])
+    cycles = []
+
+    def fake_sleep(sec):
+        cycles.append(sec)
+        host.state["bluetooth"] = True  # something turns it back on between checks
+        if len(cycles) >= 4:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(snap.time, "sleep", fake_sleep)
+    mgr.watch("base", interval=60, auto_restore=True)
+    assert len(host.mutations()) == 4  # restored every cycle
+    assert len([n for n in _snapshot_names(mgr) if n.startswith("pre-restore-")]) == 1
+
+
+def test_watch_auto_restore_that_cannot_act_never_snapshots(mgr, host, monkeypatch):
+    _write(mgr, "base", {"firewall": True, "captive_portal": True, "bluetooth": True})
+    host.state.update(firewall=False, captive_portal=False, bluetooth=False)
+    monkeypatch.setattr(mgr, "diff", lambda name, **k: [{"setting": "settings.firewall", "section": "settings"}])
+    cycles = []
+
+    def fake_sleep(sec):
+        cycles.append(sec)
+        if len(cycles) >= 3:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(snap.time, "sleep", fake_sleep)
+    mgr.watch("base", interval=60, auto_restore=True)
+    assert len(cycles) == 3 and _snapshot_names(mgr) == ["base"] and host.mutations() == []
+
+
+# ---- approval: target in the payload, token-only weakening, a token path from the TUI -------------
+
+def test_requires_approval_payload_names_the_target(tmp_path, monkeypatch, capsys):
+    import io
+    from sudolens.main import approval_gate
+
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    out = io.StringIO()
+    assert approval_gate([], control_id="snapshot.restore", target="base:abc", prompt="?", stream=out) is False
+    payload = json.loads(out.getvalue())
+    assert payload["status"] == "requires_approval" and payload["target"] == "base:abc"
+    out = io.StringIO()
+    assert approval_gate(["--yes", "sudolens_bogus"], control_id="snapshot.restore", target="base:abc",
+                         prompt="?", stream=out) is False
+    assert json.loads(out.getvalue())["target"] == "base:abc"
+
+
+def _weaken_setup(mgr, host):
+    _write(mgr, "base", {"firewall": False})
+    host.state.update(firewall=True)
+    applied = []
+    mgr._apply_setting = lambda s, v: applied.append((s, v)) or True  # the privileged door, not the host runner
+    return applied
+
+
+def test_weakening_restore_needs_a_token_a_yes_is_not_enough(mgr, host, monkeypatch, capsys):
+    monkeypatch.setattr("sudolens.main.approval_gate", host.real_gate)
+    applied = _weaken_setup(mgr, host)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", lambda prompt="": "y")
+    assert mgr.restore("base", allow_weaken=True, gate_args=[]) is False
+    assert applied == [] and "requires_approval" in capsys.readouterr().out
+    assert _snapshot_names(mgr) == ["base"]
+
+
+def test_a_token_for_the_previewed_plan_authorizes_exactly_that_restore(mgr, host, monkeypatch):
+    from sudolens.gate import Gate
+
+    monkeypatch.setattr("sudolens.main.approval_gate", host.real_gate)
+    applied = _weaken_setup(mgr, host)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    info = mgr.plan_restore("base")
+    assert info["count"] == 1 and info["weakening"] == ["firewall"]
+    token = Gate().approve("snapshot.restore", info["target"])["token"]
+    assert mgr.restore("base", allow_weaken=True, gate_args=["--yes", token]) is True
+    assert applied == [("firewall", False)]
+    # the token is single use, and a plan for a different host state does not match it
+    applied.clear()
+    host.state.update(firewall=True)
+    assert mgr.restore("base", allow_weaken=True, gate_args=["--yes", token]) is False and applied == []
+    stale = Gate().approve("snapshot.restore", info["target"])["token"]
+    host.state.update(firewall=True, firewall_stealth=True)
+    _write(mgr, "base", {"firewall": False, "firewall_stealth": False})
+    assert mgr.restore("base", allow_weaken=True, gate_args=["--yes", stale]) is False and applied == []
+
+
+def test_plain_restore_still_accepts_a_terminal_yes(mgr, host, monkeypatch):
+    monkeypatch.setattr("sudolens.main.approval_gate", host.real_gate)
+    _write(mgr, "base", {"bluetooth": True})
+    host.state.update(bluetooth=False)
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", lambda prompt="": "y")
+    assert mgr.restore("base", gate_args=[]) is True and host.state["bluetooth"] is True
+
+
+def test_plan_restore_reports_unusable_snapshots(mgr):
+    assert "error" in mgr.plan_restore("missing")
+    with open(mgr._snapshot_path("list"), "w") as fh:
+        json.dump([1], fh)
+    assert "error" in mgr.plan_restore("list") and mgr.restore("list") is False
+
+
+def test_tui_mints_a_token_bound_to_the_restore_plan(mgr, host, monkeypatch):
+    """The TUI runs restore without a terminal: its preview must yield the target the CLI will ask for."""
+    from sudolens import tui_v2
+    from sudolens.gate import Gate
+    from sudolens.tui_manifest import load_commands
+
+    command = load_commands()["snapshot.restore"]
+    assert command.risk == "confirm" and command.control_id == "snapshot.restore" and command.target
+    _write(mgr, "base", {"firewall": False, "bluetooth": True})
+    host.state.update(firewall=True, bluetooth=False)
+
+    class Stub:
+        shown: list = []
+
+        def run_worker(self, work, **kw):
+            work()
+
+        def call_from_thread(self, fn, *a):
+            fn(*a)
+
+        def _append_output(self, text):
+            self.shown.append(text)
+
+    monkeypatch.setattr("sudolens.snapshot.SnapshotManager", lambda *a, **k: mgr)
+    got = {}
+    tui_v2.SudoLensTUI._with_restore_target(
+        Stub(), command, ["system", "restore", "snapshot", "base", "--allow-weaken"],
+        lambda target, lines: got.update(target=target, lines=lines))
+    assert got["target"] == mgr.plan_restore("base")["target"]
+    assert any("lowers protection: firewall" in line for line in got["lines"])
+    # a dry run needs no approval and mints nothing
+    got.clear()
+    tui_v2.SudoLensTUI._with_restore_target(
+        Stub(), command, ["system", "restore", "snapshot", "base", "--dry-run"],
+        lambda target, lines: got.update(target=target, lines=lines))
+    assert got == {"target": None, "lines": []}
+    token = Gate().approve(command.control_id, mgr.plan_restore("base")["target"])["token"]
+    monkeypatch.setattr("sudolens.main.approval_gate", host.real_gate)
+    mgr._apply_setting = lambda s, v: True
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    assert mgr.restore("base", allow_weaken=True, gate_args=["--yes", token]) is True

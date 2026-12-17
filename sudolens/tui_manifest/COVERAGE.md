@@ -118,7 +118,7 @@ Contracts: no-fixture 53 · sample 20 · verified 72
 | `snapshot.capture` | confirm | `Result` | no-fixture | forensics.snapshots |
 | `snapshot.list` | read | `Collection[Snapshot]` | verified | forensics.snapshots |
 | `snapshot.diff` | read | `Diff[SettingChange]` | verified | forensics.snapshots |
-| `snapshot.restore` | dangerous | `Result` | no-fixture | forensics.snapshots |
+| `snapshot.restore` | confirm | `Result` | no-fixture | forensics.snapshots |
 | `snapshot.watch` | read | `Stream[Line]` | no-fixture | forensics.snapshots |
 | `snapshot.delete` | confirm | `Result` | no-fixture | forensics.snapshots |
 | `health` | read | `Item[SystemHealthSummary]` | sample | system.health |
