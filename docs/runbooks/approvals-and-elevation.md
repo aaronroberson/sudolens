@@ -10,8 +10,10 @@ Status: the approval gate and the single privilege door (`run_privileged`) are i
 |---|---|---|
 | `read` | lists, audits, checks | nothing |
 | `safe_write` | writing a report to a private file | nothing (logged) |
-| `confirm` | `tools fix --apply`, `identity fix --apply`, `network kill process`, hosts edits, agent enable/disable | answer `y` at a terminal, or pass `--yes TOKEN` |
-| `dangerous` | `forensics remove artifacts`, snapshot restore | pass a token; a y/N alone is not enough (`forensics remove artifacts` at a terminal asks you to retype the target path) |
+| `confirm` | `system restore snapshot` (without a weakening change), `tools fix --apply`, `identity fix --apply`, `network kill process`, hosts edits, agent enable/disable | answer `y` at a terminal, or pass `--yes TOKEN` |
+| `dangerous` | `forensics remove artifacts`; a snapshot restore that turns firewall or stealth mode off (`--allow-weaken`) | pass a token; a y/N alone is not enough (`forensics remove artifacts` at a terminal asks you to retype the target path) |
+
+A snapshot restore is `confirm` until the plan would lower protection; then that one invocation needs a token. The token is bound to the snapshot name and a digest of the planned changes, so it cannot be reused after the host drifted. The `requires_approval` object prints the exact `target`. Unattended `watch --auto-restore` never asks and never elevates.
 
 A dry run (`--dry-run`, or the default preview) never needs approval and changes nothing.
 
@@ -25,7 +27,7 @@ A dry run (`--dry-run`, or the default preview) never needs approval and changes
 
 Ways to get a token:
 
-- **TUI:** the confirmation dialog shows the plan; confirming mints the token and passes it to the CLI.
+- **TUI:** the confirmation dialog shows the plan (for a snapshot restore, the changes read from the host just now); confirming mints the token and passes it to the CLI, which runs without a terminal.
 - **CLI, fix engine:** `sudolens tools fix --plan --output PLAN.json`, then `sudolens tools fix --approve ACTION_ID --plan-file PLAN.json [--ttl SECONDS]` prints a token for that action; apply with `--yes TOKEN`.
 - **Other commands:** at a terminal, answer the y/N prompt instead. Workflows that contain a mutation must be run from the CLI.
 

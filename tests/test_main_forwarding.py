@@ -150,3 +150,42 @@ def test_retired_and_route_only_words_are_not_commands(monkeypatch, word):
     with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()), pytest.raises(SystemExit) as exc:
         main_module.main()
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("argv", [
+    ("snapshot", "restore", "base", "--force"),
+    ("system", "restore", "snapshot", "base", "--force"),
+    ("snapshot", "capture", "x", "--include-everything"),
+    ("snapshot", "list", "--forse"),
+    ("snapshot", "watch", "base", "--auto-restor"),
+    ("snapshot", "delete", "base", "--yes"),
+    ("snapshot", "diff", "base", "--dry-run"),
+])
+def test_snapshot_commands_reject_unknown_flags_before_doing_anything(monkeypatch, tmp_path, capsys, argv):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    for name in ("restore", "capture", "watch", "delete", "diff", "list_snapshots"):
+        monkeypatch.setattr(snap.SnapshotManager, name, lambda *a, **k: pytest.fail("ran with an unknown flag"))
+    monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2
+    assert "unknown option" in capsys.readouterr().err
+
+
+def test_snapshot_commands_still_accept_their_own_and_global_flags(monkeypatch, tmp_path):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    seen = []
+    monkeypatch.setattr(snap.SnapshotManager, "restore", lambda self, name, **k: seen.append((name, k)) or True)
+    monkeypatch.setattr(snap.SnapshotManager, "watch", lambda self, name, **k: seen.append((name, k)))
+    for argv in (("snapshot", "restore", "base", "--dry-run", "--allow-weaken", "--json"),
+                 ("system", "restore", "snapshot", "base", "--yes", "sudolens_tok"),
+                 ("snapshot", "watch", "base", "--interval", "60", "--auto-restore")):
+        monkeypatch.setattr(sys, "argv", ["sudolens", *argv])
+        main_module.main()
+    assert [name for name, _ in seen] == ["base", "base", "base"]
+    assert seen[0][1]["dry_run"] is True and seen[0][1]["allow_weaken"] is True
+    assert seen[2][1] == {"interval": 60, "auto_restore": True}

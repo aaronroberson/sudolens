@@ -207,6 +207,30 @@ def approval_gate(raw_args, *, control_id, target, prompt, stream=None, risk_cla
     return False
 
 
+# Options each snapshot action understands; anything else is refused instead of silently ignored.
+_SNAPSHOT_FLAGS = {
+    "capture": {"--include-network", "--include-startup", "--no-custom"},
+    "list": {"--sort"},
+    "diff": set(),
+    "restore": {"--dry-run", "--allow-weaken", "--yes"},
+    "watch": {"--interval", "--auto-restore"},
+    "delete": set(),
+}
+_SNAPSHOT_GLOBAL_FLAGS = {"--json", "-v", "--verbose", "--redact-ips"}
+
+
+def _unknown_snapshot_flags(action: Optional[str], tokens: list[str]) -> list[str]:
+    """Options in ``tokens`` that ``snapshot <action>`` does not accept (an unknown action reports none)."""
+    allowed = _SNAPSHOT_FLAGS.get(action or "")
+    if allowed is None:
+        return []
+    return [
+        token for token in tokens
+        if token.startswith("-") and len(token) > 1
+        and token.split("=", 1)[0] not in allowed | _SNAPSHOT_GLOBAL_FLAGS
+    ]
+
+
 def _args_after_command(command: str) -> list[str]:
     """Raw argv tokens after the command word, regardless of where global flags sit.
 
@@ -483,6 +507,11 @@ Examples:
         # Manually parse snapshot args to avoid argparse flag issues
         raw_args = _args_after_command("snapshot")
         action = raw_args[0] if raw_args else None
+
+        unknown = _unknown_snapshot_flags(action, raw_args[1:])
+        if unknown:
+            print(f"Error: unknown option {', '.join(unknown)} for 'snapshot {action}'", file=sys.stderr)
+            sys.exit(2)
 
         # Positional arguments only: drop flags and the values of value-taking flags.
         value_flags = {"--sort", "--interval", "--yes"}
