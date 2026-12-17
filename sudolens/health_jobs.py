@@ -90,6 +90,14 @@ def job(metadata: dict, domain: str, state: tuple | None, short: int) -> dict:
                 source="launchctl" if state else "plist", error=error)
 
 
+def _describe(failed: list, limit: int = 5) -> str:
+    """Name the labels and the reason for each, bounded so the message stays short."""
+    parts = [f"{label} ({detail or error})" for label, error, detail in failed[:limit]]
+    if len(failed) > limit:
+        parts.append(f"and {len(failed) - limit} more")
+    return ", ".join(parts)
+
+
 def jobs(obs: Observation) -> list[dict]:
     manager = StartupManager()
     rows = []
@@ -116,9 +124,18 @@ def jobs(obs: Observation) -> list[dict]:
             row = job(configs.get(label, {"label": label}), domain, states.get(label),
                       obs.limits["short_interval_seconds"])
             rows.append(row)
-        failed = sum(bool(row["error"]) for row in rows if row["domain"] == domain)
-        if failed:
-            obs.partial(f"{domain} launch configurations", f"{failed} could not be verified")
+        failed = [(row["label"], row["error"], configs.get(row["label"], {}).get("read_error"))
+                  for row in rows if row["domain"] == domain and row["error"]]
+        apple = [item for item in failed if item[0].startswith("com.apple.")]
+        other = [item for item in failed if not item[0].startswith("com.apple.")]
+        if apple:
+            # Apple's own SIP-protected plists are sometimes malformed or unreadable; not actionable.
+            obs.info(f"{domain} launch configurations",
+                     f"{len(apple)} Apple system configuration(s) could not be read ({_describe(apple)}); "
+                     "these are managed by macOS and not a finding")
+        if other:
+            obs.partial(f"{domain} launch configurations",
+                        f"{len(other)} could not be verified: {_describe(other)}")
     for verdict, code, level, message in (
         ("DEAD-PIDFILE", "PERF-JOB-001", "medium", "stale pidfiles"),
         ("CRASH-LOOPING", "PERF-JOB-002", "high", "short-interval jobs with failed exits"),

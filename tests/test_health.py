@@ -272,6 +272,56 @@ class FollowUpTests(unittest.TestCase):
         self.assertTrue(any(r["verdict"] == "NOT-RUNNING" for r in rows))
         self.assertIn("PERF-JOB-003", [f["check_id"] for f in obs.findings])
 
+    def _unreadable_jobs(self, labels):
+        obs = hs.Observation()
+        paths = [Path(f"/x/{label}.plist") for label in labels]
+
+        def meta(self_, path):
+            label = Path(path).stem
+            return {"label": label, "read_error": "XML declaration not well-formed"}
+
+        with mock.patch.object(health_jobs, "service_states", return_value={}), \
+                mock.patch.object(health_jobs, "read", return_value=LIST), \
+                mock.patch.object(health_jobs.StartupManager, "_read_plist_metadata", meta), \
+                mock.patch.object(Path, "iterdir", side_effect=lambda: iter(paths)), \
+                mock.patch.object(Path, "is_file", return_value=True):
+            health_jobs.jobs(obs)
+        return obs
+
+    def test_unreadable_apple_plist_is_informational(self):
+        obs = self._unreadable_jobs(["com.apple.familycircled"])
+        kinds = {e["kind"] for e in obs.errors if "launch configurations" in e["source"]}
+        self.assertEqual(kinds, {"info"})
+        text = " ".join(e["message"] for e in obs.errors)
+        self.assertIn("com.apple.familycircled", text)
+        self.assertIn("XML declaration not well-formed", text)
+        self.assertNotIn("could not be verified", text)
+        self.assertEqual(obs.report()["status"], "healthy")
+
+    def test_unreadable_third_party_plist_names_label_and_reason(self):
+        obs = self._unreadable_jobs(["com.example.agent", "com.apple.familycircled"])
+        partial = [e for e in obs.errors if e.get("kind") == "partial" and e["source"].startswith("user")]
+        self.assertEqual(len(partial), 1)
+        self.assertIn("1 could not be verified: com.example.agent (XML declaration not well-formed)",
+                      partial[0]["message"])
+        self.assertNotIn("familycircled", partial[0]["message"])
+
+    def test_plist_with_malformed_xml_prolog_is_read(self):
+        from sudolens.startup import StartupManager
+        raw = (b'<?xml version=1.0 encoding=UTF-8?>\n<!DOCTYPE plist PUBLIC -//Apple//DTD PLIST 1.0//EN '
+               b'http://www.apple.com/DTDs/PropertyList-1.0.dtd>\n<plist version=1.0><dict>'
+               b'<key>Label</key><string>com.apple.familycircled</string>'
+               b'<key>RunAtLoad</key><true/></dict></plist>\n')
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.plist"
+            path.write_bytes(raw)
+            meta = StartupManager()._read_plist_metadata(str(path))
+            self.assertNotIn("read_error", meta)
+            self.assertEqual(meta["label"], "com.apple.familycircled")
+            self.assertIs(meta["run_at_load"], True)
+            path.write_bytes(b"<?xml version=1.0?> not xml")
+            self.assertIn("read_error", StartupManager()._read_plist_metadata(str(path)))
+
     def test_du_partial_output_marks_rows(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()

@@ -87,6 +87,10 @@ class Observation:
         self.sources.setdefault(source, "partial")
         self.errors.append({"source": source, "message": f"{source}: {reason}", "kind": "partial"})
 
+    def info(self, source: str, message: str) -> None:
+        """An informational note. Recorded in errors[] with kind "info"; it never changes the status."""
+        self.errors.append({"source": source, "message": f"{source}: {message}", "kind": "info"})
+
     def get(self, source: str, collect: Callable):
         try:
             value = collect()
@@ -110,7 +114,7 @@ class Observation:
         levels = {f["severity"] for f in self.findings}
         if levels & {"high", "critical"}:
             status = "critical"
-        elif any(e.get("kind") != "partial" for e in self.errors):
+        elif any(e.get("kind") not in ("partial", "info") for e in self.errors):
             status = "unavailable"
         elif levels & {"medium", "low"}:
             status = "warning"

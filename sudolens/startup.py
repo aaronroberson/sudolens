@@ -11,6 +11,7 @@ import subprocess
 from datetime import datetime
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
+from xml.parsers.expat import ExpatError
 from pathlib import Path
 
 try:
@@ -117,7 +118,18 @@ class StartupManager:
         }
         try:
             with open(plist_path, "rb") as plist_file:
-                data = plistlib.load(plist_file)
+                raw = plist_file.read()
+            try:
+                data = plistlib.loads(raw)
+            except ExpatError:
+                # Some Apple plists ship a malformed XML prolog (for example unquoted
+                # attributes in <?xml version=1.0 ...?>) that launchd and plutil accept.
+                # Retry from the <plist> element with a normalized opening tag (the same
+                # file can also lose the quotes in <plist version=1.0>).
+                start = raw.find(b"<plist")
+                if start < 0:
+                    raise
+                data = plistlib.loads(re.sub(rb"<plist\b[^>]*>", b'<plist version="1.0">', raw[start:], count=1))
             metadata.update({
                 "label": data.get("Label") or metadata["label"],
                 "program": data.get("Program"),
