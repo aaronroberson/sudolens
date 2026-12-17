@@ -92,7 +92,20 @@ def _finding_payload(
 
 
 # PATH assignments are never edited automatically (the audit prints manual guidance instead).
-_PATH_TOUCH_RE = re.compile(r"PATH\+?=|path\+?=\(|export\s+PATH\b|\bpath\[")
+# Any mention of PATH or path as a word is refused (assignments, path+=, set -A path, PATH::=, typeset/export,
+# eval tricks). Concatenation tricks that never spell the word are caught by the size and review limits only.
+_PATH_TOUCH_RE = re.compile(r"(?<![A-Za-z0-9_])(?:PATH|path)(?![A-Za-z0-9_])", re.IGNORECASE)
+# C0 controls except tab/newline, DEL, C1 controls, and bidi/format characters that can hide or reorder text.
+_UNSAFE_CHARS_RE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+
+
+def has_unsafe_chars(text: str) -> bool:
+    return bool(_UNSAFE_CHARS_RE.search(text))
+
+
+def printable(text: str) -> str:
+    """`text` with every unsafe character shown as an escape, so output can never move the cursor or hide lines."""
+    return _UNSAFE_CHARS_RE.sub(lambda m: m.group().encode("unicode_escape").decode("ascii"), text)
 
 # Bounds that keep every AI edit reviewable in one screen.
 MAX_REPLACEMENT_LINES = 20
@@ -120,6 +133,8 @@ def apply_line_edit(content: str, edit: LineEdit) -> Tuple[Optional[str], str]:
         or edit.end_line - edit.start_line + 1 > MAX_REPLACEMENT_LINES
     ):
         return None, "proposal is too large to review (replacement or range over the size cap)"
+    if has_unsafe_chars(replacement) or has_unsafe_chars(edit.explanation):
+        return None, "proposal contains control or bidirectional characters"
     replaced = "".join(lines[edit.start_line - 1 : edit.end_line])
     if touches_path(replaced) or touches_path(replacement):
         return None, "proposal touches a PATH assignment; PATH edits are manual only"

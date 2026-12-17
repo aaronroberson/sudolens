@@ -940,7 +940,9 @@ def _render_diff(path: Path, old: str, new: str) -> str:
     diff = _diff_lines(path, old, new)
     if not diff:
         return "      (no textual diff)"
-    body = "\n".join(f"      {line}" for line in diff[:_MAX_DIFF_LINES])
+    from sudolens.shell_audit_ai import printable
+
+    body = "\n".join(f"      {printable(line)}" for line in diff[:_MAX_DIFF_LINES])
     if len(diff) > _MAX_DIFF_LINES:
         body += f"\n      \u2026 and {len(diff) - _MAX_DIFF_LINES} more diff lines"
     return body
@@ -965,10 +967,12 @@ def _prompt_guided(
     print(f"      {finding.severity} / {finding.category} - {finding.summary}")
     print(f"      fix: {finding.recommended_state}")
     if edit is not None and preview is not None:
+        from sudolens.shell_audit_ai import printable
+
         print(_render_diff(edit.path, preview[0], preview[1]))
         print(
             f"      AI {edit.provider} ({edit.path.name} {edit.range_label}, "
-            f"confidence {edit.confidence:.2f}): {edit.explanation}"
+            f"confidence {edit.confidence:.2f}): {printable(edit.explanation)}"
         )
         return _ask("      Apply this edit? [y]es/[n]o/[a]ll remaining/[q]uit: ")
     if ai_reason:
@@ -979,11 +983,13 @@ def _prompt_guided(
 def _apply_ai_proposal(
     finding: AuditFinding, edit: Any, new_content: str
 ) -> Tuple[bool, str]:
+    from sudolens.shell_audit_ai import printable
+
     ok, msg = _write_validated(edit.path, new_content)
     if not ok:
         return False, f"manual: {finding.title} - {edit.path.name}: {msg}"
     return True, (
-        f"{edit.path.name} {edit.range_label}: {edit.explanation} "
+        f"{edit.path.name} {edit.range_label}: {printable(edit.explanation)} "
         f"(AI {edit.provider}, confidence {edit.confidence:.2f}; backup: {msg})"
     )
 
