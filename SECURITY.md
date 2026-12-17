@@ -52,9 +52,11 @@ Several privileged paths have been tested with stubbed runners only and are list
 
 ## What `sudolens` does with the network and AI providers
 
-- The design intent is no telemetry, analytics or update checks, and normal commands are not meant to make outbound network calls; this has not yet been verified by an independent network audit. Network commands (`network ...`) probe hosts you name or your local network, as documented.
-- The AI helper (`sudolens tools ask`, `tools watch ai`) is the only feature that can send data to a third party, and only if you configure a hosted provider (for example OpenAI). The preferred providers are local (Ollama, `apfel`, OpenVINO).
-- Live system diagnostics are attached to a question only when requested; for a hosted provider this needs an explicit `--context`, the text is masked first, and a notice is printed on stderr. Whether a provider is local is decided by a loopback address, not by its name.
+- The design intent is no telemetry, analytics or update checks: nothing is sent to the developer. This has not yet been verified by an independent network audit. Normal commands are not meant to make outbound calls of their own, with these documented exceptions: network commands (`network ...`) probe hosts you name or your local network, and the update scan runs `softwareupdate --list`, which makes macOS contact Apple's update servers.
+- The AI helper (`sudolens tools ask`, `tools watch ai`, and the `--ai` shell repair) is the only SudoLens feature that can send data to a third party, and only if you configure a hosted provider (for example OpenAI) and turn `local_only` off. The preferred providers are local (Ollama, `apfel`, OpenVINO).
+- Whether a provider is local is decided by its address, not its name: a loopback address (`localhost`, `127.0.0.1`, `::1`) is local, so an Ollama server on another host is refused while `local_only` is on.
+- Live system diagnostics are attached to a question only when requested; for a hosted provider this needs an explicit `--context`, the text is masked first, and a notice is printed on stderr.
+- `tools watch ai` repeats: with `local_only` off and a hosted provider configured, it sends masked command output (connections, autoruns, recent files by default) to that provider on every interval until stopped.
 - API keys are read from standard input only, stored in the macOS Keychain, and never accepted as an argument or printed.
 - Output and AI evidence pass through masking (`sudolens/redact.py`, `--redact-ips`). Masking is best effort: review anything before sharing it.
 

@@ -22,6 +22,10 @@ Targeting 0.1.0, the first SudoLens release (the heading becomes `[0.1.0] - DATE
 - State directory is `~/.sudolens` (override `SUDOLENS_HOME`).
 - Environment variables use the `SUDOLENS_` prefix (`SUDOLENS_HOME`, `SUDOLENS_LOCAL_ONLY`, `SUDOLENS_LLM_PROVIDER`); approval tokens start with `sudolens_`.
 
+### Security
+- Model output is escaped before it reaches the terminal. `local_only` is decided by address, so a remote Ollama server is refused; shell-AI payloads are masked for every provider. AI edits have tighter limits (line width, tab runs, explanation length, format and private-use characters, the whole PATH family).
+- The snapshot watch pid file must be a plain file with one link; `--interval` takes ASCII digits and at least 10 seconds.
+
 ### Known limits
 - Several privileged and state-changing paths have been tested with stubbed runners only and still need a real-machine check; see `docs/runbooks/real-host-verification.md`.
 - The privilege door checks only the first element of an argument list; wrappers such as `find -exec` are trusted by reviewing their fixed arguments, not by an allowlist. A multi-step action prompts once per privileged step.

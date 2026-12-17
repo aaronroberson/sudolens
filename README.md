@@ -13,7 +13,7 @@ SudoLens shows you what your Mac is really doing: connections, startup items, pe
 - **One console for the whole picture.** Network, persistence, permissions, accounts and keys, and forensic traces are in one terminal UI and one command grammar. Most tools cover one slice, such as a firewall, a malware scanner or a hardening checklist.
 - **Sees past the surface.** With your approval it reads what ordinary tools can't: root-only state such as sudoers, FileVault and pf rules, packet capture, and filesystem artifacts such as quarantine and provenance attributes.
 - **Findings turn into action.** Audits point to a next step: a dry-run fix where a safe automatic change exists, and plain manual steps where it doesn't. Not every finding can be fixed automatically.
-- **Local-first.** Reports, snapshots and ledgers stay on your Mac. The AI helper defaults to a local model; hosted providers are refused until you opt in.
+- **Local-first.** Reports, snapshots and ledgers stay on your Mac, and by design SudoLens sends nothing to its developer (no telemetry). Some checks do contact third parties: the update scan runs `softwareupdate --list`, so macOS contacts Apple. The AI helper defaults to a local model; hosted providers are refused until you opt in.
 
 ## Requirements
 
@@ -80,7 +80,7 @@ Details: [docs/tech-spec.md](docs/tech-spec.md), [docs/runbooks/approvals-and-el
 
 ## AI helper
 
-`sudolens tools ask "what looks odd in my connections?"` can attach live diagnostics to a question. `local_only` is the default: Ollama, Apple on-device (`apfel`) and OpenVINO are auto-detected, and hosted providers are refused until you opt in (`sudolens tools configure provider --provider openai --allow-cloud`). What is sent is masked first, and live diagnostics go to a hosted provider only when you ask. API keys are read from standard input only and stored in the macOS Keychain, never passed as an argument.
+`sudolens tools ask "what looks odd in my connections?"` can attach live diagnostics to a question. `local_only` is the default: Ollama, Apple on-device (`apfel`) and OpenVINO are auto-detected, and hosted providers are refused until you opt in (`sudolens tools configure provider --provider openai --allow-cloud`). Local or remote is decided by the address, not the provider name: an Ollama server on another host counts as remote and is refused while `local_only` is on. What is sent is masked first (best effort), and live diagnostics go to a hosted provider only when you ask. `sudolens tools watch ai` is different: with `local_only` off and a hosted provider configured, it sends masked command output to that provider on every interval until you stop it. API keys are read from standard input only and stored in the macOS Keychain, never passed as an argument.
 
 ## Data and configuration
 

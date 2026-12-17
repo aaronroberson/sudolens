@@ -93,7 +93,7 @@ flowchart LR
 ## 6. Local-first and AI stance
 
 - All collected data, ledgers, backups and reports stay under a single local state directory (`~/.sudolens`), owner-only where they hold evidence.
-- The AI helper is optional and **`local_only` is the default.** Local providers (Ollama, Apple on-device, OpenVINO) are preferred by auto-detection. Hosted providers are refused until the user opts in explicitly; outbound payloads are masked first, and live diagnostics are attached to a hosted request only on explicit request, with a notice.
+- The AI helper is optional and **`local_only` is the default.** Local providers (Ollama, Apple on-device, OpenVINO) are preferred by auto-detection. Local means a loopback address, not a provider name, so a remote Ollama is refused too. Hosted providers are refused until the user opts in explicitly; outbound payloads are masked first, and live diagnostics are attached to a hosted request only on explicit request, with a notice.
 - API keys are read from standard input only and stored in the macOS Keychain.
 - **Open claim:** "no telemetry, analytics or update checks" is the design intent but has not been verified by a network audit. It must not be published as fact until it is (see [brand.md](brand.md)).
 
