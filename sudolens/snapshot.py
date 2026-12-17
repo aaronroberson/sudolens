@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -94,6 +95,24 @@ class SnapshotManager:
             os.chmod(self.SNAPSHOT_DIR, 0o700)
         except OSError:
             pass
+        self._tighten_existing_files()
+
+    def _tighten_existing_files(self) -> None:
+        """Snapshots saved by an older version may be group/world readable: make them owner-only."""
+        try:
+            names = os.listdir(self.SNAPSHOT_DIR)
+        except OSError:
+            return
+        for entry in names:
+            if not entry.endswith(".json"):
+                continue
+            path = os.path.join(self.SNAPSHOT_DIR, entry)
+            try:
+                info = os.lstat(path)
+                if stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) != 0o600:
+                    os.chmod(path, 0o600)
+            except OSError:
+                pass
 
     def _snapshot_path(self, name: str) -> str:
         """Path of snapshot ``name`` inside the snapshot folder; raises ValueError for anything unsafe."""
@@ -542,21 +561,30 @@ class SnapshotManager:
         """List all available snapshots."""
         snapshots = []
 
-        for f in os.listdir(self.SNAPSHOT_DIR):
-            if f.endswith('.json'):
-                path = os.path.join(self.SNAPSHOT_DIR, f)
+        for f in sorted(os.listdir(self.SNAPSHOT_DIR)):
+            if not f.endswith('.json'):
+                continue
+            path = os.path.join(self.SNAPSHOT_DIR, f)
+            name = f[:-len('.json')]
+            valid_name = bool(SNAPSHOT_NAME_RE.fullmatch(name))
+            try:
                 with open(path, 'r') as fp:
-                    try:
-                        data = json.load(fp)
-                        snapshots.append({
-                            "name": f.replace('.json', ''),
-                            "path": path,
-                            "timestamp": data.get("timestamp", "unknown"),
-                            "hostname": data.get("hostname", "unknown"),
-                            "settings": data.get("settings", {}),
-                        })
-                    except json.JSONDecodeError:
-                        pass
+                    data = json.load(fp)
+            except (json.JSONDecodeError, OSError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            if not valid_name:
+                print(f"Warning: '{f}' is not a valid snapshot name; it cannot be diffed, restored or "
+                      "deleted by name (rename or remove it)", file=sys.stderr)
+            snapshots.append({
+                "name": name,
+                "path": path,
+                "timestamp": str(data.get("timestamp", "unknown")),
+                "hostname": str(data.get("hostname", "unknown")),
+                "settings": data.get("settings", {}) if isinstance(data.get("settings"), dict) else {},
+                "invalid_name": not valid_name,
+            })
 
         snapshots = self._sort_snapshots(snapshots, sort_by)
 
@@ -574,11 +602,12 @@ class SnapshotManager:
             for s in snapshots:
                 settings = s["settings"]
                 setting_str = ", ".join(f"{k}: {v}" for k, v in settings.items())
-                table.add_row(s["name"], s["timestamp"][:19], s["hostname"], setting_str[:60])
+                table.add_row(s["name"] + (" (invalid name)" if s["invalid_name"] else ""), s["timestamp"][:19], s["hostname"], setting_str[:60])
             console.print(table)
         else:
             for s in snapshots:
-                print(f"{s['name']}: {s['timestamp']} ({s['hostname']})")
+                flag = " [invalid name]" if s["invalid_name"] else ""
+                print(f"{s['name']}{flag}: {s['timestamp']} ({s['hostname']})")
 
         return snapshots
 
@@ -593,8 +622,16 @@ class SnapshotManager:
             print(f"Snapshot not found: {name}")
             return None
 
-        with open(path, 'r') as f:
-            return json.load(f)
+        try:
+            with open(path, 'r') as f:
+                data = json.load(f)
+        except (json.JSONDecodeError, OSError) as exc:
+            print(f"Error: snapshot {name} cannot be read: {exc}")
+            return None
+        if not isinstance(data, dict):
+            print(f"Error: snapshot {name} is not a JSON object")
+            return None
+        return data
 
     def diff(self, name: str, json_output: bool = False) -> List[Dict[str, Any]]:
         """Compare current state to a snapshot."""

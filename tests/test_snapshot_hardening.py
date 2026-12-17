@@ -544,3 +544,51 @@ def test_tui_mints_a_token_bound_to_the_restore_plan(mgr, host, monkeypatch):
     mgr._apply_setting = lambda s, v: True
     monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
     assert mgr.restore("base", allow_weaken=True, gate_args=["--yes", token]) is True
+
+
+# ---- existing files, list flags, non-object JSON --------------------------------------------------
+
+def test_existing_snapshot_files_are_tightened_on_init(mgr, tmp_path):
+    loose = os.path.join(mgr.SNAPSHOT_DIR, "old.json")
+    with open(loose, "w") as fh:
+        json.dump({"settings": {}}, fh)
+    os.chmod(loose, 0o644)
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}")
+    outside.chmod(0o644)
+    os.symlink(outside, os.path.join(mgr.SNAPSHOT_DIR, "link.json"))
+    SnapshotManager()
+    assert _mode(loose) == 0o600
+    assert _mode(outside) == 0o644  # a symlink is never followed to change someone else's file
+
+
+def test_list_flags_invalid_names_and_skips_non_objects(mgr, capsys):
+    _write(mgr, "good", {"firewall": True})
+    for bad in ("has space", ".hidden", "a;b"):
+        with open(os.path.join(mgr.SNAPSHOT_DIR, f"{bad}.json"), "w") as fh:
+            json.dump({"timestamp": "t", "hostname": "h", "settings": {}}, fh)
+    with open(os.path.join(mgr.SNAPSHOT_DIR, "array.json"), "w") as fh:
+        json.dump([1, 2], fh)
+    rows = {r["name"]: r for r in mgr.list_snapshots(json_output=True)}
+    captured = capsys.readouterr()
+    assert rows["good"]["invalid_name"] is False
+    assert all(rows[n]["invalid_name"] for n in ("has space", ".hidden", "a;b")) and "array" not in rows
+    assert captured.err.count("not a valid snapshot name") == 3
+    assert json.loads(captured.out)  # stdout stays machine readable
+
+
+@pytest.mark.parametrize("content", ["[1, 2]", '"text"', "42", "null", "{broken"])
+def test_non_object_snapshot_json_is_rejected_everywhere(mgr, monkeypatch, content, capsys):
+    with open(mgr._snapshot_path("odd"), "w") as fh:
+        fh.write(content)
+    monkeypatch.setattr(mgr, "_apply_setting", lambda *a: pytest.fail("must not apply"))
+    assert mgr.load("odd") is None
+    assert mgr.restore("odd") is False
+    assert mgr.diff("odd") == []
+    assert "error" in mgr.plan_restore("odd")
+    assert "Error" in capsys.readouterr().out
+
+
+def test_restore_validation_rejects_a_non_object_even_if_loaded_directly(mgr):
+    settings, problem = mgr._validated_settings(["firewall"])
+    assert settings is None and "not a JSON object" in problem
