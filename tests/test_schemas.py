@@ -98,3 +98,58 @@ def test_lines_encoding_feeds_streams():
 def test_unverified_accepts_any_record():
     env = validate_output([{"anything": 1}], "Collection[Unverified]", encoding="list")
     assert env.data[0].model_extra == {"anything": 1}
+
+
+# ---- regression: `system audit shell --json` must satisfy its own TUI contract ----
+
+def _run_shell_audit_json(monkeypatch, capsys, home, extra=()):
+    import json as _json
+    from sudolens import shell_audit_cli as cli
+    monkeypatch.setattr(cli, "_home", lambda: home)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("SHELL", "/bin/zsh")
+    capsys.readouterr()
+    cli.main(["--json", "--profile", "developer", *extra])
+    out = capsys.readouterr().out
+    start = out.index("[")
+    return _json.loads(out[start:out.rindex("]") + 1])
+
+
+def test_real_shell_audit_json_satisfies_contract(monkeypatch, capsys, tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / ".zshrc").write_text("export PATH=/definitely/not/here:$PATH\nautoload -Uz compinit\ncompinit\ncompinit\n")
+    monkeypatch.setenv("PATH", f"/definitely/not/here:{home}/missing:/usr/bin:/bin")
+    rows = _run_shell_audit_json(monkeypatch, capsys, home)
+    assert rows, "the stubbed rc files should produce findings"
+    envelope = validate_output(rows, "Findings[ShellFinding]", encoding="list")
+    assert len(envelope.data) == len(rows)
+
+
+def test_shell_audit_json_covers_every_severity_the_audit_emits(monkeypatch, capsys, tmp_path):
+    from sudolens import shell_audit_cli as cli
+    from sudolens.shell_audit import AuditFinding
+    home = tmp_path / "home"
+    home.mkdir()
+    native = ("INFO", "NOTICE", "WARNING", "ERROR", "SECURITY")
+    expected = {"INFO": "info", "NOTICE": "low", "WARNING": "medium", "ERROR": "high", "SECURITY": "high"}
+    findings = [AuditFinding(
+        id=f"shell.test.{s.lower()}", category="zsh_startup", severity=s, title=s, summary="s", evidence="e",
+        source_file="", line_numbers=(), current_state="c", recommended_state="r", risk="low",
+        repairability="GUIDED") for s in native]
+    monkeypatch.setattr(cli, "_run_all_audits", lambda **kw: findings)
+    rows = _run_shell_audit_json(monkeypatch, capsys, home)
+    assert {r["rule_id"] for r in rows} == {f.id for f in findings}
+    data = validate_output(rows, "Findings[ShellFinding]", encoding="list").data
+    assert {f.rule_id: f.severity for f in data} == {f"shell.test.{s.lower()}": expected[s] for s in native}
+    # the audit's own words and the canonical words both validate
+    for word in (*native, "info", "low", "medium", "high", "critical"):
+        validate_output([{"rule_id": "r", "title": "t", "severity": word}], "Findings[ShellFinding]", encoding="list")
+
+
+def test_shell_timing_contract_accepts_native_and_canonical_severities():
+    base = dict(wall_seconds=1.0, cpu_seconds=0.5, blocked_seconds=0.1, exit_code=0, timed_out=False, events=1,
+                by_command=[], by_location=[])
+    for word in ("NOTICE", "WARNING", "ERROR", "low", "medium", "high"):
+        finding = dict(id="x", title="t", severity=word, summary="s", recommended_state="r")
+        validate_output({**base, "findings": [finding]}, "Item[ShellTiming]", encoding="object")

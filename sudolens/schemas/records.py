@@ -10,6 +10,8 @@ from typing import Any, ClassVar, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import Field
 
+from sudolens.schema import SEVERITY_BRIDGE
+
 from .base import Finding, Record
 
 # --------------------------------------------------------------------------- net
@@ -327,9 +329,11 @@ class RuleFinding(Finding):
 
 
 class ShellFinding(RuleFinding):
-    """`shell audit`: same rule shape, ERROR/WARNING/NOTICE levels."""
+    """`shell audit`: same rule shape. The audit's own words (ERROR/WARNING/NOTICE/INFO/SECURITY)
+    and the canonical words the CLI emits in JSON (info/low/medium/high/critical) are both accepted;
+    the shared bridge keeps this map from drifting from what the CLI writes."""
 
-    SEVERITY_MAP: ClassVar[Dict[str, str]] = {"error": "high", "warning": "medium", "notice": "low"}
+    SEVERITY_MAP: ClassVar[Dict[str, str]] = dict(SEVERITY_BRIDGE)
 
 
 class ShellHotspot(Record):
