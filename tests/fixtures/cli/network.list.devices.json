@@ -1,0 +1,15 @@
+{
+  "id": "network.list.devices",
+  "argv": [
+    "sudolens",
+    "--json",
+    "network",
+    "arp"
+  ],
+  "returncode": 0,
+  "duration_s": 0.23,
+  "json": [],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": ""
+}

@@ -1,0 +1,30 @@
+{
+  "id": "network.list.connections",
+  "argv": [
+    "sudolens",
+    "--json",
+    "network",
+    "established"
+  ],
+  "returncode": 0,
+  "duration_s": 0.1,
+  "synthetic": "Hand-authored synthetic data (documentation addresses, invented processes); not captured.",
+  "json": [
+    {
+      "process": "sampleweb",
+      "pid": 4102,
+      "user": "user",
+      "local": "192.0.2.10:51000",
+      "remote": "198.51.100.*",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/sampleweb --port 3000"
+    },
+    {
+      "process": "exampled",
+      "pid": 4101,
+      "user": "user",
+      "local": "127.0.0.1:51001",
+      "remote": "127.0.0.*",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/exampled --serve"
+    }
+  ]
+}

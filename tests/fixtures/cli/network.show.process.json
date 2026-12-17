@@ -1,0 +1,24 @@
+{
+  "id": "network.show.process",
+  "argv": [
+    "sudolens",
+    "--json",
+    "network",
+    "inspect",
+    "--pid",
+    "4101"
+  ],
+  "returncode": 0,
+  "duration_s": 0.1,
+  "synthetic": "Hand-authored synthetic data (documentation addresses, invented processes); not captured.",
+  "json": {
+    "pid": 4101,
+    "process": "4101     1 user S    01:00:00 /usr/local/bin/exampled --serve",
+    "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/exampled --serve",
+    "open_files": [
+      "COMMAND   PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME",
+      "exampled 4101 user  cwd    DIR    1,4      512    2 /",
+      "exampled 4101 user    3u  IPv4 0x1      0t0  TCP 127.0.0.1:8080 (LISTEN)"
+    ]
+  }
+}

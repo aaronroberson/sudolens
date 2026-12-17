@@ -1,0 +1,36 @@
+{
+  "id": "network.show.traffic",
+  "argv": [
+    "sudolens",
+    "--json",
+    "network",
+    "traffic",
+    "summary"
+  ],
+  "returncode": 0,
+  "duration_s": 0.1,
+  "synthetic": "Hand-authored synthetic data (documentation addresses, invented processes); not captured.",
+  "json": [
+    {
+      "process": "sampleweb",
+      "pid": 4102,
+      "bytes_in": 5242880,
+      "bytes_out": 1048576,
+      "total": 6291456
+    },
+    {
+      "process": "exampled",
+      "pid": 4101,
+      "bytes_in": 262144,
+      "bytes_out": 524288,
+      "total": 786432
+    },
+    {
+      "process": "demo-db",
+      "pid": 4103,
+      "bytes_in": 1024,
+      "bytes_out": 2048,
+      "total": 3072
+    }
+  ]
+}

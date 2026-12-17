@@ -1,0 +1,77 @@
+{
+  "id": "network.list.ports",
+  "argv": [
+    "sudolens",
+    "--json",
+    "network",
+    "list"
+  ],
+  "returncode": 0,
+  "duration_s": 0.1,
+  "synthetic": "Hand-authored synthetic data (documentation addresses, invented processes); not captured.",
+  "json": [
+    {
+      "process": "exampled",
+      "pid": 4101,
+      "user": "user",
+      "local": "127.0.0.1:8080",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/exampled --serve"
+    },
+    {
+      "process": "sampleweb",
+      "pid": 4102,
+      "user": "user",
+      "local": "*:3000",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/sampleweb --port 3000"
+    },
+    {
+      "process": "sampleweb",
+      "pid": 4102,
+      "user": "user",
+      "local": "*:3000",
+      "state": "LISTEN",
+      "protocol": "TCP6",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/sampleweb --port 3000"
+    },
+    {
+      "process": "demo-db",
+      "pid": 4103,
+      "user": "user",
+      "local": "127.0.0.1:5432",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/demo-db -D /var/demo"
+    },
+    {
+      "process": "demo-cache",
+      "pid": 4104,
+      "user": "user",
+      "local": "127.0.0.1:6379",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/demo-cache --bind 127.0.0.1"
+    },
+    {
+      "process": "demo-queue",
+      "pid": 4105,
+      "user": "user",
+      "local": "*:5672",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/demo-queue"
+    },
+    {
+      "process": "demo-sync",
+      "pid": 4106,
+      "user": "user",
+      "local": "*:7000",
+      "state": "LISTEN",
+      "protocol": "TCP",
+      "identity": "Mon Jan  5 09:00:00 2026 /usr/local/bin/demo-sync --daemon"
+    }
+  ]
+}
