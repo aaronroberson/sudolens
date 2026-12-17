@@ -1,0 +1,28 @@
+{
+  "id": "fswatch.new",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "list",
+    "new-files",
+    "/Volumes/EXAMPLE",
+    "--days",
+    "3"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": [
+    "/Volumes/EXAMPLE/.Spotlight-V100/VolumeConfiguration.plist",
+    "/Volumes/EXAMPLE/.fseventsd/fseventsd-uuid",
+    "/Volumes/EXAMPLE/VIDEO/.DS_Store",
+    "/Volumes/EXAMPLE/VIDEO/._clip.avi",
+    "/Volumes/EXAMPLE/VIDEO/clip.avi",
+    "/Volumes/EXAMPLE/notes/._readme.txt",
+    "/Volumes/EXAMPLE/notes/readme.txt"
+  ],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "fswatch.diff",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "show",
+    "file-diff",
+    "/example/example.conf"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "path": "/example/example.conf",
+    "baseline": "changed",
+    "baseline_file": "/example/sudolens-home/baselines/example_conf-0123456789abcdef.baseline",
+    "truncated": false,
+    "changes": [
+      {
+        "path": "/example/example.conf",
+        "change": "removed",
+        "line": 2,
+        "text": "beta"
+      },
+      {
+        "path": "/example/example.conf",
+        "change": "added",
+        "line": 2,
+        "text": "BETA"
+      },
+      {
+        "path": "/example/example.conf",
+        "change": "added",
+        "line": 4,
+        "text": "delta"
+      }
+    ]
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

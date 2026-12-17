@@ -1,0 +1,82 @@
+{
+  "id": "forensics.scan",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "audit",
+    "volume",
+    "/Volumes/EXAMPLE"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "target": "/Volumes/EXAMPLE",
+    "scan_timestamp": "2026-09-21T13:33:20+00:00",
+    "appledouble_count": 3,
+    "files": [
+      {
+        "valid": true,
+        "path": "/Volumes/EXAMPLE/VIDEO/._clip.avi",
+        "size": 280,
+        "mtime": "2026-09-20T14:13:20+00:00",
+        "xattr_names": [
+          "com.apple.quarantine",
+          "com.apple.provenance"
+        ],
+        "parsed_xattrs": {
+          "quarantine": {
+            "raw": "0082;6a889aa4;ExampleApp;11111111-2222-3333-4444-555555555555",
+            "flags": "0082",
+            "hex_timestamp": "6a889aa4",
+            "timestamp_utc": "2026-08-21T18:36:20+00:00",
+            "agent_app": "ExampleApp",
+            "uuid": "11111111-2222-3333-4444-555555555555"
+          },
+          "provenance": {
+            "raw_hex": "0000000000000000303038323b36613838396161343b4578616d706c654170703b000102030405060708090a0b0c0d0e0f",
+            "text_fragments": [
+              "0082;6a889aa4;ExampleApp;"
+            ],
+            "probable_uuid": "00010203-0405-0607-0809-0a0b0c0d0e0f"
+          }
+        },
+        "data_file_exists": true,
+        "data_file_size": 64,
+        "data_file_mtime": "2026-09-20T14:13:20+00:00"
+      },
+      {
+        "valid": true,
+        "path": "/Volumes/EXAMPLE/VIDEO/._gone.avi",
+        "size": 199,
+        "mtime": "2026-08-07T14:13:20+00:00",
+        "xattr_names": [
+          "com.apple.quarantine"
+        ],
+        "parsed_xattrs": {
+          "quarantine": {
+            "raw": "0082;6a889aa4;ExampleApp;11111111-2222-3333-4444-555555555555",
+            "flags": "0082",
+            "hex_timestamp": "6a889aa4",
+            "timestamp_utc": "2026-08-21T18:36:20+00:00",
+            "agent_app": "ExampleApp",
+            "uuid": "11111111-2222-3333-4444-555555555555"
+          }
+        },
+        "data_file_exists": false
+      },
+      {
+        "valid": false,
+        "path": "/Volumes/EXAMPLE/notes/._readme.txt",
+        "data_file_exists": true,
+        "data_file_size": 6,
+        "data_file_mtime": "2026-09-20T14:13:20+00:00"
+      }
+    ],
+    "access_errors": []
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

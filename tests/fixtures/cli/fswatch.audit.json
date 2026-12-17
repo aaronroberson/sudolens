@@ -1,0 +1,42 @@
+{
+  "id": "fswatch.audit",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "audit",
+    "files",
+    "/example/LaunchAgents",
+    "--days",
+    "7"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": [
+    {
+      "path": "/example/LaunchAgents/com.example.missing.plist",
+      "directory": "/example/LaunchAgents",
+      "age_days": 1.0,
+      "severity": "medium",
+      "warning": "Launch item points to a program that does not exist"
+    },
+    {
+      "path": "/example/LaunchAgents/com.example.tmp.plist",
+      "directory": "/example/LaunchAgents",
+      "age_days": 1.0,
+      "severity": "high",
+      "warning": "Launch item runs a program from a writable location"
+    },
+    {
+      "path": "/example/LaunchAgents/notes.txt",
+      "directory": "/example/LaunchAgents",
+      "age_days": 1.0,
+      "severity": "medium",
+      "warning": "Non-plist file in a launch directory"
+    }
+  ],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

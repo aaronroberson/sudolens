@@ -1,0 +1,49 @@
+{
+  "id": "forensics.inspect",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "show",
+    "file",
+    "/Volumes/EXAMPLE/VIDEO/._clip.avi"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "valid": true,
+    "path": "/Volumes/EXAMPLE/VIDEO/._clip.avi",
+    "size": 280,
+    "mtime": "2026-09-20T14:13:20+00:00",
+    "xattr_names": [
+      "com.apple.quarantine",
+      "com.apple.provenance"
+    ],
+    "parsed_xattrs": {
+      "quarantine": {
+        "raw": "0082;6a889aa4;ExampleApp;11111111-2222-3333-4444-555555555555",
+        "flags": "0082",
+        "hex_timestamp": "6a889aa4",
+        "timestamp_utc": "2026-08-21T18:36:20+00:00",
+        "agent_app": "ExampleApp",
+        "uuid": "11111111-2222-3333-4444-555555555555"
+      },
+      "provenance": {
+        "raw_hex": "0000000000000000303038323b36613838396161343b4578616d706c654170703b000102030405060708090a0b0c0d0e0f",
+        "text_fragments": [
+          "0082;6a889aa4;ExampleApp;"
+        ],
+        "probable_uuid": "00010203-0405-0607-0809-0a0b0c0d0e0f"
+      }
+    },
+    "exists": true,
+    "kind": "appledouble",
+    "paired_data_file": "/Volumes/EXAMPLE/VIDEO/clip.avi",
+    "native_xattrs": [],
+    "exiftool_available": false
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

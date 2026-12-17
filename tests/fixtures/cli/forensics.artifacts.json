@@ -1,0 +1,67 @@
+{
+  "id": "forensics.artifacts",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "list",
+    "artifacts",
+    "/Volumes/EXAMPLE",
+    "--type",
+    "appledouble",
+    "--type",
+    "ds-store",
+    "--type",
+    "spotlight"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "target": "/Volumes/EXAMPLE",
+    "types": [
+      "appledouble",
+      "ds-store",
+      "spotlight"
+    ],
+    "older_than_days": null,
+    "count": 3,
+    "total_bytes": 868,
+    "candidates": [
+      {
+        "path": "/Volumes/EXAMPLE/.Spotlight-V100",
+        "kind": "spotlight",
+        "reason": "Spotlight index store; macOS rebuilds it on demand",
+        "size_bytes": 661,
+        "age_days": 1.0,
+        "action": "trash",
+        "xattr_names": [],
+        "reversible": true
+      },
+      {
+        "path": "/Volumes/EXAMPLE/VIDEO/.DS_Store",
+        "kind": "ds-store",
+        "reason": "Finder folder-view cache",
+        "size_bytes": 8,
+        "age_days": 2.0,
+        "action": "trash",
+        "xattr_names": [],
+        "reversible": true
+      },
+      {
+        "path": "/Volumes/EXAMPLE/VIDEO/._gone.avi",
+        "kind": "appledouble",
+        "reason": "AppleDouble sidecar whose data file is missing",
+        "size_bytes": 199,
+        "age_days": 45.0,
+        "action": "trash",
+        "xattr_names": [],
+        "reversible": true
+      }
+    ],
+    "access_errors": []
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

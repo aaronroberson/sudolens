@@ -1,0 +1,55 @@
+{
+  "id": "forensics.correlate",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "check",
+    "correlation",
+    "/Volumes/EXAMPLE"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": {
+    "volume": "/Volumes/EXAMPLE",
+    "matches": [
+      "macOS Build Version Alignment",
+      "LaunchServices SharedFileList (SFL) Recent Item References",
+      "QuickTime Player URL Bookmark Alignment"
+    ],
+    "score": "DEFINITIVE_MATCH",
+    "evidence": {
+      "spotlight": {
+        "volume_path": "/Volumes/EXAMPLE",
+        "spotlight_configured": true,
+        "creation_version": "99A111",
+        "creation_date": "2026-01-02T03:04:05",
+        "modification_version": "99B222",
+        "modification_date": "2026-02-03T04:05:06",
+        "volume_uuid": "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE",
+        "store_uuids": [
+          "11111111-2222-3333-4444-555555555555"
+        ],
+        "fsevents_uuid": "FFFFFFFF-0000-1111-2222-333333333333"
+      },
+      "matched_os_installs": [
+        {
+          "displayName": "macOS Example",
+          "displayVersion": "99A",
+          "date": "2026-01-02T00:00:00"
+        }
+      ],
+      "matched_sfl_files": [
+        "/example/home/Library/Application Support/com.apple.sharedfilelist/RecentDocuments.sfl3"
+      ],
+      "quicktime_bookmarks": [
+        "Bookmark #1"
+      ]
+    },
+    "access_errors": []
+  },
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}

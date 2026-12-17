@@ -1,0 +1,63 @@
+{
+  "id": "fswatch.recent",
+  "argv": [
+    "sudolens",
+    "--json",
+    "forensics",
+    "list",
+    "recent-files",
+    "/Volumes/EXAMPLE",
+    "--seconds",
+    "259200"
+  ],
+  "returncode": 0,
+  "duration_s": 0.0,
+  "json": [
+    {
+      "timestamp": "2026-09-19T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/VIDEO/.DS_Store"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/.Spotlight-V100/VolumeConfiguration.plist"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/.fseventsd/fseventsd-uuid"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/VIDEO/._clip.avi"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/VIDEO/clip.avi"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/notes/._readme.txt"
+    },
+    {
+      "timestamp": "2026-09-20T14:13:20+00:00",
+      "call": "modified",
+      "process": "",
+      "path": "/Volumes/EXAMPLE/notes/readme.txt"
+    }
+  ],
+  "text": null,
+  "stdout_has_preamble": false,
+  "stderr": "",
+  "synthetic": "Generated from a throwaway volume by scripts/build_forensics_fixtures.py; no host data."
+}
