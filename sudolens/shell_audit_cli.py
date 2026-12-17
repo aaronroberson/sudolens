@@ -336,6 +336,11 @@ _PATH_ENTRY_REPAIR_IDS = {
     "shell.path.malformed_entry",
 }
 
+def _is_path_finding(finding: AuditFinding) -> bool:
+    fid = finding.id or ""
+    return fid in _PATH_ENTRY_REPAIR_IDS or fid.startswith("shell.path.")
+
+
 # Backups live under ~/.sudolens/backups/shell_audit/<timestamp>/.
 _BACKUP_ROOT = shell_audit_backup_dir()
 
@@ -883,6 +888,8 @@ def _prepare_ai_proposal(
     except Exception as exc:  # pragma: no cover - import guard
         return None, None, f"AI unavailable ({exc})"
 
+    if _is_path_finding(finding):
+        return None, None, "PATH repairs are manual; the AI is not asked to edit PATH"
     edit, reason = _propose_ai_repair(finding)
     if edit is None:
         return None, None, reason
@@ -1219,7 +1226,10 @@ Examples:
         "--no-confirm",
         action="store_true",
         default=False,
-        help="Skip confirmation prompts for guided repairs",
+        help=(
+            "Skip the guided-menu 'apply?' prompts (every file write still shows its diff "
+            "and needs approval)"
+        ),
     )
     parser.add_argument(
         "--scope",
@@ -1243,14 +1253,15 @@ Examples:
     global _WRITE_CONFIRM, _DECLINED
     _DECLINED = 0
     on_tty = sys.stdin.isatty() and sys.stdout.isatty()
-    if args.ai and not on_tty and not args.no_confirm:
+    if args.ai and not on_tty:
         print(
-            "error: --ai needs an interactive terminal so you can review each edit; "
-            "pass --no-confirm to proceed without prompts",
+            "error: --ai needs an interactive terminal so you can review each edit "
+            "(there is no override)",
             file=sys.stderr,
         )
         return 2
-    _WRITE_CONFIRM = None if args.no_confirm else _gated_confirm
+    # The write gate is never optional: --no-confirm only skips the guided-menu prompt.
+    _WRITE_CONFIRM = _gated_confirm
     try:
         code = _run_main(args)
     finally:

@@ -3701,7 +3701,7 @@
               "positional": false,
               "option": "--no-confirm",
               "required": false,
-              "help": "Skip confirmation prompts for guided repairs"
+              "help": "Skip the guided-menu 'apply?' prompts (every file write still shows its diff and needs approval)"
             },
             {
               "name": "scope",
@@ -3795,7 +3795,7 @@
               "positional": false,
               "option": "--no-confirm",
               "required": false,
-              "help": "Skip confirmation prompts for guided repairs"
+              "help": "Skip the guided-menu 'apply?' prompts (every file write still shows its diff and needs approval)"
             },
             {
               "name": "scope",

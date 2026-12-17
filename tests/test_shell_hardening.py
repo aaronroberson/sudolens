@@ -92,12 +92,15 @@ def test_gated_confirm_without_tty_refuses(env, monkeypatch, capsys):
     assert "requires_approval" in capsys.readouterr().err
 
 
-def test_ai_refused_without_tty_unless_no_confirm(env, monkeypatch, capsys):
+def test_ai_refused_without_tty_even_with_no_confirm(env, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
-    monkeypatch.setattr(cli, "_run_main", lambda args: 0)
+    ran = []
+    monkeypatch.setattr(cli, "_run_main", lambda args: ran.append(args) or 0)
     assert cli.main(["--ai"]) == 2
     assert "interactive terminal" in capsys.readouterr().err
-    assert cli.main(["--ai", "--no-confirm"]) == 0
+    assert cli.main(["--ai", "--no-confirm"]) == 2
+    assert cli.main(["--ai", "--fix", "--no-confirm"]) == 2
+    assert not ran  # the audit never started
 
 
 def test_declined_write_makes_main_exit_2(env, monkeypatch):
@@ -115,13 +118,90 @@ def test_declined_write_makes_main_exit_2(env, monkeypatch):
     assert cli._WRITE_CONFIRM is None  # reset after the run
 
 
-def test_no_confirm_skips_gate(env, monkeypatch):
+def test_no_confirm_does_not_disable_the_write_gate(env, monkeypatch, capsys):
+    """--no-confirm skips only the menu prompt; a real write still hits the real approval gate and is refused off a TTY."""
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    rc = env / ".zshrc"
+    rc.write_text("export A=1\n")
+
     def run(args):
-        assert cli._WRITE_CONFIRM is None
+        assert cli._WRITE_CONFIRM is cli._gated_confirm
+        ok, msg = cli._write_validated(rc, "export A=2\n")
+        assert not ok and "declined" in msg
         return 0
 
     monkeypatch.setattr(cli, "_run_main", run)
-    assert cli.main(["--fix", "--no-confirm"]) == 0
+    assert cli.main(["--fix", "--no-confirm"]) == 2  # a declined write makes the run exit 2
+    assert rc.read_text() == "export A=1\n"
+    assert "requires_approval" in capsys.readouterr().err
+    assert cli._WRITE_CONFIRM is None
+
+
+def test_no_confirm_only_removes_the_menu_prompt(env, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(cli, "_run_all_audits", lambda **k: [_finding()])
+    monkeypatch.setattr(cli, "_interactive_repair_menu", lambda findings, **k: seen.update(k))
+    args = cli.argparse.Namespace(
+        fix_only=False, json=False, output=None, verbose=False, profile="personal",
+        categories=None, dry_run=None, scope="auto_safe", ai=False, no_confirm=True,
+    )
+    cli._run_main(args)
+    assert seen["interactive"] is False
+    args.no_confirm = False
+    cli._run_main(args)
+    assert seen["interactive"] is True
+
+
+def test_ai_never_gets_path_findings(env, monkeypatch):
+    monkeypatch.setattr(
+        cli, "_propose_ai_repair", lambda f: pytest.fail("the model must not be asked about PATH")
+    )
+    for fid in ("shell.path.duplicate_entry", "shell.path.nonexistent_dir", "shell.path.anything_new"):
+        edit, preview, reason = cli._prepare_ai_proposal(_finding(id=fid, category="path"))
+        assert edit is None and preview is None and "PATH" in reason
+
+
+@pytest.mark.parametrize(
+    "line",
+    ['export PATH="/x:$PATH"\n', "PATH=/x:$PATH\n", "path=(/x $path)\n", "export  PATH\n", "path+=(/x)\n"],
+)
+def test_ai_edit_touching_path_is_rejected_both_directions(env, monkeypatch, line):
+    from sudolens import shell_audit_ai as ai
+
+    rc = env / ".zshrc"
+    rc.write_text("autoload -Uz compinit\ncompinit\n" + line)
+    base = dict(path=rc, explanation="x", provider="p", confidence=0.9)
+    # new text introduces PATH
+    new, why = ai.apply_line_edit(
+        rc.read_text(), ai.LineEdit(start_line=2, end_line=2, replacement=line, **base)
+    )
+    assert new is None and "PATH" in why
+    # old text being replaced is a PATH line
+    new, why = ai.apply_line_edit(
+        rc.read_text(), ai.LineEdit(start_line=3, end_line=3, replacement="# gone\n", **base)
+    )
+    assert new is None and "PATH" in why
+    # through the real CLI preparation path on a non-PATH finding
+    monkeypatch.setattr(
+        cli, "_propose_ai_repair",
+        lambda f: (ai.LineEdit(start_line=3, end_line=3, replacement="# gone\n", **base), ""),
+    )
+    edit, preview, reason = cli._prepare_ai_proposal(_finding(source_file=str(rc)))
+    assert edit is None and preview is None and rc.read_text().endswith(line)
+
+
+def test_ai_replacement_size_is_capped(env):
+    from sudolens import shell_audit_ai as ai
+
+    rc = env / ".zshrc"
+    rc.write_text("a\nb\n")
+    base = dict(path=rc, explanation="x", provider="p", confidence=0.9)
+    big = "echo hi\n" * (ai.MAX_REPLACEMENT_LINES + 1)
+    assert ai.apply_line_edit(rc.read_text(), ai.LineEdit(start_line=1, end_line=1, replacement=big, **base))[0] is None
+    wide = "x" * (ai.MAX_REPLACEMENT_CHARS + 1)
+    assert ai.apply_line_edit(rc.read_text(), ai.LineEdit(start_line=1, end_line=1, replacement=wide, **base))[0] is None
+    ok = ai.apply_line_edit(rc.read_text(), ai.LineEdit(start_line=1, end_line=1, replacement="echo ok\n", **base))[0]
+    assert ok == "echo ok\nb\n"
 
 
 def test_symlink_removal_is_confirmed_and_log_private(env, monkeypatch):

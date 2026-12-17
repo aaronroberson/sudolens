@@ -7,6 +7,7 @@ backup + `zsh -n` validation path used by every other repair.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -90,6 +91,19 @@ def _finding_payload(
     }
 
 
+# PATH assignments are never edited automatically (the audit prints manual guidance instead).
+_PATH_TOUCH_RE = re.compile(r"PATH\+?=|path\+?=\(|export\s+PATH\b|\bpath\[")
+
+# Bounds that keep every AI edit reviewable in one screen.
+MAX_REPLACEMENT_LINES = 20
+MAX_REPLACEMENT_CHARS = 2000
+
+
+def touches_path(text: str) -> bool:
+    """True when any line of `text` assigns or exports PATH (or the zsh path array)."""
+    return any(_PATH_TOUCH_RE.search(line) for line in text.splitlines())
+
+
 def apply_line_edit(content: str, edit: LineEdit) -> Tuple[Optional[str], str]:
     """Return `content` with `edit` applied, or (None, reason) when rejected."""
     lines = content.splitlines(keepends=True)
@@ -100,6 +114,15 @@ def apply_line_edit(content: str, edit: LineEdit) -> Tuple[Optional[str], str]:
             f"line range {edit.range_label} exceeds file length ({len(lines)} lines)"
         )
     replacement = edit.replacement
+    if (
+        len(replacement) > MAX_REPLACEMENT_CHARS
+        or len(replacement.splitlines()) > MAX_REPLACEMENT_LINES
+        or edit.end_line - edit.start_line + 1 > MAX_REPLACEMENT_LINES
+    ):
+        return None, "proposal is too large to review (replacement or range over the size cap)"
+    replaced = "".join(lines[edit.start_line - 1 : edit.end_line])
+    if touches_path(replaced) or touches_path(replacement):
+        return None, "proposal touches a PATH assignment; PATH edits are manual only"
     if replacement and not replacement.endswith("\n"):
         replacement += "\n"
     new_content = (

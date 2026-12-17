@@ -427,16 +427,14 @@ argv = ["system", "fix", "shell"]
 emits = "Result"
 encoding = "exit"
 risk = "confirm"
-notes = "re-audits, then applies repairs allowed by --scope (auto-safe by default); --ai is opt-in LLM help"
+notes = "re-audits, then applies repairs allowed by --scope (auto-safe by default); every write shows a diff and asks for approval"
 needs_root = false
 args = [
   { name = "dry_run", kind = "flag", option = "--dry-run" },
   { name = "fix", kind = "flag", option = "--fix" },
   { name = "profile", kind = "choice", option = "--profile", choices = ["developer", "enterprise", "high_security", "personal"] },
   { name = "categories", kind = "choice", option = "--categories", choices = ["completion", "executable", "package_manager", "path", "symlink", "zsh_startup"], multi = true },
-  { name = "no_confirm", kind = "flag", option = "--no-confirm" },
   { name = "scope", kind = "choice", option = "--scope", choices = ["advisory", "all", "auto_safe", "guided"] },
-  { name = "ai", kind = "flag", option = "--ai" },
 ]
 
 
