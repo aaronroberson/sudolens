@@ -42,7 +42,7 @@ def pidfile_state(path: str) -> tuple[float | None, bool]:
         return None, False
     with os.fdopen(fd, "rb") as stream:
         meta = os.fstat(fd)
-        if not stat.S_ISREG(meta.st_mode) or meta.st_size > 32:
+        if not stat.S_ISREG(meta.st_mode) or meta.st_nlink > 1 or meta.st_size > 32:
             raise ValueError("invalid pidfile")
         raw = stream.read(33).strip()
     if not raw.isdigit() or not 0 < int(raw) < 2**31:

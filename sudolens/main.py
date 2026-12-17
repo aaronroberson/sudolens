@@ -43,6 +43,7 @@ from typing import Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from sudolens.command import setup_completion, suggest_command, logger
+from sudolens.safe_io import parse_interval
 
 
 COMMAND_MODULES = {
@@ -553,15 +554,17 @@ Examples:
                 if not sm.restore(name, dry_run=dry_run, allow_weaken="--allow-weaken" in raw_args, gate_args=raw_args):
                     sys.exit(2)
             else:
-                print("Usage: sudolens snapshot restore <name> [--dry-run] [--allow-weaken]")
+                print("Usage: sudolens snapshot restore <name> [--dry-run] [--allow-weaken]", file=sys.stderr)
+                sys.exit(2)
         elif action == "watch":
             name = filtered_args[0] if filtered_args else "default"
             auto_restore = "--auto-restore" in raw_args
             interval_value = _flag_value(raw_args, "--interval")
-            if interval_value is not None and not interval_value.isdigit():
-                print(f"Error: --interval needs a whole number of seconds, not {interval_value!r}", file=sys.stderr)
+            try:
+                interval = parse_interval(interval_value) if interval_value is not None else 300
+            except ValueError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
                 sys.exit(2)
-            interval = int(interval_value) if interval_value else 300
             on_drift = _flag_value(raw_args, "--on-drift")
             if on_drift is None:
                 on_drift = next((t.split("=", 1)[1] for t in raw_args if t.startswith("--on-drift=")), None)

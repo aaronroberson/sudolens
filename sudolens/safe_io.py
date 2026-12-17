@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import argparse
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Union
@@ -54,3 +56,24 @@ def sudolens_child_env(extra=None):
 def sudolens_child_kwargs(extra_env=None):
     """``cwd`` and ``env`` for a subprocess that runs ``python -m sudolens.main``: always from the package root."""
     return {"cwd": str(PACKAGE_ROOT), "env": sudolens_child_env(extra_env)}
+
+
+MIN_INTERVAL_ARG = 10  # seconds; watch commands may enforce a higher floor of their own
+
+
+def parse_interval(value: str, minimum: int = MIN_INTERVAL_ARG) -> int:
+    """A whole number of seconds: ASCII digits only (no sign, no other Unicode digits) and at least `minimum`."""
+    if not re.fullmatch(r"[0-9]+", value or ""):
+        raise ValueError(f"--interval needs a whole number of seconds, not {value!r}")
+    seconds = int(value)
+    if seconds < minimum:
+        raise ValueError(f"--interval must be at least {minimum} seconds, not {seconds}")
+    return seconds
+
+
+def interval_arg(value: str) -> int:
+    """argparse `type=` for --interval."""
+    try:
+        return parse_interval(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None

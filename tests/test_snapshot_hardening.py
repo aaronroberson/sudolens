@@ -710,3 +710,30 @@ def test_snapshot_chmod_never_follows_a_symlink(mgr, tmp_path):
     os.symlink(outside, os.path.join(mgr.SNAPSHOT_DIR, "l.json"))
     SnapshotManager()
     assert _mode(outside) == 0o644
+
+
+def test_claim_pid_file_refuses_hard_links_and_non_regular_files(mgr, tmp_path):
+    target = tmp_path / "precious"
+    target.write_text("keep me")
+    linked = tmp_path / "w.pid"
+    os.link(target, linked)  # a second name for a file that is not ours
+    assert mgr._claim_pid_file(str(linked)) is None
+    assert target.read_text() == "keep me"
+    fifo = tmp_path / "w.fifo"
+    os.mkfifo(fifo)
+    assert mgr._claim_pid_file(str(fifo)) is None
+    ok = tmp_path / "ok.pid"
+    fd = mgr._claim_pid_file(str(ok))
+    assert fd is not None
+    os.close(fd)
+
+
+def test_health_pidfile_state_refuses_hard_links(tmp_path):
+    from sudolens import health_jobs
+
+    real = tmp_path / "a.pid"
+    real.write_text(str(os.getpid()))
+    link = tmp_path / "b.pid"
+    os.link(real, link)
+    with pytest.raises(ValueError):
+        health_jobs.pidfile_state(str(link))

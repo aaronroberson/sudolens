@@ -255,3 +255,45 @@ def test_snapshot_watch_rejects_a_non_numeric_interval(monkeypatch, tmp_path, ca
     with pytest.raises(SystemExit) as exc:
         main_module.main()
     assert exc.value.code == 2 and "--interval" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value", ["soon", "-5", "٣٠", "²", "3.5", "", "9", "0", " 30", "30 "])
+def test_snapshot_watch_interval_must_be_ascii_digits_and_at_least_10(monkeypatch, tmp_path, capsys, value):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    monkeypatch.setattr(snap.SnapshotManager, "watch", lambda self, name, **k: pytest.fail("must not start"))
+    monkeypatch.setattr(sys, "argv", ["sudolens", "snapshot", "watch", "base", f"--interval={value}"])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2 and "--interval" in capsys.readouterr().err
+
+
+def test_snapshot_restore_without_a_name_exits_2(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import snapshot as snap
+
+    monkeypatch.setattr(snap.SnapshotManager, "restore", lambda self, *a, **k: pytest.fail("no name, no restore"))
+    monkeypatch.setattr(sys, "argv", ["sudolens", "snapshot", "restore"])
+    with pytest.raises(SystemExit) as exc:
+        main_module.main()
+    assert exc.value.code == 2 and "restore" in capsys.readouterr().err
+    # the standalone entry point agrees
+    monkeypatch.setattr(sys, "argv", ["snapshot", "restore"])
+    with pytest.raises(SystemExit) as exc:
+        snap.main()
+    assert exc.value.code == 2
+
+
+def test_standalone_snapshot_and_ai_watch_validate_interval(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("SUDOLENS_HOME", str(tmp_path))
+    from sudolens import ai, snapshot as snap
+
+    monkeypatch.setattr(sys, "argv", ["snapshot", "watch", "base", "--interval", "3"])
+    with pytest.raises(SystemExit) as exc:
+        snap.main()
+    assert exc.value.code == 2
+    monkeypatch.setattr(sys, "argv", ["ai", "watch", "--interval", "٣٠"])
+    with pytest.raises(SystemExit) as exc:
+        ai.main()
+    assert exc.value.code == 2

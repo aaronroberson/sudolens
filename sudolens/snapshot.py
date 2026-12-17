@@ -29,6 +29,7 @@ from sudolens.command import (
     interactive_select,
 )
 from sudolens.command import pause_for_enter
+from sudolens.safe_io import interval_arg, parse_interval
 from sudolens.state import (
     settings_file,
     snapshots_dir,
@@ -1004,9 +1005,19 @@ class SnapshotManager:
         """
         for _ in range(3):
             try:
-                fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+                fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
             except OSError as exc:  # a symlink or unusable path: refuse instead of crashing
                 print(f"Cannot use the watch pid file {path}: {exc.strerror or exc}")
+                return None
+            try:
+                opened = os.fstat(fd)
+            except OSError:
+                os.close(fd)
+                return None
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink > 1:
+                # a FIFO, device or hard link (possibly to a file elsewhere) is never ours to truncate and write
+                os.close(fd)
+                print(f"Cannot use the watch pid file {path}: not a plain file with a single link")
                 return None
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -1244,7 +1255,11 @@ def interactive_menu(manager: SnapshotManager, json_output: bool = False):
         elif action == "watch":
             name = input("Snapshot name [default]: ").strip() or "default"
             interval = input("Interval seconds [300]: ").strip()
-            interval = int(interval) if interval.isdigit() else 300
+            try:
+                interval = parse_interval(interval) if interval else 300
+            except ValueError as exc:
+                print(f"Error: {exc}; using 300")
+                interval = 300
             policy = input("On drift: [a]sk or [r]estore unattended? [a]: ").strip().lower()
             manager.watch(name, interval=interval, on_drift="restore" if policy.startswith("r") else "ask")
         elif action == "delete":
@@ -1262,7 +1277,7 @@ def main():
     parser = argparse.ArgumentParser(description="sudolens Snapshot Manager")
     parser.add_argument("action", nargs="?", choices=["capture", "list", "diff", "restore", "watch", "delete"], help="Action to perform (omit for interactive mode)")
     parser.add_argument("name", nargs="?", help="Snapshot name")
-    parser.add_argument("--interval", type=int, default=300, help="Watch interval in seconds")
+    parser.add_argument("--interval", type=interval_arg, default=300, help="Watch interval in seconds (at least 10; checks run no more often than every %ds)" % MIN_WATCH_INTERVAL)
     parser.add_argument("--auto-restore", action="store_true", help="Alias for --on-drift restore")
     parser.add_argument("--on-drift", choices=list(ON_DRIFT_CHOICES), default=None,
                         help="Watch policy on drift: ask (default: prompt on a terminal, otherwise alert) or restore (unattended)")
@@ -1305,9 +1320,10 @@ def main():
 
     elif args.action == "restore":
         if not args.name:
-            print("Error: snapshot name required")
-            sys.exit(1)
-        manager.restore(args.name, dry_run=args.dry_run, allow_weaken=args.allow_weaken)
+            print("Error: snapshot name required", file=sys.stderr)
+            sys.exit(2)
+        if not manager.restore(args.name, dry_run=args.dry_run, allow_weaken=args.allow_weaken):
+            sys.exit(2)
 
     elif args.action == "watch":
         name = args.name or "default"

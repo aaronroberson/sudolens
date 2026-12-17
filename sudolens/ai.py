@@ -30,6 +30,7 @@ from urllib.request import Request, urlopen
 from sudolens import state
 from sudolens.state import ai_config_file
 from sudolens.safe_io import sudolens_child_kwargs
+from sudolens.safe_io import interval_arg
 from sudolens.ai_policy import LOCAL_PROVIDERS, is_local_only, require_allowed
 
 # OpenVINO imports (optional)
@@ -1244,7 +1245,7 @@ Examples:
     ask.add_argument("--output", help="Write the evidence reasoning to a file (with --evidence)")
 
     watch = model_args(sub.add_parser("watch", help="Run commands on an interval and have the model review them"))
-    watch.add_argument("--interval", type=int, default=60)
+    watch.add_argument("--interval", type=interval_arg, default=60, help="Seconds between reviews (at least 10)")
     watch.add_argument("--modules", nargs="+", help="Dotted sudolens commands, e.g. network.list.connections")
     watch.add_argument("--iterations", type=int, help="Stop after this many rounds")
 

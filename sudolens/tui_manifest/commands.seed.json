@@ -2214,11 +2214,11 @@
         },
         {
           "name": "interval",
-          "kind": "int",
+          "kind": "text",
           "positional": false,
           "option": "--interval",
           "required": false,
-          "help": "Watch interval in seconds",
+          "help": "Watch interval in seconds (at least 10; checks run no more often than every 30s)",
           "default": 300
         },
         {
@@ -2779,11 +2779,11 @@
             },
             {
               "name": "interval",
-              "kind": "int",
+              "kind": "text",
               "positional": false,
               "option": "--interval",
               "required": false,
-              "help": "",
+              "help": "Seconds between reviews (at least 10)",
               "default": 60
             },
             {
