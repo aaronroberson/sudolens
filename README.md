@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/sudolens-logo-dark.png" alt="SudoLens — Security & Forensics for macOS" width="640">
+</p>
+
 # SudoLens
 
 **SudoLens: Your Mac, in privileged sight.**
@@ -15,6 +19,14 @@ SudoLens shows you what your Mac is really doing: connections, startup items, pe
 - **Findings turn into action.** Audits point to a next step: a dry-run fix where a safe automatic change exists, and plain manual steps where it doesn't. Not every finding can be fixed automatically.
 - **Local-first.** Reports, snapshots and ledgers stay on your Mac, and by design SudoLens sends nothing to its developer (no telemetry). Some checks do contact third parties: the update scan runs `softwareupdate --list`, so macOS contacts Apple. The AI helper defaults to a local model; hosted providers are refused until you opt in.
 
+## Who it's for
+
+SudoLens is built for the person handed "IT" as a second job: a small organization with Macs to look after and no dedicated security staff. The goal is not another dashboard of raw warnings. It is a clear answer to three questions: what is this Mac doing, what changed, and what should I do next — in plain language, with the evidence attached and the risky steps gated behind explicit approval.
+
+## Status
+
+SudoLens is a working local-first tool under active development. It is not on PyPI or Homebrew yet; today you install it from a checkout (below). The near-term roadmap is packaged one-command install, a guided first audit that ends in a plain-language report, scheduled drift checks with clear alerts, and pilot use with small organizations so the findings and fixes are shaped by real machines, not lab assumptions.
+
 ## Requirements
 
 - macOS, Python 3.10 or newer. Linux and Windows are not supported.
@@ -31,16 +43,16 @@ python3 -m venv .venv
 .venv/bin/sudolens --version
 ```
 
-The only console script is `sudolens`. Running it with no arguments opens the terminal UI.
-
-## Quick start
-
 To put `sudolens` on your PATH instead of using the venv, install it as a tool with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv tool install --editable .
 sudolens --version
 ```
+
+The only console script is `sudolens`. Running it with no arguments opens the terminal UI.
+
+## Quick start
 
 ```bash
 sudolens tools check environment          # dependencies, health checks, latest scan
