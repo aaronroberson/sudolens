@@ -1601,6 +1601,13 @@ class SudoLensTUI(App[None]):
                     return
 
     def action_stop_command(self) -> None:
+        # Ctrl+C is bound with priority to Stop, which shadows Textual's own
+        # copy-selection binding. Copy first when text is selected.
+        selected = self.screen.get_selected_text()
+        if selected:
+            self.copy_to_clipboard(selected)
+            self.notify("Copied selection", timeout=2)
+            return
         if self.current_broker is not None:
             self.current_broker.kill()
             self._stop_requested = True

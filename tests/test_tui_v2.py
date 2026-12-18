@@ -1209,3 +1209,19 @@ def test_every_domain_has_pages_and_each_page_has_one_home():
     # D2 homes: health under System, firewall under Security
     assert app._nav_by_key["firewall"].concern == "security"
     assert app._nav_by_key["system.health"].concern == "system"
+
+
+def test_ctrl_c_copies_selected_text_instead_of_stopping(monkeypatch):
+    copied = []
+    app = SudoLensTUI()
+
+    async def scenario():
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause(0.1)
+            monkeypatch.setattr(type(app.screen), "get_selected_text", lambda self: "sudolens fix thing")
+            monkeypatch.setattr(app, "copy_to_clipboard", copied.append)
+            await pilot.press("ctrl+c")
+            await pilot.pause(0.05)
+
+    asyncio.run(scenario())
+    assert copied == ["sudolens fix thing"]
