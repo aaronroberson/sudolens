@@ -302,16 +302,47 @@ def test_closing_the_app_stops_running_commands(monkeypatch):
     assert results[0].failure == "stopped" and not runtime._RUNNING
 
 
-def test_inspector_copy_puts_only_the_field_on_the_clipboard(monkeypatch):
+def test_extract_command_pulls_the_command_out_of_advice():
+    from sudolens.tui_pages.components import extract_command
+
+    assert extract_command("Run 'softwareupdate --install ALL' to update") == "softwareupdate --install ALL"
+    assert extract_command("Add one with `ssh-keygen -p -f` or keep it in the keychain.") == "ssh-keygen -p -f"
+    assert extract_command("Tighten it with: chmod 600 /tmp/x") == "chmod 600 /tmp/x"
+    assert extract_command("chmod 600 /tmp/x") == "chmod 600 /tmp/x"
+    assert extract_command("Verify this is expected behavior") == ""
+    assert extract_command("Only root belongs in wheel by default.") == ""
+    assert extract_command(None) == ""
+
+
+def test_inspector_copy_puts_only_the_command_on_the_clipboard(monkeypatch):
     from types import SimpleNamespace
     from sudolens.tui_pages import components
 
     copied, piped = [], []
     app = SimpleNamespace(copy_to_clipboard=copied.append, notify=lambda *a, **k: None)
-    fake = SimpleNamespace(app=app, row={"fix_cmd": "  sudolens fix thing \n", "title": "x"})
+    fake = SimpleNamespace(app=app, row={"recommendation": "Run 'softwareupdate --install ALL' to update"})
     monkeypatch.setattr(components.shutil, "which", lambda name: "/usr/bin/pbcopy")
     monkeypatch.setattr(components.subprocess, "run", lambda cmd, **kw: piped.append((cmd, kw["input"])))
-    components.RecordInspector._copy_field(fake, "fix_cmd")
+    components.RecordInspector._copy_field(fake, "recommendation")
     components.RecordInspector._copy_field(fake, "missing")
-    assert copied == ["sudolens fix thing"]
-    assert piped == [(["pbcopy"], b"sudolens fix thing")]
+    assert copied == ["softwareupdate --install ALL"]
+    assert piped == [(["pbcopy"], b"softwareupdate --install ALL")]
+
+
+def test_scans_finding_inspector_offers_copy_command_only_when_advice_has_one():
+    from sudolens.tui_pages.page import PageView
+
+    async def exercise():
+        app = PagePreviewApp("security.scans", executor=lambda run_id, command, args: run_replay(run_id, command, args))
+        async with app.run_test(size=(170, 50)) as pilot:
+            await pilot.pause(0.2)
+            await app.workers.wait_for_complete()
+            inspector = app.query_one(PageView).slots["workspace.aside#1"]
+            inspector.show({"severity": "high", "title": "Updates", "recommendation": "Run 'softwareupdate --install ALL' to update"})
+            await pilot.pause(0.2)
+            assert inspector.query("#copy-recommendation")
+            inspector.show({"severity": "low", "title": "Odd", "recommendation": "Verify this is expected behavior"})
+            await pilot.pause(0.2)
+            assert not inspector.query("#copy-recommendation")
+
+    asyncio.run(exercise())

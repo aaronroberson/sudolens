@@ -535,6 +535,26 @@ class DefinitionCatalog(SlotComponent):
 # ----------------------------------------------------------------- aside
 
 
+_QUOTED_COMMAND = re.compile(r"`([^`]+)`|'([^']+)'|\bwith: (.+)$")
+
+
+def extract_command(text: Any) -> str:
+    """The runnable command inside advice text, or ``""``.
+
+    Takes the first backtick or single-quoted span ("Run 'softwareupdate ...'
+    to update"), a trailing "with: <command>", or the whole text when it is
+    itself a command (its first word is an installed program and it reads as
+    a command, not a sentence)."""
+    text = str(text or "").strip()
+    match = _QUOTED_COMMAND.search(text)
+    if match:
+        return next(group for group in match.groups() if group).strip()
+    first = text.split(" ", 1)[0]
+    if text and not text.endswith(".") and "/" not in first and shutil.which(first):
+        return text
+    return ""
+
+
 class RecordInspector(SlotComponent):
     """Shows the row selected in the slot it ``follows`` plus row actions.
 
@@ -588,7 +608,7 @@ class RecordInspector(SlotComponent):
             body = "\n".join(f"{self.ctx.field_label(k, self.slot):<12} {_cell(self.ctx, self.row.get(k), 200).plain}" for k in keys)
             yield Static(body, markup=False, classes="inspector-body")
         copies = [(field, label) for field, label in self.slot.props.get("copy", {}).items()
-                  if str(self.row.get(field) or "").strip()]
+                  if extract_command(self.row.get(field))]
         if copies:
             with Horizontal(classes="row-actions"):
                 for field, label in copies:
@@ -613,9 +633,9 @@ class RecordInspector(SlotComponent):
         self.refresh(recompose=True)
 
     def _copy_field(self, field: str) -> None:
-        """Put one row field (e.g. a fix command) on the clipboard. OSC 52 alone
+        """Put the command found in one row field on the clipboard. OSC 52 alone
         is ignored by many terminals, so also use pbcopy when it exists."""
-        text = str(self.row.get(field) or "").strip()
+        text = extract_command(self.row.get(field))
         if not text:
             return
         self.app.copy_to_clipboard(text)
