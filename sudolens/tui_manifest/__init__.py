@@ -313,7 +313,7 @@ PROP_SCHEMA: Dict[str, Dict[str, Any]] = {
     "FindingList": {**_COMMON, "busy_label": _S, "columns": _L, "limit": _I, "span": _I},
     "KPICell": {"title": _S},
     "LiveStream": {"empty": _S, "hide_run_button": _B, "title": _S},
-    "RecordInspector": {"choice": _S, "danger": _L, "empty": _S, "fields": _L, "hide_when": _D,
+    "RecordInspector": {"choice": _S, "copy": _D, "danger": _L, "empty": _S, "fields": _L, "hide_when": _D,
                         "labels": _D, "skip": _L, "title": _S},
     "RecordTable": {**_COMMON, "columns": _L, "count_by": _S, "height": _I, "limit": _I, "sort_by": _L},
     "RemediationReviewForm": {"submit": _S, "title": _S},

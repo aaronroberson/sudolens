@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -585,6 +587,12 @@ class RecordInspector(SlotComponent):
             keys = fields or [k for k, v in self.row.items() if not isinstance(v, (dict, list))]
             body = "\n".join(f"{self.ctx.field_label(k, self.slot):<12} {_cell(self.ctx, self.row.get(k), 200).plain}" for k in keys)
             yield Static(body, markup=False, classes="inspector-body")
+        copies = [(field, label) for field, label in self.slot.props.get("copy", {}).items()
+                  if str(self.row.get(field) or "").strip()]
+        if copies:
+            with Horizontal(classes="row-actions"):
+                for field, label in copies:
+                    yield Button(label, id=f"copy-{field}", name=field)
         buttons = self._buttons()
         if buttons:
             hide_when = self.slot.props.get("hide_when", {})
@@ -604,7 +612,25 @@ class RecordInspector(SlotComponent):
         self.row = row
         self.refresh(recompose=True)
 
+    def _copy_field(self, field: str) -> None:
+        """Put one row field (e.g. a fix command) on the clipboard. OSC 52 alone
+        is ignored by many terminals, so also use pbcopy when it exists."""
+        text = str(self.row.get(field) or "").strip()
+        if not text:
+            return
+        self.app.copy_to_clipboard(text)
+        if shutil.which("pbcopy"):
+            try:
+                subprocess.run(["pbcopy"], input=text.encode(), timeout=2, check=False)
+            except (OSError, subprocess.SubprocessError):
+                pass
+        self.app.notify("Copied to clipboard", timeout=2)
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id and event.button.id.startswith("copy-") and self.row:
+            event.stop()
+            self._copy_field(event.button.name or "")
+            return
         if not event.button.id or not event.button.id.startswith("act-") or not self.row:
             return
         event.stop()

@@ -300,3 +300,18 @@ def test_closing_the_app_stops_running_commands(monkeypatch):
     worker.join(5)
     assert not worker.is_alive() and time.monotonic() - started < 5
     assert results[0].failure == "stopped" and not runtime._RUNNING
+
+
+def test_inspector_copy_puts_only_the_field_on_the_clipboard(monkeypatch):
+    from types import SimpleNamespace
+    from sudolens.tui_pages import components
+
+    copied, piped = [], []
+    app = SimpleNamespace(copy_to_clipboard=copied.append, notify=lambda *a, **k: None)
+    fake = SimpleNamespace(app=app, row={"fix_cmd": "  sudolens fix thing \n", "title": "x"})
+    monkeypatch.setattr(components.shutil, "which", lambda name: "/usr/bin/pbcopy")
+    monkeypatch.setattr(components.subprocess, "run", lambda cmd, **kw: piped.append((cmd, kw["input"])))
+    components.RecordInspector._copy_field(fake, "fix_cmd")
+    components.RecordInspector._copy_field(fake, "missing")
+    assert copied == ["sudolens fix thing"]
+    assert piped == [(["pbcopy"], b"sudolens fix thing")]

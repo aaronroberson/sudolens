@@ -170,3 +170,4 @@ title = "Finding"
 empty = "Select a finding."
 fields = ["severity", "title", "category", "description", "recommendation", "fix_cmd"]
 labels = { recommendation = "Recommendation", fix_cmd = "Fix command" }
+copy = { fix_cmd = "Copy fix command" }
