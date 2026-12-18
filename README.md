@@ -35,6 +35,13 @@ The only console script is `sudolens`. Running it with no arguments opens the te
 
 ## Quick start
 
+To put `sudolens` on your PATH instead of using the venv, install it as a tool with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv tool install --editable .
+sudolens --version
+```
+
 ```bash
 sudolens tools check environment          # dependencies, health checks, latest scan
 sudolens security show status             # firewall, FileVault, Gatekeeper and more, as you
